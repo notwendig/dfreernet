@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PlaybackWindow</class>
+ <widget class="QWidget" name="capturePlayback">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>560</width><height>550</height></rect></property>
+  <property name="minimumSize"><size><width>460</width><height>510</height></size></property>
+  <property name="windowTitle"><string notr="true">Offline capture playback</string></property>
+  <property name="styleSheet"><string notr="true">QWidget#capturePlayback { background: #f2f5fa; font-size: 14px; }
+QLabel { color: #18304d; background: transparent; }
+QLabel#titleLabel { font-size: 24px; font-weight: bold; }
+QLabel#phaseLabel { color: #245eaa; font-size: 18px; font-weight: bold; }
+QLabel#slotLabel { font-size: 32px; font-weight: bold; }
+QLabel#offlineLabel, QLabel#slotCaption, QLabel#hintLabel { color: #526b87; }
+QFrame#captureFrame, QFrame#timelineFrame { background: white; border: 1px solid #d9e2ef; border-radius: 12px; }
+QPushButton { color: #18304d; background: #e5edf8; border-radius: 8px; padding: 10px; }
+QPushButton:focus { border: 2px solid #245eaa; }
+QPushButton:disabled { color: #8794a6; }
+QPushButton#playPause { background: #245eaa; color: white; }</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>14</number></property><property name="leftMargin"><number>20</number></property><property name="topMargin"><number>20</number></property><property name="rightMargin"><number>20</number></property><property name="bottomMargin"><number>20</number></property>
+   <item><layout class="QHBoxLayout" name="header"><item><widget class="QLabel" name="titleLabel"><property name="text"><string notr="true">Capture analysis</string></property></widget></item><item><widget class="QLabel" name="offlineLabel"><property name="text"><string notr="true">Offline</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item></layout></item>
+   <item><widget class="QFrame" name="captureFrame"><layout class="QVBoxLayout" name="captureLayout">
+    <item><widget class="QLabel" name="phaseLabel"><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+    <item><layout class="QHBoxLayout" name="valuesLayout">
+     <item><widget class="attendant::JoystickView" name="joystickPad"/></item>
+     <item><layout class="QVBoxLayout" name="values"><item><widget class="QLabel" name="slotCaption"><property name="wordWrap"><bool>true</bool></property></widget></item><item><widget class="QLabel" name="slotLabel"/></item><item><widget class="QLabel" name="axesLabel"/></item><item><widget class="QLabel" name="modeLabel"/></item></layout></item>
+    </layout></item>
+    <item><widget class="QLabel" name="identityCaption"/></item><item><widget class="QLabel" name="identityLabel"><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   </layout></widget></item>
+   <item><widget class="QFrame" name="timelineFrame"><layout class="QVBoxLayout" name="timelineLayout">
+    <item><layout class="QHBoxLayout" name="timeLabels"><item><widget class="QLabel" name="positionLabel"/></item><item><widget class="QLabel" name="durationLabel"><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item></layout></item>
+    <item><widget class="QSlider" name="playbackTimeline"><property name="maximum"><number>100000</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+    <item><layout class="QHBoxLayout" name="buttons"><item><widget class="QPushButton" name="previousEvent"><property name="text"><string notr="true">Previous</string></property></widget></item><item><widget class="QPushButton" name="playPause"><property name="text"><string notr="true">Play</string></property></widget></item><item><widget class="QPushButton" name="nextEvent"><property name="text"><string notr="true">Next</string></property></widget></item><item><widget class="QComboBox" name="playbackSpeed"/></item></layout></item>
+   </layout></widget></item>
+   <item><widget class="QLabel" name="hintLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><spacer name="bottomSpace"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>0</width><height>0</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <customwidgets><customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>joystick_view.hpp</header></customwidget></customwidgets>
+ <resources/><connections/>
+</ui>

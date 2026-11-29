@@ -55,16 +55,17 @@ int main(int argc, char **argv) {
     if (std::filesystem::exists(output)) throw std::runtime_error("Choose a new programming output directory");
     std::filesystem::create_directories(output);
     save(output/"before.R-net",beforeBytes);save(output/"desired.R-net",desiredBytes);
+    unsigned node=2;
     // Check every affected file before committing the first one. Each writer
     // repeats the exact comparison under held ownership before its own commit.
     {
       auto transport=rnet::open_can_read_transport(argv[1],output/"preflight-can.log");
-      rnet::CanRepositoryReader reader(*transport,cancelled,2);
-      if (reader.repository_status()!=0) throw std::runtime_error("Repository already owned");
-      for (auto i:files) {
-        auto current=reader.read(before.files[i].id);
-        if (current.version!=before.files[i].version || current.data!=before.files[i].data)
-          throw std::runtime_error("Stale configuration; read controller before writing");
+      std::vector<rnet::RepositoryFile> expected;
+      for(auto i:files)expected.push_back(before.files[i]);
+      auto target=rnet::find_repository_target(*transport,cancelled,expected,[](const std::string &line){std::cout<<line<<'\n';});
+      node=target.node;
+      save(output/"target-node.txt",rnet::Bytes{std::uint8_t('0'+node),'\n'});
+      for (const auto &current:target.fresh) {
         save(output/(std::to_string(current.id)+"-fresh-before.bin"),current.data);
       }
     }
@@ -72,8 +73,8 @@ int main(int argc, char **argv) {
     for (auto i:files) {
       if (cancelled) throw std::runtime_error("Cancelled before next file; inspect completed files and read controller before retry");
       auto key=std::to_string(before.files[i].id);
-      auto transport=rnet::open_can_write_transport(argv[1],output/(key+"-can.log"),before.files[i],desired.files[i]);
-      rnet::CanRepositoryWriter writer(*transport,cancelled,2);
+      auto transport=rnet::open_can_write_transport(argv[1],output/(key+"-can.log"),before.files[i],desired.files[i],node);
+      rnet::CanRepositoryWriter writer(*transport,cancelled,node);
       auto result=writer.program(before.files[i],desired.files[i],[&](const auto &fresh,const auto &prepared) {
         save(output/(key+"-before.bin"),fresh.data);
         save(output/(key+"-prepared.bin"),prepared.data);
@@ -90,7 +91,7 @@ int main(int argc, char **argv) {
       std::cout << "VERIFIED_FILES " << completed << "/" << files.size() << "\n";
     }
     save(output/"verified.R-net",desired.write());
-    std::cout << "RELEASE_VERIFIED node=2 owner_status=0\nCOMPLETE write verified_files=" << completed << "\n";
+    std::cout << "RELEASE_VERIFIED node=" << node << " owner_status=0\nCOMPLETE write verified_files="<<completed<<" node=" << node << "\n";
     return 0;
   } catch(const rnet::ControllerReadbackError &error) {
     std::cerr << (error.commit_acknowledged?"COMMIT_ACKNOWLEDGED_READBACK_PENDING":"COMMIT_SENT_READBACK_PENDING")

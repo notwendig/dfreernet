@@ -65,6 +65,8 @@ try:
             staged+=data
             if last or write_sequence%64==0:send(0x1e490000)
             write_sequence+=1;continue
+        if controller and identifier==0x78f and data==bytes.fromhex('4380000000000000'):
+            send(0x793,bytes.fromhex('cf80000020000000'));continue
         assert identifier==0x78f and length==8 and data[0]&15==2 and data[2:4]==b'\0\0'
         tc,odi,value=data[0]&0xf0,data[1],int.from_bytes(data[4:],'little')
         if tc==0x40 and odi==0x80:reply(0x2f,odi,owner);continue

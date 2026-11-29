@@ -1,0 +1,9 @@
+R-Net Control: original application code, GPL-3.0-only.
+Copyright (c) 2026 Jürgen Willi Sievers.
+
+Kotlin Standard Library 2.2.10, JetBrains and contributors, Apache-2.0.
+https://github.com/JetBrains/kotlin/tree/v2.2.10
+JetBrains Java annotations, JetBrains and contributors, Apache-2.0.
+https://github.com/JetBrains/java-annotations
+
+Full license texts are included beside this notice.

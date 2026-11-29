@@ -32,6 +32,13 @@ public:
                            " rejected: " + std::to_string(abort)),
         odi(object), code(abort) {}
 };
+// Explicit refusal of the initial ownership request. The reader acquired
+// nothing and must not release another client's ownership in this case.
+class RepositoryAcquireRejected : public PopRejected {
+public:
+  RepositoryAcquireRejected(unsigned object,std::uint32_t abort)
+      : PopRejected(object,abort) {}
+};
 // Bounded read-only implementation of the observed 78F/790 and 1E42/1E43
 // exchange. The plan contains selectors only, never response bytes or sizes.
 class CanRepositoryReader {

@@ -51,7 +51,13 @@ The profile table's Module / group column distinguishes identically named parame
 
 The column immediately after the raw value combines unit, scale and raw minimum/maximum (`unit · a:b · min–max`). The column title uses two lines; cell values remain on one line. The tooltip labels each field. Unit comes from the catalog symbol and prefix; the numeric limits are raw catalog values. These metadata do not convert the stored raw value into engineering units. The colored access column remains fixed on the right during horizontal scrolling.
 
-Use search and the group tree to narrow the display. Double-click or press F2 in the raw-value column. You can also select an editable parameter and click **Edit value…**. Both open the same editor in the table: boolean, selection, integer or text. Press Enter to apply or Escape to discard the edit. Bounds, step size and text encoding are checked. Unresolved special types remain read-only.
+Integer parameters also support raw editing when the catalog specifies display scaling or precision, such as **2539 Speed Step Rate** (`2:1`) and **2541 Speed Wrap Delay**. Enter the stored integer, without units or decimals. Raw minimum/maximum, step, storage width, access level and group checksum validation still apply. Custom, bitmask and nullable integer fields also accept raw values. Read-only fields and unknown file versions remain restricted.
+
+![Stored-integer editor for a scaled parameter, offline demo](screens/scaled-raw-editor-demo.png)
+
+Use search and the group tree to narrow the display. Double-click or press F2 in the raw-value column. You can also select an editable parameter and click **Edit value…**. Both open the same editor in the table: boolean, selection, integer or text. Press Enter to apply or Escape to discard the edit. Bounds, step size and text encoding are checked. All mapped writable integer/text fields can be edited at the selected Dongle access level. An original custom editor is replaced by raw-integer input; verified discrete choices stay constrained to their list.
+
+![Custom field enabled for raw editing, offline default-document example](screens/all-writable-editor-demo.png)
 
 Select a parameter and press **F1** (or **Help → Parameter help**) to see its embedded catalog help text together with the ID, group, profile, raw value and access level. The R-net PC Programmer guide describes this per-parameter help in section 3.3.2. The help window works without the original programmer installation.
 
@@ -118,3 +124,7 @@ The current Dongle mode is always visible as a colored status badge, using the s
 **General → Show all parameters up to the selected Dongle level** is independently configurable. Enabled (default): definitions without decoded values are shown as **Not read**, in gray and read-only. Disabled: only decoded values from the document/controller read are shown. Both modes respect the current Dongle ceiling. Gray entries are never invented values and cannot enter a controller-write plan.
 
 The default level is **Dealer (1)**. Therapist (0) can also be selected as a saved default. OEM (2) and Factory (3) require a warning in the Dongle menu and apply only to the current app session. Their colors remain yellow, green, blue and red for levels 0–3. Changed loaded raw values remain red and bold.
+
+If the parameter list is empty after a successful read, check the loaded-value count and the Dongle level. A saved Therapist level can hide all received parameters; choose Dealer, or the appropriate session level, in the Dongle menu. The banner distinguishes hidden loaded values from an empty search/group result. Opening or reading a configuration clears an old search, including in module-group view; editing retains the current search.
+
+![Loaded values hidden by Therapist access, offline example](screens/empty-access-view-demo.png)

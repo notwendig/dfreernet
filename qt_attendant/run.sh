@@ -7,7 +7,7 @@ mode=${DFREERNET_BUILD_MODE:-RELEASE}
 initialize_can=true
 for argument in "$@"; do
     case "$argument" in
-        --offline|--observe|--play-capture|--play-capture=*|-h|--help|--help-all|-v|--version|--screenshot|--screenshot=*|--quit-after|--quit-after=*)
+        --offline|--observe|--ble-print-key|--play-capture|--play-capture=*|-h|--help|--help-all|-v|--version|--screenshot|--screenshot=*|--quit-after|--quit-after=*)
             initialize_can=false ;;
     esac
 done

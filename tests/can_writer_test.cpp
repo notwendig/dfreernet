@@ -54,6 +54,7 @@ struct Peer : CanTransport {
   bool writing = false, allocated = false, versionSet = false, typeSet = false,
        attributesSet = false;
   Bytes staged;
+  unsigned node=2;
   std::vector<CanFrame> tx;
   Peer(const RepositoryFile &a, const RepositoryFile &b, std::atomic<bool> &c,
        Mode m)
@@ -65,14 +66,14 @@ struct Peer : CanTransport {
     Bytes data{std::uint8_t(tc), std::uint8_t(odi), 0, 0};
     for (unsigned i = 0; i < 4; ++i)
       data.push_back(value >> (8 * i));
-    queue.push_back({0x792, data});
+    queue.push_back({0x790+node, data});
   }
   void readWindow() {
     for (unsigned count = 0; count < 64 && readOffset < file.data.size();
          ++count) {
       auto n = std::min<std::size_t>(8, file.data.size() - readOffset);
       bool last = readOffset + n == file.data.size();
-      queue.push_back({(0x792u << 18) | (last ? 0x30000u : 0x20000u) | readSeq,
+      queue.push_back({((0x790u+node) << 18) | (last ? 0x30000u : 0x20000u) | readSeq,
                        Bytes(file.data.begin() + readOffset,
                              file.data.begin() + readOffset + n)});
       readOffset += n;
@@ -105,11 +106,11 @@ struct Peer : CanTransport {
       if (mode == CancelMidway && writeSeq == 4)
         cancel = true;
       if (last || writeSeq % 64 == 0)
-        queue.push_back({0x1e490000, {}});
+        queue.push_back({((0x790u+node)<<18)|0x10000, {}});
       ++writeSeq;
       return;
     }
-    check(f.id == 0x78f && f.data.size() == 8 && (f.data[0] & 15) == 2,
+    check(f.id == 0x78f && f.data.size() == 8 && (f.data[0] & 15) == node,
           "unexpected non-POP request");
     unsigned tc = f.data[0] & 0xf0, odi = f.data[1], v = u32(f.data);
     if (tc == 0x40 && odi == 0x80) {

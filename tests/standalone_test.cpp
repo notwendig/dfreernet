@@ -11,6 +11,152 @@ using namespace rnet::qt;
 class StandaloneTest final : public QObject {
   Q_OBJECT
 private slots:
+  void emptyParameterViewExplainsAccessAndSearchAndNewReadClearsSearch(){
+    QTemporaryDir temp;QVERIFY(temp.isValid());languages().setLanguage("en_US");
+    QCoreApplication::setOrganizationName("dfreernetTests");QCoreApplication::setApplicationName("emptyParameterView");
+    QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
+    auto settings=AppSettings::defaults();settings.accessLevel=0;settings.showAllParameters=false;settings.moduleGroupView=true;
+    settings.canInterface="rnetOffline";settings.keepAwake=false;settings.logDirectory=temp.path()+"/logs";settings.save();
+    const auto bytes=bundled_default_document();QFile file(temp.path()+"/demo.R-net");QVERIFY(file.open(QIODevice::WriteOnly));
+    QCOMPARE(file.write(reinterpret_cast<const char *>(bytes.data()),bytes.size()),qint64(bytes.size()));file.close();
+    Window window(settings.logDirectory);window.openDocument(file.fileName());window.show();
+    QVERIFY(window.valueCount()>0);QCOMPARE(window.filter()->rowCount(),0);QCOMPARE(window.access(),AccessLevel::Therapist);
+    auto *banner=window.findChild<QLabel *>("provenanceBanner");QVERIFY(banner);QVERIFY(banner->text().contains("Dongle level 0"));
+    if(const auto screenshot=qEnvironmentVariable("DFREERNET_EMPTY_ACCESS_SCREENSHOT");!screenshot.isEmpty()) {
+      window.resize(1250,780);QTest::qWait(80);QVERIFY(window.grab().save(screenshot));
+    }
+    window.setAccess(AccessLevel::Dealer);QVERIFY(window.filter()->rowCount()>0);QVERIFY(!banner->text().contains("none are visible"));
+    auto *search=window.findChild<QLineEdit *>("search");QVERIFY(search);search->setText("no-such-parameter-124973");
+    QCOMPARE(window.filter()->rowCount(),0);QVERIFY(banner->text().contains("No parameters match"));
+    window.openDocument(file.fileName());QVERIFY(search->text().isEmpty());QVERIFY(window.filter()->rowCount()>0);
+    QVERIFY(!banner->text().contains("No parameters match"));QVERIFY(window.document()->write()==bytes);window.close();
+  }
+  void allMappedWritableFieldsHaveAnEditor(){
+    const auto catalog=bundled_catalog();const auto original=RnetDocument::read(bundled_default_document());
+    std::vector<std::string> warnings;const auto values=read_values(original,catalog,&warnings);
+    unsigned writable=0,readOnly=0;
+    for(const auto &value:values) {
+      const auto &p=catalog.parameters.at(value.parameter);
+      const bool allowed=access_allows(p.metadata[1]>>5,AccessLevel::Factory);
+      const auto detail=QString("parameter %1, editor %2, width %3").arg(p.id).arg(p.extension[0]).arg(value.width);
+      QVERIFY2(supports_direct_edit(p,value,&catalog)==allowed,qPrintable(detail));
+      if(allowed)++writable;else ++readOnly;
+    }
+    QVERIFY(writable>0);qInfo()<<"Mapped writable fields:"<<writable<<"Read-only:"<<readOnly;
+    QTemporaryDir temp;QVERIFY(temp.isValid());
+    QCoreApplication::setOrganizationName("dfreernetTests");QCoreApplication::setApplicationName("allWritableEditor");
+    QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
+    auto settings=AppSettings::defaults();settings.canInterface="rnetOffline";settings.keepAwake=false;settings.logDirectory=temp.path()+"/logs";settings.save();
+    QFile file(temp.path()+"/demo.R-net");QVERIFY(file.open(QIODevice::WriteOnly));const auto bytes=original.write();
+    QCOMPARE(file.write(reinterpret_cast<const char *>(bytes.data()),bytes.size()),qint64(bytes.size()));file.close();
+    Window window(settings.logDirectory);window.openDocument(file.fileName());window.showValues();
+    for(auto level:{AccessLevel::Factory,AccessLevel::Dealer}) {
+      window.setAccess(level);
+      for(std::size_t i=0;i<values.size();++i)
+        QCOMPARE(window.model()->canEdit(int(i)),access_allows(catalog.parameters.at(values[i].parameter).metadata[1]>>5,level));
+    }
+    window.setAccess(AccessLevel::Factory);window.show();
+    auto custom=std::find_if(values.begin(),values.end(),[&](const auto &v){return catalog.parameters.at(v.parameter).extension[0]==16;});
+    QVERIFY(custom!=values.end());const int index=int(custom-values.begin());
+    auto *search=window.findChild<QLineEdit *>("search");QVERIFY(search);search->setText(fromU16(catalog.parameters.at(custom->parameter).name()));
+    auto *table=window.findChild<QTableView *>("parameters");QVERIFY(table);
+    QModelIndex selected;for(int row=0;row<window.model()->rowCount();++row)
+      if(window.model()->rows[std::size_t(row)].valueIndex==index){selected=window.filter()->mapFromSource(window.model()->index(row,2));break;}
+    QVERIFY(selected.isValid());table->setCurrentIndex(selected);QVERIFY(selected.flags()&Qt::ItemIsEditable);
+    auto *edit=window.findChild<QPushButton *>("editValue");QVERIFY(edit);QTRY_VERIFY(edit->isEnabled());QTest::mouseClick(edit,Qt::LeftButton);
+    QTRY_VERIFY(window.findChild<QLineEdit *>("numberValueEditor"));
+    if(const auto screenshot=qEnvironmentVariable("DFREERNET_ALL_WRITABLE_SCREENSHOT");!screenshot.isEmpty()) {
+      window.resize(1400,780);table->setColumnWidth(0,80);table->setColumnWidth(1,250);
+      table->setColumnWidth(2,115);table->setColumnWidth(3,170);table->setColumnWidth(4,150);
+      table->horizontalScrollBar()->setValue(0);QTest::qWait(80);QVERIFY(window.grab().save(screenshot));
+    }
+    QTest::keyClick(window.findChild<QLineEdit *>("numberValueEditor"),Qt::Key_Escape);window.close();
+  }
+  void customIntegerAndBitmaskFieldsRoundtripWithoutOtherChanges(){
+    auto catalog=bundled_catalog();const auto original=RnetDocument::read(bundled_default_document());
+    std::vector<std::string> warnings;const auto values=read_values(original,catalog,&warnings);
+    unsigned custom=0,bitmask=0;
+    for(const auto &value:values) {
+      const auto &p=catalog.parameters.at(value.parameter);const auto found=catalog.editors.find(p.extension[0]);
+      if(!access_allows(p.metadata[1]>>5,AccessLevel::Factory)||!value.numeric||found==catalog.editors.end())continue;
+      const bool isCustom=found->second.kind==8;
+      const bool isBitmask=found->second.kind==4&&!found->second.mapped;
+      if((!isCustom||custom)&&(!isBitmask||bitmask))continue;
+      const auto minimum=p.signed_storage?qint64(qint32(p.metadata[4])):qint64(p.metadata[4]);
+      const auto maximum=p.signed_storage?qint64(qint32(p.metadata[5])):qint64(p.metadata[5]);
+      const auto step=p.metadata[6]?p.metadata[6]:1;
+      const auto target=minimum==value.number?minimum+step:minimum;if(target>maximum)continue;
+      auto candidate=original;
+      QVERIFY(edit_value(candidate,catalog,value,QString::number(target).toStdU16String(),AccessLevel::Factory));
+      auto after=read_values(candidate,catalog,&warnings);
+      unsigned changed=0;for(std::size_t i=0;i<values.size();++i)
+        if(values[i].number!=after[i].number||values[i].text!=after[i].text){++changed;QCOMPARE(values[i].parameter,value.parameter);QCOMPARE(after[i].number,target);}
+      QCOMPARE(changed,1u);QCOMPARE(controller_write_plan(original,candidate,catalog,AccessLevel::Factory).size(),std::size_t(1));
+      QVERIFY(edit_value(candidate,catalog,value,QString::number(value.number).toStdU16String(),AccessLevel::Factory));
+      QVERIFY(candidate.write()==original.write());
+      if(isCustom)++custom;if(isBitmask)++bitmask;
+    }
+    QCOMPARE(custom,1u);QCOMPARE(bitmask,1u);
+    auto selected=std::find_if(values.begin(),values.end(),[&](const auto &v){return !parameter_choices(catalog.parameters.at(v.parameter),v,catalog).empty();});
+    QVERIFY(selected!=values.end());auto &definition=catalog.parameters.at(selected->parameter);
+    const auto choices=parameter_choices(definition,*selected,catalog);
+    definition.metadata[8]=2;definition.metadata[11]=2;
+    QCOMPARE(parameter_choices(definition,*selected,catalog).size(),choices.size());
+    auto &editor=catalog.editors.at(definition.extension[0]);editor.count=2;editor.values[1]=editor.values[0];editor.labels[1]=editor.labels[0];
+    QVERIFY(!supports_direct_edit(definition,*selected,&catalog));
+  }
+  void scaledIntegerEditorsUseValidatedStoredRawValues(){
+    QTemporaryDir temp;QVERIFY(temp.isValid());
+    QCoreApplication::setOrganizationName("dfreernetTests");QCoreApplication::setApplicationName("scaledRawEditor");
+    QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
+    auto settings=AppSettings::defaults();settings.canInterface="rnetOffline";settings.keepAwake=false;settings.logDirectory=temp.path()+"/logs";settings.save();
+    const auto catalog=bundled_catalog();const auto original=RnetDocument::read(bundled_default_document());
+    std::vector<std::string> warnings;const auto values=read_values(original,catalog,&warnings);
+    for(unsigned id:{2539u,2541u}) {
+      auto it=std::find_if(values.begin(),values.end(),[&](const auto &v){return catalog.parameters.at(v.parameter).id==id;});
+      QVERIFY(it!=values.end());const auto &definition=catalog.parameters.at(it->parameter);
+      QVERIFY(supports_direct_edit(definition,*it,&catalog));
+      const auto target=id==2539?u"3":u"15";
+      auto changed=original;QVERIFY(edit_value(changed,catalog,*it,target,AccessLevel::Dealer));
+      auto plan=controller_write_plan(original,changed,catalog,AccessLevel::Dealer);QCOMPARE(plan.size(),std::size_t(1));
+      QCOMPARE(plan[0],it->file);auto after=read_values(changed,catalog,&warnings);
+      unsigned count=0;for(std::size_t i=0;i<values.size();++i)
+        if(values[i].number!=after[i].number||values[i].text!=after[i].text){++count;QCOMPARE(values[i].parameter,it->parameter);}
+      QCOMPARE(count,1u);
+      for(const auto &invalid:{u"0",u"251",u"2.5",u"3 s"}) {
+        auto rejected=original;
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error,edit_value(rejected,catalog,*it,invalid,AccessLevel::Dealer));
+        QVERIFY(rejected.write()==original.write());
+      }
+      auto denied=original;
+      QVERIFY_THROWS_EXCEPTION(std::runtime_error,edit_value(denied,catalog,*it,target,AccessLevel::Therapist));
+      QVERIFY(denied.write()==original.write());
+      if(id==2541) {
+        auto rejected=original;
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error,edit_value(rejected,catalog,*it,u"11",AccessLevel::Dealer));
+        QVERIFY(rejected.write()==original.write());
+      }
+      auto special=definition;special.extension[0]=0xffff;QVERIFY(supports_direct_edit(special,*it,&catalog));
+      auto wrongWidth=*it;wrongWidth.width=3;QVERIFY(!supports_direct_edit(definition,wrongWidth,&catalog));
+    }
+    const auto bytes=original.write();const auto source=temp.path()+"/demo.R-net";QFile file(source);QVERIFY(file.open(QIODevice::WriteOnly));
+    QCOMPARE(file.write(reinterpret_cast<const char *>(bytes.data()),bytes.size()),qint64(bytes.size()));file.close();
+    Window window(settings.logDirectory);window.openDocument(source);window.show();window.showValues();
+    auto *search=window.findChild<QLineEdit *>("search");
+    QVERIFY(search);search->setText("Speed Step Rate");
+    auto *table=window.findChild<QTableView *>("parameters");QVERIFY(table);
+    QTRY_VERIFY(window.filter()->rowCount()>0);table->setCurrentIndex(window.filter()->index(0,2));
+    auto *edit=window.findChild<QPushButton *>("editValue");QVERIFY(edit);QTRY_VERIFY(edit->isEnabled());
+    QVERIFY(table->currentIndex().flags()&Qt::ItemIsEditable);QTest::mouseClick(edit,Qt::LeftButton);
+    QTRY_VERIFY(window.findChild<QLineEdit *>("numberValueEditor"));auto *editor=window.findChild<QLineEdit *>("numberValueEditor");
+    const auto screenshot=qEnvironmentVariable("DFREERNET_SCALED_RAW_SCREENSHOT");
+    if(!screenshot.isEmpty()){
+      window.resize(1400,780);table->setColumnWidth(0,80);table->setColumnWidth(1,250);
+      table->setColumnWidth(2,115);table->setColumnWidth(3,170);table->setColumnWidth(4,150);
+      table->horizontalScrollBar()->setValue(0);QTest::qWait(80);QVERIFY(window.grab().save(screenshot));
+    }
+    QTest::keyClick(editor,Qt::Key_Escape);window.close();
+  }
   void catalogImportIsTransactionalAndDoesNotReplaceBundledData(){
     QTemporaryDir temp;const auto target=std::filesystem::path(temp.path().toStdString())/"imported.sqlite3";
     const auto before=bundled_catalog_bytes();

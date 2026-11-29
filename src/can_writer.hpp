@@ -1,5 +1,6 @@
 #pragma once
 #include "can_reader.hpp"
+#include "repository_target.hpp"
 namespace rnet {
 // Deliberately limited to the verified PID68 mapping (file 10006/v22, 623
 // bytes). Compatibility validation for the original PID68-only helper.
@@ -26,9 +27,9 @@ public:
   CanRepositoryWriter(CanTransport &transport, const std::atomic<bool> &cancelled,
                  unsigned node = 2)
       : transport_(transport), cancelled_(cancelled), node_(node) {
-    if (node != 2)
+    if (!supported_write_node(node))
       throw std::runtime_error(
-          "Repository programming is restricted to verified repository node 2");
+          "Repository programming requires supported repository node 2 or 3");
   }
   // Backup callback must persist the entire prepared document before download.
   Pid68ProgramResult program(

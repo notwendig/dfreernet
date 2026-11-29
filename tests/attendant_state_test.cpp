@@ -31,6 +31,23 @@ class AttendantTest : public QObject {
             QVERIFY(frames.isEmpty());
     }
 private slots:
+    void seatingFeedbackIsReadOnlyAndResetsOnPowerDown(){
+        AttendantController controller;controller.setCanInterface("offline-test-interface-too-long");controller.allowCanTx(true);
+        auto *observer=controller.findChild<CanObserver *>();QVERIFY(observer);
+        QCOMPARE(controller.seatAxis(),SeatAxis::Unknown);
+        observer->dataFrame(0x0c180400,QByteArray::fromHex("0202"));
+        observer->dataFrame(0x0c180401,QByteArray::fromHex("2d0101"));
+        QCOMPARE(controller.seatAxis(),SeatAxis::Unknown);
+        observer->dataFrame(0x0c180400,QByteArray::fromHex("0201"));
+        QCOMPARE(controller.seatAxis(),SeatAxis::LegLength);
+        QVERIFY(!controller.canTxConnected());QCOMPARE(controller.canTxCount(),QString("0"));
+        QVERIFY(!controller.controlsEnabled());QVERIFY(!controller.attendantControl());
+        controller.systemPowerOffRequested();QCOMPARE(controller.seatAxis(),SeatAxis::Unknown);
+        observer->dataFrame(0x0c180400,QByteArray::fromHex("0202"));
+        observer->dataFrame(0x0c180401,QByteArray::fromHex("210101"));
+        observer->dataFrame(0x0c180400,QByteArray::fromHex("0201"));
+        QCOMPARE(controller.seatAxis(),SeatAxis::Unknown); // latched until power-on
+    }
     void initialObserverOpenDoesNotLatchPowerDown(){
         AttendantController controller;
         // Invalid name is rejected before socket creation: no real CAN access.

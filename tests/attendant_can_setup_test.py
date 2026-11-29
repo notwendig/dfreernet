@@ -223,7 +223,7 @@ class LauncherTest(unittest.TestCase):
 
     def test_diagnostics_do_not_initialize_can(self):
         for args in (['--offline'], ['--observe'], ['--play-capture', 'saved.log'],
-                     ['--play-capture=saved.log'], ['--help'], ['--version'],
+                     ['--play-capture=saved.log'], ['--help'], ['--version'], ['--ble-print-key'],
                      ['--screenshot', 'image.png'], ['--quit-after=500']):
             with self.subTest(args=args):
                 result, trace = self.run_launcher(*args)

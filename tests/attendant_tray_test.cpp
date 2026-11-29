@@ -2,22 +2,21 @@
 #include "attendant_controller.hpp"
 #include <QAction>
 #include <QApplication>
-#include <QQuickWindow>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
+#include <QWidget>
+#include "attendant_window.hpp"
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTranslator>
 #include <QtTest>
 
 using namespace attendant;
-class ReturnPendingWindow : public QQuickWindow {
+class ReturnPendingWindow : public QWidget {
 public:
     bool returnConfirmed=false;
 protected:
     bool event(QEvent *event) override {
         if(event->type()==QEvent::Close && !returnConfirmed){event->ignore();return true;}
-        return QQuickWindow::event(event);
+        return QWidget::event(event);
     }
 };
 class TrayTest : public QObject {
@@ -29,7 +28,7 @@ private slots:
     void initTestCase(){QApplication::setQuitOnLastWindowClosed(false);}
     void unavailableTrayDoesNotHideWindow(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
-        AttendantController control;QQuickWindow window;window.show();
+        AttendantController control;QWidget window;window.show();
         QTest::ignoreMessage(QtWarningMsg,"System tray unavailable; keeping the window visible.");
         TrayController tray(&window,&control,settings,{true,true,false},[]{return false;});
         QVERIFY(!tray.available());QVERIFY(window.isVisible());
@@ -40,7 +39,7 @@ private slots:
     void hideRestoreMinimizeAndHostLoss(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
         AttendantController control;control.registerOnDataFrame();control.toggleDrivingControl();control.setAxes(100,0);
-        QQuickWindow window;window.show();bool host=true;
+        QWidget window;window.show();bool host=true;
         QSignalSpy closed(qApp,&QGuiApplication::lastWindowClosed);
         TrayController tray(&window,&control,settings,{true,true,false},[&]{return host;});
         QVERIFY(tray.available());QVERIFY(!window.isVisible());QCOMPARE(control.outputX(),0);
@@ -55,7 +54,7 @@ private slots:
     void suspendActionReturnsControlAndResumeDoesNotTakeOver(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
         AttendantController control;control.registerOnDataFrame();control.toggleDrivingControl();
-        QQuickWindow window;window.show();
+        QWidget window;window.show();
         TrayController tray(&window,&control,settings,{},[]{return true;});
         const auto serial=control.benchSerial();auto *pause=action(tray,"traySuspend");QVERIFY(pause);
         pause->trigger();QVERIFY(control.controlSuspended());QCOMPARE(pause->text(),QString("Resume control"));
@@ -70,9 +69,8 @@ private slots:
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
         AttendantController control;control.registerOnDataFrame();control.toggleDrivingControl();
         const auto serial=control.benchSerial();
-        QQmlApplicationEngine engine;engine.rootContext()->setContextProperty("controller",&control);
-        engine.load(QUrl::fromLocalFile(TRAY_TEST_QML));QVERIFY(!engine.rootObjects().isEmpty());
-        auto *window=qobject_cast<QQuickWindow *>(engine.rootObjects().first());QVERIFY(window);
+        AttendantWindow mainWindow(&control);mainWindow.show();
+        auto *window=&mainWindow;
         TrayController tray(window,&control,settings,{},[]{return true;});
         QSignalSpy quit(&tray,&TrayController::quitReady);
         QVERIFY(!window->close());QVERIFY(!window->isVisible());QCOMPARE(quit.count(),0);
@@ -83,7 +81,7 @@ private slots:
     }
     void startHiddenWaitsForLateDesktopTray(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
-        AttendantController control;QQuickWindow window;window.show();bool host=false;
+        AttendantController control;QWidget window;window.show();bool host=false;
         QTest::ignoreMessage(QtWarningMsg,"System tray unavailable; keeping the window visible.");
         TrayController tray(&window,&control,settings,{true,true,false},[&]{return host;});
         QVERIFY(window.isVisible());host=true;tray.checkAvailability();QVERIFY(!window.isVisible());
@@ -91,14 +89,14 @@ private slots:
     void explicitlyShowingWindowCancelsDeferredSuspendHide(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
         AttendantController control;control.registerOnDataFrame();control.toggleDrivingControl();
-        QQuickWindow window;window.show();
+        QWidget window;window.show();
         TrayController tray(&window,&control,settings,{},[]{return true;});
         action(tray,"traySuspend")->trigger();tray.showWindow();
         QTest::qWait(50);QVERIFY(window.isVisible());QVERIFY(control.controlSuspended());
     }
     void savedPreferencesAndVisibleRecoveryOverride(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
-        AttendantController control;QQuickWindow window;window.show();
+        AttendantController control;QWidget window;window.show();
         {
             TrayController tray(&window,&control,settings,{},[]{return false;});
             action(tray,"trayStartHidden")->trigger();action(tray,"trayMinimize")->trigger();
@@ -124,7 +122,7 @@ private slots:
         QCoreApplication::installTranslator(&german);
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
         AttendantController control;control.registerOnDataFrame();
-        QQuickWindow window;
+        QWidget window;
         TrayController tray(&window,&control,settings,{},[]{return false;});
         QCOMPARE(action(tray,"traySuspend")->text(),QString::fromUtf8("Steuerung pausieren"));
         tray.menu()->ensurePolished();tray.menu()->show();QTest::qWait(30);

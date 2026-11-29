@@ -10,7 +10,7 @@ An experimental desktop application for reading R-Net controller configurations,
 
 **Test status: rudimentarily tested on Permobil T5 VS.** This is limited development testing, not a general compatibility claim or manufacturer approval. No compatibility with other wheelchair models, controller variants or firmware versions is established. See [validation and limitations](docs/VALIDATION.md).
 
-Linux attendant control: [R-net BGM subproject](qt_attendant/README.md). Start without options using `qt_attendant/run.sh` on `can0`; enrollment, takeover/return, driving/seating modes and separate speed control for the tested device arrangement.
+Linux attendant control: [R-net BGM subproject](qt_attendant/README.md). Start without options using `qt_attendant/run.sh` on `can0`; enrollment, takeover/return, driving/seating modes and separate speed control for the tested device arrangement. After module startup, read the controller configuration automatically and display its profile, mode and seating-axis names.
 
 ## Version 1.5.1
 
@@ -46,7 +46,7 @@ Main window with the parameter table and access levels:
 
 ## Quick start
 
-Requires Linux, a C++17 compiler, CMake 3.21+, Ninja, Python 3, zlib development files, Qt 6.10+ Widgets/Sql/DBus/LinguistTools, Quick/QuickControls2 for `qt_attendant`, and Qt Test/QuickTest for the default test build. The development machine currently uses Qt 6.11.2. For controller access, follow [Connecting a wheelchair to a computer or Raspberry Pi](#connecting-a-wheelchair-to-a-computer-or-raspberry-pi) below.
+Requires Linux, a C++17 compiler, CMake 3.21+, Ninja, Python 3, zlib development files, Qt 6.10+ Widgets/Sql/DBus/Bluetooth/LinguistTools and Qt Test for the default test build. The development machine currently uses Qt 6.11.2. For controller access, follow [Connecting a wheelchair to a computer or Raspberry Pi](#connecting-a-wheelchair-to-a-computer-or-raspberry-pi) below.
 
 ```bash
 scripts/build.sh
@@ -170,6 +170,7 @@ Standalone Qt editor for `.RnIR3` menus and your own Pronto Hex codes. Start wit
 | [User guide](docs/USER-GUIDE.md) | Setup and operating instructions (English / German) |
 | [Validation and limitations](docs/VALIDATION.md) | Actual test scope, evidence and known gaps |
 | [Development](docs/DEVELOPMENT.md) | Build, structure, translations and checks |
+| [CJSM2 EEPROM](docs/EEPROM.md) | Memory read protocol, decoded fields, BGM enrollment comparison and ROM limits |
 | [Changelog](CHANGELOG.md) | Current changes |
 
 ## Project layout
@@ -195,3 +196,5 @@ Historical investigation files, local checkpoints, controller captures, personal
 Independent experimental software; not an official Permobil or controller-manufacturer tool. Incorrect settings can disable a wheelchair or cause unintended movement. Read the application warning and the [user guide](docs/USER-GUIDE.md) before controller access. Retain an independent backup and verify changes by reading back.
 
 The independently authored code is licensed under GPL-3.0-only within the stated [scope](SCOPE.md). Embedded data were derived once from locally verified reference resources; see [resource provenance](resources/PROVENANCE.md). Runtime independence does not establish redistribution rights for these data. Original software, catalogs, documents, captures and binaries are not licensed for redistribution by this project. The product and company names identify compatibility context only; no endorsement is implied.
+
+The optional [Linux BGM BLE server](qt_attendant/README.md#optional-ble-remote-control) has a separate, native [Android Studio app](android_bgm_remote/README.md) for remote BGM operation. Android uses Kotlin/Gradle and needs no Qt or NDK.

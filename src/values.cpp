@@ -81,8 +81,7 @@ std::vector<ParameterChoice> parameter_choices(const ParameterDefinition &p,cons
     auto found=catalog.editors.find(p.extension[0]);
     if(!v.numeric || (v.width!=1&&v.width!=2&&v.width!=4) || found==catalog.editors.end())return {};
     const auto &editor=found->second;
-    if(editor.kind!=4 || !editor.mapped || editor.count==0 || editor.count>33 ||
-       p.metadata[8]!=1 || p.metadata[9]!=1 || p.metadata[10] || p.metadata[11])return {};
+    if((editor.kind!=3&&editor.kind!=4) || !editor.mapped || editor.count==0 || editor.count>33)return {};
     const std::int64_t minimum=p.signed_storage?std::int32_t(p.metadata[4]):std::int64_t(p.metadata[4]);
     const std::int64_t maximum=p.signed_storage?std::int32_t(p.metadata[5]):std::int64_t(p.metadata[5]);
     const unsigned bits=v.width*8;
@@ -101,10 +100,19 @@ std::vector<ParameterChoice> parameter_choices(const ParameterDefinition &p,cons
     return choices;
 }
 bool supports_direct_edit(const ParameterDefinition& p,const DocumentValue& value,const ParameterCatalog *catalog){
+    if(!access_allows(p.metadata[1]>>5,AccessLevel::Factory)||p.storage_width()!=value.width)return false;
     if(!value.numeric)return p.extension[0]==17;
-    const bool boolean=p.extension[0]==1&&!p.signed_storage&&p.metadata[4]==0&&p.metadata[5]==1&&p.metadata[6]==1&&value.width==1;
-    const bool enumeration=catalog&&!parameter_choices(p,value,*catalog).empty();
-    return (p.extension[0]==13||boolean||enumeration)&&p.metadata[8]==1&&p.metadata[9]==1&&!p.metadata[10]&&!p.metadata[11];
+    if(value.width!=1&&value.width!=2&&value.width!=4)return false;
+    // The mapped storage is an integer even when the original application
+    // uses a custom/bitmask editor. Editing explicitly raw bytes does not
+    // require reproducing that editor's display conversion or dependencies.
+    if(catalog) {
+        const auto found=catalog->editors.find(p.extension[0]);
+        // Do not bypass an explicit discrete value map if it is unusable.
+        if(found!=catalog->editors.end()&&(found->second.kind==3||found->second.kind==4)&&found->second.mapped)
+            return !parameter_choices(p,value,*catalog).empty();
+    }
+    return true;
 }
 Bytes encode_parameter_value(const ParameterDefinition &p,const DocumentValue &value,const std::u16string &text,const ParameterCatalog &catalog){
     Bytes encoded;
@@ -126,7 +134,7 @@ Bytes encode_parameter_value(const ParameterDefinition &p,const DocumentValue &v
         if(number<storage_min||number>storage_max)throw std::runtime_error("Value exceeds storage width");
         for(unsigned j=0;j<value.width;++j)encoded.push_back(std::uint8_t(std::uint64_t(number)>>(8*j)));
     }else{
-        if(p.extension[0]!=17)throw std::runtime_error("This text type is not yet supported for editing");
+        if(!supports_direct_edit(p,value,&catalog))throw std::runtime_error("This text type is not yet supported for editing");
         if(text.size()>value.width)throw std::runtime_error("Text is too long for this parameter");
         for(auto character:text){
             if(character<32||(character>=127&&character<=159))throw std::runtime_error("Control characters are not allowed");

@@ -53,6 +53,8 @@ for mode in ['normal','post_write_18','interleaved_requests','missing_status_rep
                 staged+=data;last=len(staged)==len(desired[selected]);assert bool(identifier&0x10000)==last
                 if last or write_sequence%64==0:send(0x1e490000)
                 write_sequence+=1;continue
+            if identifier==0x78f and data==bytes.fromhex('4380000000000000'):
+                send(0x793,bytes.fromhex('cf80000020000000'));continue
             assert identifier==0x78f and len(data)==8 and data[0]&15==2 and not any(data[2:4])
             tc,odi=data[0]&0xf0,data[1];value=int.from_bytes(data[4:],'little')
             if tc==0x40 and odi==0x80:

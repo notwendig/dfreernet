@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>RemoteWindow</class>
+ <widget class="QWidget" name="RemoteWindow">
+  <property name="windowTitle"><string notr="true">R-Net Remote</string></property>
+  <property name="styleSheet"><string notr="true">QWidget#RemoteWindow { background:#f2f6fc; color:#18304d; } QPushButton { padding:9px; border:0; border-radius:10px; background:#e1ebf9; color:#18304d; font-size:15px; } QPushButton:pressed { background:#b6d0f2; } QPushButton:disabled { color:#8997a9; background:#e5eaf1; } QPushButton#takeButton { background:#245fb3; color:white; font-weight:bold; } QLabel#titleLabel { font-size:24px; font-weight:bold; } QLineEdit,QComboBox { padding:8px; background:white; border:1px solid #c6d6ec; border-radius:5px; }</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <property name="spacing"><number>10</number></property>
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string notr="true">R-Net Remote</string></property></widget></item>
+   <item><widget class="QLabel" name="linkLabel"><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QGroupBox" name="connectionGroup"><layout class="QVBoxLayout" name="connectionLayout">
+    <item><layout class="QHBoxLayout" name="scanLayout"><item><widget class="QComboBox" name="devicesBox"/></item><item><widget class="QPushButton" name="scanButton"><property name="text"><string notr="true">Search</string></property></widget></item></layout></item>
+    <item><widget class="QLineEdit" name="keyEdit"><property name="maxLength"><number>32</number></property><property name="echoMode"><enum>QLineEdit::Password</enum></property><property name="placeholderText"><string notr="true">Linux connection key (32 hex characters)</string></property></widget></item>
+    <item><widget class="QPushButton" name="connectButton"><property name="text"><string notr="true">Connect</string></property></widget></item>
+   </layout></widget></item>
+   <item><widget class="QLabel" name="statusLabel"><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="attendant::JoystickView" name="joystick"><property name="minimumSize"><size><width>240</width><height>200</height></size></property></widget></item>
+   <item><widget class="attendant::SeatPanel" name="seatPanel"/></item>
+   <item><layout class="QHBoxLayout" name="controlsLayout">
+    <item><widget class="QPushButton" name="takeButton"><property name="minimumSize"><size><width>90</width><height>66</height></size></property></widget></item>
+    <item><widget class="QPushButton" name="modeButton"><property name="minimumSize"><size><width>90</width><height>66</height></size></property></widget></item>
+    <item><widget class="QPushButton" name="speedButton"><property name="minimumSize"><size><width>90</width><height>66</height></size></property></widget></item>
+   </layout></item>
+   <item><layout class="QHBoxLayout" name="footerLayout">
+    <item><widget class="QPushButton" name="pauseButton"/></item>
+    <item><widget class="QPushButton" name="disconnectButton"/></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>joystick_view.hpp</header></customwidget>
+  <customwidget><class>attendant::SeatPanel</class><extends>QWidget</extends><header>seat_panel.hpp</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/><connections/>
+</ui>

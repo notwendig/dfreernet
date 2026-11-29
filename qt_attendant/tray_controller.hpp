@@ -6,7 +6,7 @@
 #include <QTimer>
 #include <functional>
 
-class QQuickWindow;
+class QWidget;
 class QSettings;
 namespace attendant {
 class AttendantController;
@@ -14,7 +14,7 @@ class TrayController final : public QObject {
     Q_OBJECT
 public:
     struct Options { bool startHidden=false, minimizeToTray=false, disabled=false; };
-    TrayController(QQuickWindow *window, AttendantController *controller,
+    TrayController(QWidget *window, AttendantController *controller,
                    QSettings &settings, Options options,
                    std::function<bool()> available=QSystemTrayIcon::isSystemTrayAvailable);
     bool available() const { return available_; }
@@ -31,7 +31,7 @@ protected:
 signals:
     void quitReady();
 private:
-    QPointer<QQuickWindow> window_;
+    QPointer<QWidget> window_;
     AttendantController *controller_;
     QSettings &settings_;
     std::function<bool()> probe_;

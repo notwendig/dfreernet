@@ -8,7 +8,7 @@ import tempfile
 MARKER = 'X-DFreeRNet-Autostart=true'
 
 
-def desktop_entry(binary):
+def desktop_entry(binary, ble=False):
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise ValueError(f'Build the application first: {binary}')
     # No shell is involved. Restrict field-code/escape characters so the quoted
@@ -21,7 +21,7 @@ Name=R-Net Control
 Name[de]=R-Net Steuerung
 Comment=Start the BGM emulator in the system tray at login
 Comment[de]=BGM-Emulator bei der Anmeldung im Infobereich starten
-Exec="{binary}" --start-in-tray --minimize-to-tray
+Exec="{binary}" --start-in-tray --minimize-to-tray{' --ble' if ble else ''}
 Icon={binary.parents[2]/'qt_attendant/icons/dfreernet-attendant.svg'}
 Terminal=false
 StartupNotify=false
@@ -55,6 +55,7 @@ def main():
     parser.add_argument('--mode', choices=('RELEASE', 'DEBUG'), default='RELEASE')
     parser.add_argument('--output', type=Path, help='Override the user autostart file (for preview checks).')
     parser.add_argument('--preview', action='store_true', help='Print the entry without writing it.')
+    parser.add_argument('--ble', action='store_true', help='Enable the authenticated BLE server at login.')
     args = parser.parse_args()
     project = Path(__file__).resolve().parents[2]
     config = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')
@@ -62,7 +63,7 @@ def main():
     try:
         if not destination.is_absolute():
             raise ValueError('The autostart destination must be absolute')
-        content = desktop_entry(project/'build'/args.mode/'qt_attendant')
+        content = desktop_entry(project/'build'/args.mode/'qt_attendant', args.ble)
         if args.preview:
             print(content, end='')
         else:

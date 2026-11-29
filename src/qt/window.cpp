@@ -1,4 +1,5 @@
 #include "window.hpp"
+#include "controller_write_result.hpp"
 #include "can_frame_table.hpp"
 #include "i18n.hpp"
 #include "value_editor.hpp"
@@ -1104,6 +1105,7 @@ void Window::renderValues(bool preserveContext) {
                    QCoreApplication::translate("RNet", "Unit · Scale · Min–Max"),
                    QCoreApplication::translate("RNet", "Profile / element"),
              QCoreApplication::translate("RNet", "Access level")});
+  if(!preserveContext)search_->clear();
   if(settings_.moduleGroupView)buildModuleGroups(preserveContext?group:QString());
   else resetGroup(true);
   table_->setColumnHidden(2, false);
@@ -1298,7 +1300,7 @@ void Window::updateDocumentBanner() {
   for (const auto &c : document_->comments)
     if (c.rfind(u"CAN read backup;", 0) == 0)
       snapshot = true;
-  banner_->setText(
+  auto message =
       snapshot
           ? QCoreApplication::translate(
                 "RNet", "Configuration backup read from the real CAN bus. All "
@@ -1307,7 +1309,19 @@ void Window::updateDocumentBanner() {
           : QCoreApplication::translate(
                 "RNet",
                 "Stored raw values from an R-net document. Edits affect the "
-                "local file. Unknown file versions are preserved unchanged."));
+                "local file. Unknown file versions are preserved unchanged.");
+  if(view_==View::Values&&!values_.empty()&&proxy_->rowCount()==0) {
+    const bool accessible=std::any_of(values_.begin(),values_.end(),[this](const auto &value){
+      return access_allows(catalog_.parameters.at(value.parameter).metadata[1]>>5,access_);
+    });
+    message+='\n';
+    message+=accessible?QCoreApplication::translate("RNet",
+        "No parameters match the search or selected group. Clear the search or choose another group."):
+        QCoreApplication::translate("RNet",
+        "%1 values loaded; none are visible at Dongle level %2 (%3). Choose a level in the Dongle menu.")
+            .arg(values_.size()).arg(unsigned(access_)).arg(QCoreApplication::translate("RNet",access_level_name(access_)));
+  }
+  banner_->setText(message);
 }
 void Window::showValues() { renderValues(); }
 void Window::showRepository() {
@@ -1409,6 +1423,7 @@ void Window::updateTitle() {
 }
 void Window::updateActions() {
   syncAccessColumn();
+  if(document_&&view_==View::Values)updateDocumentBanner();
   const auto columnKey=columnLayoutKey();
   if(saveColumnsAction_)saveColumnsAction_->setEnabled(!columnKey.isEmpty());
   if(loadColumnsAction_)loadColumnsAction_->setEnabled(
@@ -2253,8 +2268,7 @@ void Window::processFinished(int code, QProcess::ExitStatus status) {
       throw UiError(QCoreApplication::translate("RNet",
           "The controller acknowledged writing, but readback is not yet verified. The changes may already be active. Do not write again; read the controller to verify."));
     if (code != 0 || status != QProcess::NormalExit ||
-        !processText_.contains("COMPLETE write verified_files=") ||
-        !processText_.contains("RELEASE_VERIFIED node=2 owner_status=0"))
+        !verified_controller_write(processText_))
       throw UiError(QCoreApplication::translate("RNet",
           "Controller write was not fully verified. Read the controller before retrying; inspect the backup and log."));
     loadDocument(taskDirectory_ + "/output/verified.R-net", true);

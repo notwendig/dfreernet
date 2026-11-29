@@ -53,7 +53,7 @@ RepositoryFile CanRepositoryReader::read_impl(std::uint32_t selector,bool retain
     bool acquired=false,transfer=false;
     try {
         acquired=true;
-        try{quick(0x20,0x80,0x1f);}catch(const PopRejected&){acquired=false;throw;}
+        try{quick(0x20,0x80,0x1f);}catch(const PopRejected& error){acquired=false;throw RepositoryAcquireRejected(error.odi,error.code);}
         quick(0x20,0x81,selector);
         RepositoryFile file;file.id=selector;file.version=quick(0x40,0x89);
         quick(0x20,0x84);

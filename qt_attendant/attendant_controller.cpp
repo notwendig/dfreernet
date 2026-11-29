@@ -28,6 +28,9 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
             automaticEnable_ = false;
             enrollment_.reset();
             resume_.reset();
+            seating_.reset();
+            remoteInputActive_=remoteReturnRequested_=false;
+            configuration_.cancel(false);configurationReady_=configurationAttempted_=configurationFailed_=false;
             startup_.reset();
             readiness_.reset();
             canControl_.reset();
@@ -39,9 +42,28 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
         emit changed();
     });
     timer_.setInterval(10);timer_.setTimerType(Qt::PreciseTimer);connect(&timer_,&QTimer::timeout,this,&AttendantController::pulse);timer_.start();
+    connect(&configuration_,&ConfigurationRead::changed,this,&AttendantController::changed);
+    connect(&configuration_,&ConfigurationRead::namesAvailable,this,[this](const QJsonObject &names,bool fresh){
+        if(!setConfiguredNames(names))return;
+        if(fresh){configurationReady_=true;configurationFailed_=false;detail_=text("Configuration read; access released");emit changed();}
+    });
+    connect(&configuration_,&ConfigurationRead::failed,this,[this](const QString &message){configurationFailed_=true;configurationReady_=false;detail_=message;emit changed();});
+    connect(&configuration_,&ConfigurationRead::requestFrame,this,[this](quint32 id,const QByteArray &data){
+        if(!txAllowed_||powerDown_||!moduleReady()||canControl_.owned()||canControl_.pending()||!configuration_.permitsRequests()) {
+            configuration_.cancel(false);return;
+        }
+        const auto identifier=QString::number(id,16).rightJustified(id>0x7ff?8:3,'0');
+        sendFrames({identifier+"#"+QString::fromLatin1(data.toHex())});
+        if(!transmitter_.connected())configuration_.cancel(false);
+    });
+}
+void AttendantController::configureStartupRead(const QString &helper,const QString &cache,const QString &fingerprint) {
+    configurationRequired_=true;configurationReady_=configurationAttempted_=configurationFailed_=false;
+    configuration_.configure(helper,cache,fingerprint);
 }
 AttendantController::~AttendantController(){shutdown();observer_.disconnect(this);transmitter_.disconnect(this);}
 void AttendantController::blockLiveEnrollment(){
+    configuration_.cancel(false);
     stop();
     enrollment_.reset();
     resume_.reset();
@@ -75,6 +97,61 @@ bool AttendantController::advanceRequest(){
     ++desired_.request;inputDirty_=true;return true;
 }
 void AttendantController::setAxes(double x,double y){
+    if(remoteInputActive_)return;
+    applyAxes(x,y);
+}
+bool AttendantController::beginRemoteInput(){
+    if(remoteInputActive_)return true;
+    if(attendantControl()||canControl_.owned()||canControl_.pending())return false;
+    remoteInputActive_=true;remoteReturnRequested_=false;
+    if(!controlsEnabled()){remoteInputActive_=false;return false;}
+    desired_.x=desired_.y=0;inputDirty_=true;emit changed();return true;
+}
+void AttendantController::endRemoteInput(){
+    if(!remoteInputActive_)return;
+    remoteInputActive_=remoteReturnRequested_=false;desired_.x=desired_.y=0;inputDirty_=true;
+    setControlSuspended(true);emit changed();
+}
+void AttendantController::requestRemoteReturn(){
+    if(!remoteInputActive_)return;
+    remoteReturnRequested_=true;desired_.x=desired_.y=0;desired_.hold=automaticEnable_=false;inputDirty_=true;
+    engine_.stop();
+    if(txAllowed_) {if(canControl_.owned()&&!canControl_.returning())sendFrames(canControl_.request(false,clock_.elapsed()));}
+    else {desired_.attendant=false;if(advanceRequest())pulse();}
+    emit changed();
+}
+bool AttendantController::releaseRemoteInput(){
+    if(attendantControl()||canControl_.owned()||canControl_.pending())return false;
+    remoteInputActive_=remoteReturnRequested_=false;desired_.x=desired_.y=0;desired_.hold=automaticEnable_=false;inputDirty_=true;emit changed();return true;
+}
+void AttendantController::setRemoteAxes(double x,double y){if(remoteInputActive_)applyAxes(x,y);}
+void AttendantController::setRemoteSpeed(int percent){
+    if(!remoteInputActive_||!controlsEnabled()||!attendantControl()||percent<0||percent>100)return;
+    setRemoteAxes(0,0);setHold(false);setInputLimit(percent);enableWhenCentered();
+    if(txAllowed_)sendFrames(canControl_.speed(inputLimit()));
+}
+QJsonObject AttendantController::seatDisplayMap() const {
+    if(names_.loaded())return names_.axisDisplays();
+    if(txAllowed_||configurationRequired_)return {};
+    // Explicit offline demonstration only; live graphics always come from configuration.
+    return {{"32",36},{"33",1},{"34",7},{"35",24},{"45",24},{"46",8},{"47",16}};
+}
+QJsonObject AttendantController::seatAvailabilityMap() const {
+    if(names_.loaded())return names_.availability();
+    QJsonObject result;const auto displays=seatDisplayMap();
+    for(auto it=displays.begin();it!=displays.end();++it)result.insert(it.key(),it.value().toInt()>0);
+    return result;
+}
+unsigned AttendantController::seatPictureMask() const {
+    if(names_.ics())return txAllowed_?seating_.pictureMask():0;
+    return unsigned(seatDisplayMap().value(QString::number(seatAxisCode(seatAxis()))).toInt());
+}
+bool AttendantController::setConfiguredNames(const QJsonObject &names) {
+    if(!names_.load(names))return false;
+    if(modeNumber()==2){desired_.x=desired_.y=0;inputDirty_=true;}
+    emit changed();return true;
+}
+void AttendantController::applyAxes(double x,double y){
     if(!controlsEnabled()){
         if (x == 0 && y == 0) {
             desired_.x = desired_.y = 0;
@@ -84,6 +161,31 @@ void AttendantController::setAxes(double x,double y){
         return;
     }
     if(!std::isfinite(x)||!std::isfinite(y)){stop();return;}
+    if(modeNumber()==2 && std::abs(x)>50 && std::abs(desired_.x)<=50) {
+        // Live selection is confirmed only by the seating module's display
+        // transaction. Never highlight a requested axis optimistically.
+        if(txAllowed_)seating_.reset();
+        else {
+            const auto available=seatAvailabilityMap(),order=names_.iconOrder();QList<unsigned> codes;
+            for(auto it=available.begin();it!=available.end();++it)if(it.value().toBool())codes.append(it.key().toUInt());
+            std::sort(codes.begin(),codes.end(),[&](unsigned a,unsigned b){
+                const int pa=order.value(QString::number(a)).toInt(int(a)),pb=order.value(QString::number(b)).toInt(int(b));
+                return pa==pb?a<b:pa<pb;
+            });
+            if(!codes.isEmpty()) {
+                int index=codes.indexOf(seatAxisCode(simulatedSeatAxis_));
+                if(index<0)index=x>0?-1:0;
+                index=(index+(x>0?1:codes.size()-1)+codes.size())%codes.size();
+                simulatedSeatAxis_=seatAxisFromCode(codes[index]);++simulatedSeatRevision_;
+            }
+        }
+    }
+    if(modeNumber()==2) {
+        const auto available=seatAvailabilityMap();
+        if(std::abs(x)>50||!available.value(QString::number(seatAxisCode(seatAxis()))).toBool()||seatPictureMask()==0)y=0;
+        bool mapped=false;for(auto it=available.begin();it!=available.end();++it)mapped|=it.value().toBool();
+        if(!mapped)x=0;
+    }
     desired_.x=std::lround(std::clamp(x,-100.0,100.0));desired_.y=std::lround(std::clamp(y,-100.0,100.0));inputDirty_=true;pulse();
     enableWhenCentered();
 }
@@ -181,7 +283,10 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
     if (id == 0x00c && data.isEmpty()) powerDown_ = false;
     if (!effective().linked && id != 0) registerOnDataFrame();
     if (id == 0x00c && data.isEmpty()) {
+        remoteInputActive_=remoteReturnRequested_=false;
         resume_.reset();
+        seating_.reset();
+        configuration_.cancel(false);configurationReady_=configurationAttempted_=configurationFailed_=false;
         if (controlSuspended_) suspendReturnConfirmed_=true;
         returnFailed_ = controlFailed_ = false;
         canControl_.reset();
@@ -196,6 +301,12 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
         systemPowerOffRequested();
         return;
     }
+    if(seating_.receive(id,data,clock_.elapsed())) {
+        // Never carry a held movement into a newly selected or unknown axis.
+        if(modeNumber()==2){desired_.y=0;inputDirty_=true;}
+        emit changed();
+    }
+    configuration_.receive(id,data);
     // On a running bus, verify the existing assignment by reads. This path
     // never restarts discovery, initializes peer readiness or transfers tables.
     if(!closing_ && !enrollment_.started() && resume_.configured() && !resume_.started())
@@ -244,7 +355,7 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
     if (controlChanged) {
         const bool owns = canControl_.owned();
         engine_.stop();
-        if ((closing_ || controlSuspended_) && owns) {
+        if ((closing_ || controlSuspended_ || remoteReturnRequested_) && owns) {
             sendFrames(canControl_.request(false,clock_.elapsed()));
             emit changed();
             return;
@@ -259,6 +370,7 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
     }
 }
 void AttendantController::stop(){
+    remoteInputActive_=remoteReturnRequested_=false;
     if (txAllowed_ && canControl_.owned())
         sendFrames(canControl_.request(false, clock_.elapsed()));
     canControl_.reset();
@@ -285,6 +397,9 @@ void AttendantController::pulse(){
     }
     if (txAllowed_) {
         const auto now = clock_.elapsed();
+        if(configurationRequired_&&moduleReady()&&!configurationAttempted_&&!configuration_.active()&&!powerDown_&&!closing_&&!canControl_.owned()&&!canControl_.pending()) {
+            configurationAttempted_=true;configurationFailed_=false;configuration_.start();
+        }
         sendFrames(resume_.tick(now));
         if(resume_.state()==RegisteredResume::State::Failed) {
             if(transmitter_.connected())stop();
@@ -321,7 +436,7 @@ void AttendantController::pulse(){
             sendFrames({canControl_.joystick(outputX(), outputY())});
         }
     }
-    if (closing_ && ((!canControl_.owned() && !canControl_.pending()) || clock_.elapsed() >= closeDeadline_)) {
+    if (closing_ && ((!configuration_.active()&&!canControl_.owned() && !canControl_.pending()) || clock_.elapsed() >= closeDeadline_)) {
         if (!closeReturnConfirmed_ || returnFailed_ || canControl_.owned() || canControl_.pending())
             qWarning("Controller did not confirm return before closing; output stopped.");
         shutdown();
@@ -341,6 +456,7 @@ void AttendantController::stopCanObservation(){observing_=false;observer_.close(
 void AttendantController::setApplicationActive(bool active){
     if (active_ == active) return;
     active_=active;
+    if(remoteInputActive_){emit changed();return;}
     // Focus is not a control-return request. Preserve the session and settings,
     // but never carry a displaced joystick into or out of the background.
     desired_.x = desired_.y = 0;
@@ -353,6 +469,7 @@ void AttendantController::setControlSuspended(bool suspended){
     // A delayed takeover/mode confirmation must finish its return before the
     // pause can be lifted. Never revive a request issued before suspension.
     if (!suspended && !canResumeControl()) return;
+    if(suspended)remoteInputActive_=remoteReturnRequested_=false;
     if (suspended)
         suspendReturnConfirmed_=!txAllowed_||(!canControl_.owned()&&!canControl_.pending());
     controlSuspended_ = suspended;
@@ -365,6 +482,10 @@ void AttendantController::setControlSuspended(bool suspended){
     emit changed();
 }
 bool AttendantController::requestClose(){
+    if(configuration_.active()) {
+        if(!closing_){closing_=true;closeReturnConfirmed_=true;closeDeadline_=clock_.elapsed()+5000;configuration_.cancel(true);}
+        emit changed();return false;
+    }
     if (!txAllowed_ || (!canControl_.owned() && !canControl_.pending())) {
         shutdown();
         return true;
@@ -382,10 +503,13 @@ bool AttendantController::requestClose(){
     return false;
 }
 void AttendantController::systemPowerOffRequested(){
+    remoteInputActive_=remoteReturnRequested_=false;
     powerDown_ = true;
     if (controlSuspended_) suspendReturnConfirmed_=true;
     enrollment_.reset();
     resume_.reset();
+    seating_.reset();
+    configuration_.cancel(false);configurationReady_=configurationAttempted_=configurationFailed_=false;
     startup_.reset();
     readiness_.reset();
     canControl_.reset();
@@ -396,7 +520,7 @@ void AttendantController::systemPowerOffRequested(){
     detail_ = text("CAN system stopped");
     emit changed();
 }
-void AttendantController::shutdown(){observing_=false;sendFrames(resume_.cancel());stop();transmitter_.close();timer_.stop();engine_.endSession();observer_.close();}
+void AttendantController::shutdown(){observing_=false;configuration_.cancel(false);sendFrames(resume_.cancel());stop();transmitter_.close();timer_.stop();engine_.endSession();observer_.close();}
 QString AttendantController::statusText() const{
     if (closing_) return text("Returning control before closing");
     if (!observer_.error().isEmpty()) return text("CAN interface is missing or down.");
@@ -424,6 +548,10 @@ QString AttendantController::statusText() const{
     if (txAllowed_ && readiness_.running()) return text("Waiting for module readiness");
     if (txAllowed_ && !enrollment_.registeredRestart() && enrollment_.complete())
         return text("Registration transfer complete; restart the system");
+    if(configurationRequired_&&moduleReady()&&!configurationReady_) {
+        if(configurationFailed_)return text("Configuration read failed");
+        return text(configuration_.active()?"Reading configured names":"Waiting to read configuration");
+    }
     if (txAllowed_ && returnFailed_) return text("Return to passenger not confirmed");
     if (txAllowed_ && controlFailed_) return text("CAN control confirmation timed out");
     if (txAllowed_ && canControl_.returning()) return text("Waiting for passenger mode confirmation");

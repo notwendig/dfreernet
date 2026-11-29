@@ -24,7 +24,9 @@ std::vector<ParameterChoice> parameter_choices(const ParameterDefinition&, const
 bool supports_direct_edit(const ParameterDefinition&, const DocumentValue&, const ParameterCatalog* catalog=nullptr);
 // Encodes and validates one value without changing a document (also used by UI editors).
 Bytes encode_parameter_value(const ParameterDefinition&, const DocumentValue&, const std::u16string&, const ParameterCatalog&);
-// Edits verified direct numeric/text storage only; unknown file versions and
-// conversion-based parameter types remain unchanged. Updates the group checksum.
+// Edits mapped writable numeric/text storage. Integer fields accept raw values
+// independently of the original UI editor and display conversion; verified
+// discrete value maps still constrain input. Unknown file versions and opaque
+// text types remain unchanged. Updates the group checksum.
 bool edit_value(RnetDocument&,const ParameterCatalog&,const DocumentValue&,const std::u16string&,AccessLevel level=AccessLevel::OEM);
 }

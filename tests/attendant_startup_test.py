@@ -15,6 +15,7 @@ class StartupTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix='att-startup-')
         self.root = Path(self.temporary.name)
         self.env = dict(os.environ, QT_QPA_PLATFORM='offscreen',
+                        XDG_DATA_HOME=str(self.root/'data'),
                         XDG_CONFIG_HOME=str(self.root/'config'),
                         XDG_RUNTIME_DIR=str(self.root))
 
@@ -24,6 +25,23 @@ class StartupTest(unittest.TestCase):
     def run_app(self, *arguments):
         return subprocess.run([EXE,*arguments], env=self.env,
                               capture_output=True, text=True, timeout=10)
+
+    def test_ble_key_query_exits_without_profile_can_or_radio(self):
+        keyfile=self.root/'private-key'
+        args=('--ble-print-key','--ble-key-file',str(keyfile))
+        first=self.run_app(*args)
+        self.assertEqual(first.returncode,0,first.stderr)
+        self.assertRegex(first.stdout,r'^[0-9a-f]{32}\n$')
+        self.assertEqual(keyfile.read_text(),first.stdout.strip())
+        self.assertEqual(keyfile.stat().st_mode & 0o777,0o600)
+        second=self.run_app(*args)
+        self.assertEqual(second.stdout,first.stdout)
+        self.assertNotIn('BGM ',first.stderr)
+        self.assertNotIn('BLE ',first.stderr)
+        keyfile.write_text('invalid')
+        bad=self.run_app(*args)
+        self.assertEqual(bad.returncode,2)
+        self.assertNotIn(' TX ',bad.stderr)
 
     def test_offline_without_private_profile(self):
         shot = self.root/'offline.png'

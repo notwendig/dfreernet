@@ -10,7 +10,7 @@ Experimentelle Desktopanwendung zum Lesen von R-Net-Controllerkonfigurationen, B
 
 **Teststand: rudimentär auf Permobil T5 VS getestet.** Dies sind begrenzte Entwicklungsversuche, keine allgemeine Kompatibilitätszusage oder Herstellerfreigabe. Andere Rollstuhlmodelle, Steuerungsvarianten und Firmwarestände sind nicht bestätigt. Siehe [Teststand und Grenzen](docs/VALIDATION.de.md).
 
-Linux-Begleitsteuerung: [R-net-BGM-Unterprojekt](qt_attendant/README.de.md). Start ohne Optionen mit `qt_attendant/run.sh` auf `can0`; Anmeldung, Übernahme/Rückgabe, Fahr-/Sitzmodus und separate Speed-Regelung für den getesteten Gerätebestand.
+Linux-Begleitsteuerung: [R-net-BGM-Unterprojekt](qt_attendant/README.de.md). Start ohne Optionen mit `qt_attendant/run.sh` auf `can0`; Anmeldung, Übernahme/Rückgabe, Fahr-/Sitzmodus und separate Speed-Regelung für den getesteten Gerätebestand. Nach dem Modulstart automatisch die Controllerkonfiguration lesen und deren Profil-, Modus- und Sitzachsennamen anzeigen.
 
 ## Version 1.5.1
 
@@ -47,7 +47,7 @@ Hauptfenster mit Parametertabelle und Berechtigungsstufen:
 
 ## Schnellstart
 
-Benötigt werden Linux, ein C++17-Compiler, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien sowie Qt ab 6.10 mit Widgets/Sql/DBus/LinguistTools, Quick/QuickControls2 für `qt_attendant` sowie Qt Test/QuickTest für den Standard-Testbuild. Auf dem Entwicklungsrechner wird Qt 6.11.2 verwendet. Für Controllerzugriffe siehe [Rollstuhl mit PC oder Raspberry Pi verbinden](#rollstuhl-mit-pc-oder-raspberry-pi-verbinden) weiter unten.
+Benötigt werden Linux, ein C++17-Compiler, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien sowie Qt ab 6.10 mit Widgets/Sql/DBus/Bluetooth/LinguistTools sowie Qt Test für den Standard-Testbuild. Auf dem Entwicklungsrechner wird Qt 6.11.2 verwendet. Für Controllerzugriffe siehe [Rollstuhl mit PC oder Raspberry Pi verbinden](#rollstuhl-mit-pc-oder-raspberry-pi-verbinden) weiter unten.
 
 ```bash
 scripts/build.sh
@@ -171,6 +171,7 @@ Eigenständiger Qt-Editor für `.RnIR3`-Menüs und eigene Pronto-Hex-Codes. Star
 | [Bedienung](docs/USER-GUIDE.de.md) | Einrichtung und Arbeitsabläufe |
 | [Teststand und Grenzen](docs/VALIDATION.de.md) | Tatsächliche Erprobung, Nachweise und offene Punkte |
 | [Entwicklung](docs/DEVELOPMENT.de.md) | Build, Struktur, Übersetzungen und Prüfungen |
+| [CJSM2-EEPROM](docs/EEPROM.de.md) | Speicher-Leseprotokoll, Feldzuordnungen, BGM-Anmeldevergleich und ROM-Grenzen |
 | [Änderungen](CHANGELOG.de.md) | Aktueller Änderungsstand |
 
 ## Projektstruktur
@@ -196,3 +197,5 @@ Historische Untersuchungen, lokale Sicherungen, Controller-Mitschnitte, persönl
 Unabhängige experimentelle Software; kein offizielles Werkzeug von Permobil oder dem Steuerungshersteller. Falsche Einstellungen können den Rollstuhl blockieren oder unbeabsichtigte Bewegungen auslösen. Vor Controllerzugriffen die Programmwarnung und [Bedienungsanleitung](docs/USER-GUIDE.de.md) lesen. Eine unabhängige Sicherung behalten und Änderungen durch Rücklesen prüfen.
 
 Der eigenständig erstellte Code steht im beschriebenen [Geltungsbereich](SCOPE.de.md) unter GPL-3.0-only. Die eingebetteten Daten wurden einmalig aus lokal geprüften Referenzressourcen abgeleitet; siehe [Datenherkunft](resources/PROVENANCE.de.md). Laufzeitunabhängigkeit begründet keine Weitergaberechte an diesen Daten. Dieses Projekt erteilt keine Weitergaberechte an Originalsoftware, Katalogen, Dokumenten, Mitschnitten oder Binärdateien. Produkt- und Firmennamen dienen der Beschreibung des Kompatibilitätskontexts; eine Unterstützung durch deren Inhaber wird nicht behauptet.
+
+Für den optionalen [Linux-BGM-BLE-Server](qt_attendant/README.de.md#optionale-ble-fernsteuerung) gibt es eine getrennte native [Android-Studio-App](android_bgm_remote/README.de.md). Android verwendet Kotlin/Gradle und benötigt weder Qt noch NDK.

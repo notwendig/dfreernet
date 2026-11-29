@@ -4,14 +4,14 @@
 #include <QAction>
 #include <QCoreApplication>
 #include <QEvent>
-#include <QQuickWindow>
+#include <QWidget>
 #include <QSettings>
 
 namespace attendant {
 namespace {
 QString text(const char *s) { return QCoreApplication::translate("RNet",s); }
 }
-TrayController::TrayController(QQuickWindow *window, AttendantController *controller,
+TrayController::TrayController(QWidget *window, AttendantController *controller,
                                QSettings &settings, Options options,
                                std::function<bool()> available)
     :window_(window),controller_(controller),settings_(settings),probe_(std::move(available)) {
@@ -52,9 +52,6 @@ TrayController::TrayController(QQuickWindow *window, AttendantController *contro
     connect(&icon_,&QSystemTrayIcon::activated,this,[this](QSystemTrayIcon::ActivationReason reason){
         if(reason==QSystemTrayIcon::Trigger || reason==QSystemTrayIcon::DoubleClick)showWindow();
     });
-    connect(window,&QWindow::windowStateChanged,this,[this](Qt::WindowState state){
-        if(state==Qt::WindowMinimized && minimizeToTray_)hideWindow();
-    });
     if(options.disabled)probe_=[] {return false;};
     else window->installEventFilter(this);
     available_=probe_();
@@ -88,7 +85,7 @@ void TrayController::showWindow() {
     startHiddenPending_=hideAfterSuspend_=false;
     suspendHideTimer_.stop();
     if(!window_)return;
-    window_->showNormal();window_->raise();window_->requestActivate();
+    window_->showNormal();window_->raise();window_->activateWindow();
 }
 void TrayController::hideWindow() {
     checkAvailability();
@@ -97,7 +94,7 @@ void TrayController::hideWindow() {
     window_->hide();
 }
 void TrayController::requestQuit() {
-    // Restore progress feedback and explicitly quit only after QML accepts
+    // Restore progress feedback and explicitly quit only after the widget accepts
     // close. A hidden-window session cannot rely on lastWindowClosed alone.
     quitting_=true;
     showWindow();
@@ -117,6 +114,8 @@ void TrayController::checkAvailability() {
     }
 }
 bool TrayController::eventFilter(QObject *object,QEvent *event) {
+    if(object==window_ && event->type()==QEvent::WindowStateChange && window_->isMinimized() && minimizeToTray_)
+        QTimer::singleShot(0,this,[this]{if(window_&&window_->isMinimized()&&minimizeToTray_)hideWindow();});
     if(object==window_ && event->type()==QEvent::Close && !quitting_) {
         event->ignore();
         hideWindow();

@@ -220,11 +220,15 @@ Pid68ProgramResult CanRepositoryWriter::program(
   CanRepositoryReader verify(transport_, verifyCancel, node_);
   // Acknowledged commit/release can be followed by nonzero states (observed
   // 0x10 and 0x12). Do not interpret an unknown state as failure or free:
-  // poll status only, bounded, without reacquiring or repeating any write.
+  // Poll status while busy. An explicit acquisition race can restart only
+  // the unstarted read; no download or commit is repeated.
   try {
   const auto settleDeadline =
       std::chrono::steady_clock::now() + std::chrono::seconds(30);
+  RepositoryFile actual;
   for (;;) {
+    if(std::chrono::steady_clock::now()>=settleDeadline)
+      throw std::runtime_error("Post-write readback readiness deadline exceeded; do not repeat write");
     std::uint32_t status;
     try{status=verify.repository_status();}
     catch(const CanResponseTimeout &){
@@ -233,14 +237,22 @@ Pid68ProgramResult CanRepositoryWriter::program(
       if(std::chrono::steady_clock::now()>=settleDeadline)throw;
       continue;
     }
-    if (!status)
-      break;
+    if (!status) {
+      try {
+        actual=verify.read(expectedBefore.id);
+        break;
+      } catch(const RepositoryAcquireRejected &error) {
+        // A system client can win ownership between status=0 and our acquire
+        // (observed CF80/0x26). Retry only this unstarted read after polling
+        // status again. No ownership was acquired, so no release is sent.
+        if(error.odi!=0x80||error.code!=0x26)throw;
+      }
+    }
     if (std::chrono::steady_clock::now() >= settleDeadline)
       throw std::runtime_error(
           "Repository not ready for post-write readback (status " + std::to_string(status) + "); do not repeat write");
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
   }
-  auto actual = verify.read(expectedBefore.id);
   if (!same(actual, after))
     throw std::runtime_error("PID68 write not confirmed by complete file "
                              "readback; do not retry automatically");

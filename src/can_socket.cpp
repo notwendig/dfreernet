@@ -1,5 +1,6 @@
 #include "can_socket.hpp"
 #include "can_writer.hpp"
+#include "repository_read_policy.hpp"
 #include <algorithm>
 #include <cerrno>
 #include <chrono>
@@ -48,6 +49,7 @@ class SocketCanReadTransport : public CanTransport {
   std::unique_ptr<InterfaceLease> lease_;
   std::ofstream log_;
   bool pid68_ = false;
+  unsigned permittedNode_ = 2;
   RepositoryFile permitted_;
   std::uint16_t payloadCrc_ = 0, identityCrc_ = 0;
   bool permitted(const CanFrame &frame) const {
@@ -68,7 +70,7 @@ class SocketCanReadTransport : public CanTransport {
                                  permitted_.data.begin() + offset + size);
     }
     if (frame.id == 0x78f && frame.data.size() == 8) {
-      if ((frame.data[0] & 15) != 2 || frame.data[2] || frame.data[3])
+      if ((frame.data[0] & 15) != permittedNode_ || frame.data[2] || frame.data[3])
         return false;
       unsigned value = 0;
       for (unsigned i = 0; i < 4; ++i)
@@ -100,26 +102,7 @@ class SocketCanReadTransport : public CanTransport {
     log_.flush();
   }
   static bool allowed(const CanFrame &frame) {
-    if ((frame.id & 0xffff0000) == 0x1e3f0000)
-      return frame.data.empty() && (frame.id & 65535) != 0;
-    if (frame.id != 0x78f || frame.data.size() != 8 ||
-        (frame.data[0] & 15) >= 15 || frame.data[2] || frame.data[3])
-      return false;
-    unsigned value = 0;
-    for (unsigned i = 0; i < 4; ++i)
-      value |= unsigned(frame.data[4 + i]) << (8 * i);
-    unsigned tc = frame.data[0] & 0xf0, odi = frame.data[1];
-    if (tc == 0x20)
-      return (odi == 0x80 && (value == 0 || value == 0x1f)) || odi == 0x81 ||
-             ((odi == 0x84 || odi == 0x85) && value == 0);
-    if (tc == 0x40)
-      return (odi == 0x80 || odi == 0x86 || odi == 0x89 || odi == 0x8a ||
-              odi == 0x8b) &&
-             value == 0;
-    if (tc == 0x50)
-      return odi == 0x8c && (value >> 24) == 64 &&
-             (value & 0xffffff) <= 65535 * 8;
-    return tc == 0x80 && odi == 0x8c && value == 0;
+    return repository_read_allowed(frame.id,frame.data.data(),frame.data.size());
   }
 
 public:
@@ -154,8 +137,10 @@ public:
     int buffer = 1024 * 1024;
     setsockopt(fd_, SOL_SOCKET, SO_RCVBUF, &buffer, sizeof(buffer));
   }
-  void permitPid68(const RepositoryFile &before, const RepositoryFile &after) {
+  void permitPid68(const RepositoryFile &before, const RepositoryFile &after, unsigned node = 2) {
+    if(!supported_write_node(node))throw std::runtime_error("Unsupported repository write node");
     validate_repository_change(before, after);
+    permittedNode_ = node;
     permitted_ = after;
     pid68_ = true;
     payloadCrc_ = RnetDocument::crc16(after.data.data(), after.data.size());
@@ -226,10 +211,11 @@ std::unique_ptr<CanTransport> open_can_pid68_transport(
 }
 std::unique_ptr<CanTransport> open_can_write_transport(
     const std::string &interface, const std::filesystem::path &log,
-    const RepositoryFile &before, const RepositoryFile &after) {
+    const RepositoryFile &before, const RepositoryFile &after, unsigned node) {
+  if(!supported_write_node(node))throw std::runtime_error("Unsupported repository write node");
   validate_repository_change(before,after);
   auto transport=std::make_unique<SocketCanReadTransport>(interface,log);
-  transport->permitPid68(before,after);
+  transport->permitPid68(before,after,node);
   return transport;
 }
 std::unique_ptr<CanTransport>

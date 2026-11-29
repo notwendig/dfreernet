@@ -8,6 +8,9 @@
 #include "startup_ready.hpp"
 #include "module_enrollment.hpp"
 #include "registered_resume.hpp"
+#include "seating_selection.hpp"
+#include "configured_names.hpp"
+#include "configuration_read.hpp"
 #include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
@@ -23,6 +26,7 @@ class AttendantController : public QObject {
     Q_PROPERTY(bool held READ held NOTIFY changed)
     Q_PROPERTY(bool controlsEnabled READ controlsEnabled NOTIFY changed)
     Q_PROPERTY(bool controlSuspended READ controlSuspended NOTIFY changed)
+    Q_PROPERTY(bool remoteInputActive READ remoteInputActive NOTIFY changed)
     Q_PROPERTY(int profile READ profile CONSTANT)
     Q_PROPERTY(int modeNumber READ modeNumber NOTIFY changed)
     Q_PROPERTY(int inputX READ inputX NOTIFY changed)
@@ -45,13 +49,32 @@ public:
     bool powered() const{return effective().power;}
     bool attendantControl() const{return effective().attendant;}
     bool held() const{return effective().held;}
-    bool controlsEnabled() const{return !controlSuspended_&&!closing_&&!powerDown_&&!registrationOnly_&&!liveEnrollmentBlocked_&&effective().linked&&active_&&(!txAllowed_||(moduleReady()&&!canControl_.pending()));}
+    bool remoteControlsAvailable() const{return (!configurationRequired_||configurationReady_)&&!controlSuspended_&&!closing_&&!powerDown_&&!registrationOnly_&&!liveEnrollmentBlocked_&&effective().linked&&(!txAllowed_||(moduleReady()&&!canControl_.pending()));}
+    bool controlsEnabled() const{return remoteControlsAvailable()&&(active_||remoteInputActive_);}
+    bool remoteInputActive() const{return remoteInputActive_;}
+    bool beginRemoteInput();
+    void endRemoteInput();
+    void requestRemoteReturn();
+    bool releaseRemoteInput();
+    void setRemoteAxes(double x,double y);
+    void setRemoteSpeed(int percent);
     bool controlSuspended() const{return controlSuspended_;}
     bool canResumeControl() const{return !closing_&&(!controlSuspended_||suspendReturnConfirmed_)&&(!txAllowed_||(!canControl_.pending()&&!canControl_.owned()));}
     bool suspensionComplete() const{return controlSuspended_&&suspendReturnConfirmed_;}
     Q_INVOKABLE void setControlSuspended(bool suspended);
     int profile() const { return 8; }
     int modeNumber() const { return txAllowed_ ? canControl_.mode() + 1 : simulatedMode_ + 1; }
+    SeatAxis seatAxis() const {return txAllowed_?seating_.axis():simulatedSeatAxis_;}
+    quint64 seatSelectionRevision() const {return txAllowed_?seating_.revision():simulatedSeatRevision_;}
+    QString configuredModeName() const {return names_.mode(modeNumber());}
+    QString configuredProfileName() const {return names_.profile(profile());}
+    QString configuredAxisName() const {return names_.axis(seatAxisCode(seatAxis()));}
+    QJsonObject seatDisplayMap() const;
+    QJsonObject seatAvailabilityMap() const;
+    bool usesIcsSeating() const {return names_.ics();}
+    unsigned seatPictureMask() const;
+    bool setConfiguredNames(const QJsonObject &names);
+    void configureStartupRead(const QString &helper,const QString &cache,const QString &fingerprint);
     int inputX() const{return desired_.x;}
     int inputY() const{return desired_.y;}
     int outputX() const{return effective().x;}
@@ -97,6 +120,9 @@ signals:
 private:
     QString interface_="can0",detail_;
     bool active_=true;
+    bool remoteInputActive_=false;
+    bool remoteReturnRequested_=false;
+    void applyAxes(double x,double y);
     bool controlSuspended_=false;
     bool suspendReturnConfirmed_=true;
     const QString simulatedSerial_;
@@ -117,6 +143,12 @@ private:
     qint64 closeDeadline_=0;
     bool automaticEnable_=false;
     int simulatedMode_=0;
+    SeatAxis simulatedSeatAxis_=SeatAxis::Lift;
+    quint64 simulatedSeatRevision_=0;
+    SeatingSelection seating_;
+    ConfigurationRead configuration_{this};
+    ConfiguredNames names_;
+    bool configurationRequired_=false,configurationReady_=false,configurationAttempted_=false,configurationFailed_=false;
     void enableWhenCentered();
     CanControl canControl_;
     StartupConfig startup_;

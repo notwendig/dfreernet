@@ -3,6 +3,52 @@
 <TS version="2.1" language="de_DE" sourcelanguage="en_US">
     <context>
         <name>RNet</name>
+    <message><source>BLE advertising requested: %1</source><translation>BLE-Werbung angefordert: %1</translation></message>
+    <message><source>BLE advertising failed. Check simultaneous Bluetooth connections or use a separate adapter. Retrying after a Bluetooth device disconnects.</source><translation>BLE-Werbung fehlgeschlagen. Gleichzeitige Bluetooth-Verbindungen prüfen oder separaten Adapter verwenden. Neuer Versuch nach dem Trennen eines Bluetooth-Geräts.</translation></message>
+
+    <message><source>BLE remote control active; local return remains available</source><translation>BLE-Fernsteuerung aktiv; lokale Rückgabe bleibt verfügbar</translation></message>
+    <message><source>Bluetooth adapter unavailable</source><translation>Bluetooth-Adapter nicht verfügbar</translation></message>
+    <message><source>BLE service could not be created</source><translation>BLE-Dienst konnte nicht erstellt werden</translation></message>
+    <message><source>BLE remote authenticated</source><translation>BLE-Fernsteuerung authentifiziert</translation></message>
+    <message><source>BLE connected; waiting for authentication</source><translation>BLE verbunden; warte auf Authentifizierung</translation></message>
+    <message><source>BLE disconnected; return requested</source><translation>BLE getrennt; Rückgabe angefordert</translation></message>
+    <message><source>BLE error</source><translation>BLE-Fehler</translation></message>
+    <message><source>BLE advertising: %1</source><translation>BLE sichtbar: %1</translation></message>
+    <message><source>Show BLE connection key</source><translation>BLE-Verbindungsschlüssel anzeigen</translation></message>
+    <message><source>BLE connection key</source><translation>BLE-Verbindungsschlüssel</translation></message>
+    <message><source>Find the Linux BGM and enter its connection key</source><translation>Linux-BGM suchen und Verbindungsschlüssel eingeben</translation></message>
+    <message><source>Bluetooth permission denied</source><translation>Bluetooth-Berechtigung verweigert</translation></message>
+    <message><source>Allow Nearby devices in Android settings</source><translation>Geräte in der Nähe in den Android-Einstellungen erlauben</translation></message>
+    <message><source>No BGM found; enable BLE on Linux</source><translation>Kein BGM gefunden; BLE unter Linux aktivieren</translation></message>
+    <message><source>Select a BGM and connect</source><translation>BGM auswählen und verbinden</translation></message>
+    <message><source>Searching for BGM…</source><translation>Suche nach BGM…</translation></message>
+    <message><source>Enter the 32 hexadecimal characters shown on Linux</source><translation>Die auf Linux angezeigten 32 Hexadezimalzeichen eingeben</translation></message>
+    <message><source>Pairing was not completed</source><translation>Kopplung wurde nicht abgeschlossen</translation></message>
+    <message><source>Pair the phone with Linux in Bluetooth settings, then reconnect</source><translation>Geräte in den Bluetooth-Einstellungen koppeln und erneut verbinden</translation></message>
+    <message><source>Confirm Bluetooth pairing on Android and Linux</source><translation>Bluetooth-Kopplung auf beiden Geräten bestätigen</translation></message>
+    <message><source>Discovering BGM service…</source><translation>BGM-Dienst wird gesucht…</translation></message>
+    <message><source>Disconnected; take control explicitly after reconnecting</source><translation>Getrennt; nach erneutem Verbinden ausdrücklich übernehmen</translation></message>
+    <message><source>Connecting…</source><translation>Verbinden…</translation></message>
+    <message><source>BGM service not found</source><translation>BGM-Dienst nicht gefunden</translation></message>
+    <message><source>BLE operation failed; check pairing and the connection key</source><translation>BLE-Übertragung fehlgeschlagen; Kopplung und Verbindungsschlüssel prüfen</translation></message>
+    <message><source>Incomplete BGM service</source><translation>Unvollständiger BGM-Dienst</translation></message>
+    <message><source>BGM notifications unavailable</source><translation>BGM-Benachrichtigungen nicht verfügbar</translation></message>
+    <message><source>Invalid BGM challenge</source><translation>Ungültige BGM-Zufallsanfrage</translation></message>
+    <message><source>Authenticating…</source><translation>Authentifizierung…</translation></message>
+    <message><source>BGM authentication failed; check the connection key</source><translation>BGM-Authentifizierung fehlgeschlagen; Verbindungsschlüssel prüfen</translation></message>
+    <message><source>Authenticated BLE connection</source><translation>Authentifizierte BLE-Verbindung</translation></message>
+    <message><source>Invalid BGM status</source><translation>Ungültiger BGM-Status</translation></message>
+    <message><source>Invalid BGM display names</source><translation>Ungültige BGM-Anzeigenamen</translation></message>
+    <message><source>App inactive; return requested</source><translation>App inaktiv; Rückgabe angefordert</translation></message>
+    <message><source>Reconnect to start a new control session</source><translation>Für eine neue Steuersitzung erneut verbinden</translation></message>
+    <message><source>BLE status timed out; return requested</source><translation>BLE-Status ausgeblieben; Rückgabe angefordert</translation></message>
+    <message><source>Input timed out; return requested</source><translation>Eingabe ausgeblieben; Rückgabe angefordert</translation></message>
+    <message><source>R-Net Remote</source><translation>R-Net Fernsteuerung</translation></message>
+    <message><source>BLE connection</source><translation>BLE-Verbindung</translation></message>
+    <message><source>Linux connection key (32 hex characters)</source><translation>Linux-Verbindungsschlüssel (32 Hex-Zeichen)</translation></message>
+    <message><source>Local control is active</source><translation>Lokale Steuerung ist aktiv</translation></message>
+    <message><source>Search</source><translation>Suchen</translation></message>
+
     <message><source>Mode %1</source><translation>Modus %1</translation></message>
     <message><source>Live enrollment disabled after DIME error 8105</source><translation>Live-Anmeldung nach DIME-Fehler 8105 gesperrt</translation></message>
     <message><source>No response to module announcement</source><translation>Keine Antwort auf die Modulmeldung</translation></message>
@@ -3166,5 +3212,25 @@ Experimentell; rudimentär auf Permobil T5 VS getestet. Die Kompatibilität mit 
             <source>R-Net Control</source>
             <translation>R-Net Steuerung</translation>
         </message>
+    <message><source>Seat lift</source><translation>Sitzlift</translation></message>
+    <message><source>Backrest</source><translation>Rücken</translation></message>
+    <message><source>Tilt</source><translation>Kanteln</translation></message>
+    <message><source>Legrest</source><translation>Beinstütze</translation></message>
+    <message><source>Leg length</source><translation>Beinlänge</translation></message>
+    <message><source>Right footplate</source><translation>Rechte Fußablage</translation></message>
+    <message><source>Left footplate</source><translation>Linke Fußablage</translation></message>
+    <message><source>No seat graphic assigned</source><translation>Keine Sitzgrafik zugeordnet</translation></message>
+    <message><source>Waiting for seat selection</source><translation>Warte auf Sitzauswahl</translation></message>
+    <message><source>Up</source><translation>Hoch</translation></message>
+    <message><source>Down</source><translation>Runter</translation></message>
+    <message><source>Return control</source><translation>Zurückgeben</translation></message>
+    <message><source>Seat function %1</source><translation>Sitzfunktion %1</translation></message>
+    <message><source>Seat selection not confirmed</source><translation>Sitzauswahl nicht bestätigt</translation></message>
+    <message><source>Reading configured names</source><translation>Konfigurierte Namen werden gelesen</translation></message>
+    <message><source>Waiting to read configuration</source><translation>Warte auf Einlesen der Konfiguration</translation></message>
+    <message><source>Configuration read failed</source><translation>Konfiguration konnte nicht gelesen werden</translation></message>
+    <message><source>Configuration read; access released</source><translation>Konfiguration gelesen; Zugriff freigegeben</translation></message>
+    <message><source>No parameters match the search or selected group. Clear the search or choose another group.</source><translation>Keine Parameter passen zur Suche oder gewählten Gruppe. Suche leeren oder eine andere Gruppe wählen.</translation></message>
+    <message><source>%1 values loaded; none are visible at Dongle level %2 (%3). Choose a level in the Dongle menu.</source><translation>%1 Werte geladen; bei Dongle-Stufe %2 (%3) ist keiner sichtbar. Eine Stufe im Dongle-Menü wählen.</translation></message>
 </context>
 </TS>

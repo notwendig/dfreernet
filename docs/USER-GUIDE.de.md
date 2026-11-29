@@ -51,7 +51,13 @@ Die Spalte „Modul / Gruppe“ unterscheidet gleich benannte Parameter verschie
 
 Die Spalte direkt nach dem Rohwert fasst Einheit, Skala und Rohwert-Minimum/-Maximum zusammen (`Einheit · a:b · min–max`). Der Spaltentitel ist zweizeilig; die Werte bleiben einzeilig. Der Tooltip benennt jedes Feld. Die Einheit stammt aus Symbol und Vorsatz des Katalogs; die numerischen Grenzen sind rohe Katalogwerte. Diese Metadaten rechnen den gespeicherten Rohwert nicht in technische Einheiten um. Die farbige Berechtigung bleibt beim horizontalen Scrollen rechts fest sichtbar.
 
-Suche und Gruppenbaum begrenzen die Anzeige. Doppelklick oder F2 in der Rohwertspalte oder die Schaltfläche **Wert bearbeiten…** für einen ausgewählten editierbaren Parameter öffnet denselben Editor in der Tabelle: Ja/Nein, Auswahl, Ganzzahl oder Text. Enter übernimmt, Escape verwirft die Eingabe. Grenzen, Schrittweite und Textkodierung werden geprüft. Ungeklärte Sondertypen bleiben schreibgeschützt.
+Ganzzahlparameter lassen sich auch bei einer Katalog-Skalierung oder Anzeigepräzision als Rohwert bearbeiten, etwa **2539 Speed Step Rate** (`2:1`) und **2541 Speed Wrap Delay**. Den gespeicherten ganzzahligen Wert ohne Einheit oder Nachkommastellen eingeben. Rohwertgrenzen, Schrittweite, Speicherbreite, Berechtigung und Gruppenprüfsummen werden weiterhin geprüft. Benutzerdefinierte Ganzzahl-, Bitmasken- und Nullable-Felder akzeptieren ebenfalls Rohwerte. Schreibgeschützte Felder und unbekannte Dateiversionen bleiben eingeschränkt.
+
+![Ganzzahl-Rohwerteditor für einen skalierten Parameter, Offline-Demo](screens/scaled-raw-editor-demo.png)
+
+Suche und Gruppenbaum begrenzen die Anzeige. Doppelklick oder F2 in der Rohwertspalte oder die Schaltfläche **Wert bearbeiten…** für einen ausgewählten editierbaren Parameter öffnet denselben Editor in der Tabelle: Ja/Nein, Auswahl, Ganzzahl oder Text. Enter übernimmt, Escape verwirft die Eingabe. Grenzen, Schrittweite und Textkodierung werden geprüft. Alle zugeordneten beschreibbaren Ganzzahl-/Textfelder lassen sich innerhalb der gewählten Dongle-Berechtigung bearbeiten. Ursprüngliche Sondereditoren werden durch Ganzzahl-Rohwerteingabe ersetzt; verifizierte Auswahllisten bleiben auf ihre Einträge begrenzt.
+
+![Sonderfeld zur Rohwertbearbeitung freigegeben, Offline-Standarddokument](screens/all-writable-editor-demo.png)
 
 Einen Parameter auswählen und **F1** drücken (oder **Hilfe → Parameterhilfe**), um seinen eingebetteten Kataloghilfetext mit ID, Gruppe, Profil, Rohwert und Berechtigung zu sehen. Die Anleitung „R-net PC Programmer“ beschreibt diese Parameterhilfe in Abschnitt 3.3.2. Das Hilfefenster funktioniert ohne Originalinstallation.
 
@@ -118,3 +124,7 @@ Der aktuelle Dongle-Modus bleibt als farbiges Feld in der Statusleiste sichtbar:
 **Allgemein → Alle Parameter bis zur gewählten Dongle-Stufe anzeigen** ist ein eigener Schalter. Eingeschaltet (Standard): Definitionen ohne entschlüsselte Werte erscheinen als **Nicht gelesen**, grau und schreibgeschützt. Ausgeschaltet: Nur entschlüsselte Werte aus Datei oder Controller-Lesevorgang werden angezeigt. Beide Varianten beachten die gewählte Dongle-Stufe. Graue Einträge sind keine erfundenen Werte und gelangen nicht in den Controller-Schreibplan.
 
 Standard ist **Händler (1)**. Therapeut (0) kann ebenfalls als Standard gespeichert werden. OEM (2) und Werk (3) erfordern eine Warnung im Dongle-Menü und gelten nur für die aktuelle App-Sitzung. Die Farben bleiben Gelb, Grün, Blau und Rot für Stufe 0–3. Geänderte gelesene Rohwerte bleiben rot und fett.
+
+Ist die Parameterliste nach erfolgreichem Lesen leer, geladene Wertezahl und Dongle-Stufe prüfen. Ein gespeicherter Therapeut-Standard kann alle empfangenen Parameter ausblenden; im Dongle-Menü Händler oder die passende Sitzungsstufe wählen. Der Hinweis über der Tabelle unterscheidet ausgeblendete geladene Werte von einer leeren Such-/Gruppenauswahl. Beim Öffnen oder Lesen einer Konfiguration wird eine alte Suche auch in der Modulgruppenansicht geleert; beim Bearbeiten bleibt die Suche erhalten.
+
+![Geladene Werte durch Therapeut-Stufe ausgeblendet, Offline-Beispiel](screens/empty-access-view-demo.png)

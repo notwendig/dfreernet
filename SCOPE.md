@@ -6,7 +6,7 @@ Copyright (c) 2026 Jürgen Willi Sievers for the original code in this project.
 
 The copyright holder licenses the independently authored implementation code,
 build scripts and tests in `src/`, `scripts/`, `tests/`, `CMakeLists.txt`, `cmake/`,
-`qt_iredit/` and `qt_attendant/` under **GNU GPL version 3 only** (`GPL-3.0-only`), as set out in
+`qt_iredit/`, `qt_attendant/`, `qt_bgm_remote/` and `android_bgm_remote/` under **GNU GPL version 3 only** (`GPL-3.0-only`), as set out in
 [`LICENSE`](LICENSE). This grant applies only to material for which the
 copyright holder has the right to grant it.
 
@@ -24,3 +24,5 @@ The GPL grant for original code does not grant permission to redistribute the
 excluded data or a binary that bundles them. Being able to read the public
 repository is not a license to reuse third-party material. Confirm all
 necessary rights before distributing a complete application or derived data.
+
+The generated Gradle wrapper scripts and JAR in `android_bgm_remote/` retain their upstream Apache-2.0 license; see `android_bgm_remote/gradle/wrapper/LICENSE` and `NOTICE`.

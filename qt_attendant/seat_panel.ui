@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SeatPanel</class>
+ <widget class="QWidget" name="seatPanel">
+  <property name="styleSheet"><string notr="true">QLabel#seatNameLabel { font-weight: bold; color: #18304d; }
+QPushButton { padding: 5px; font-size: 13px; }</string></property>
+  <layout class="QVBoxLayout" name="seatLayout">
+   <property name="spacing"><number>6</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+   <item><widget class="attendant::SeatView" name="seatView"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property></widget></item>
+   <item><widget class="QLabel" name="seatNameLabel"><property name="text"><string notr="true">Waiting for seat selection</string></property><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><layout class="QGridLayout" name="seatButtonsLayout">
+    <property name="horizontalSpacing"><number>6</number></property><property name="verticalSpacing"><number>6</number></property>
+    <item row="0" column="0"><widget class="QPushButton" name="seatPreviousButton"><property name="minimumSize"><size><width>72</width><height>34</height></size></property><property name="text"><string notr="true">Previous</string></property></widget></item>
+    <item row="0" column="1"><widget class="QPushButton" name="seatNextButton"><property name="minimumSize"><size><width>72</width><height>34</height></size></property><property name="text"><string notr="true">Next</string></property></widget></item>
+    <item row="1" column="0"><widget class="QPushButton" name="seatUpButton"><property name="minimumSize"><size><width>72</width><height>34</height></size></property><property name="text"><string notr="true">Up</string></property></widget></item>
+    <item row="1" column="1"><widget class="QPushButton" name="seatDownButton"><property name="minimumSize"><size><width>72</width><height>34</height></size></property><property name="text"><string notr="true">Down</string></property></widget></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <customwidgets><customwidget><class>attendant::SeatView</class><extends>QGraphicsView</extends><header>seat_view.hpp</header></customwidget></customwidgets>
+ <resources/><connections/>
+</ui>

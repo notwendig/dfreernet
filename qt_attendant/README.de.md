@@ -6,6 +6,9 @@ Teil von dfreernet 1.5.1. Fenster, Tray und Starter verwenden den Namen **R-Net 
 
 Qt-6-/C++17-Anwendung für die hier aufgezeichnete und getestete R-net-Konfiguration: Begleitgerät in Slot 0, Fahrergerät in Slot 1, PM in Slot 3 und Begleitprofil 8. Modus 1 ist Fahren, Modus 2 Sitzverstellung. Gerätebestand, Identitäten und Starttabellen kommen aus einem privaten Profil.
 
+
+Die Oberfläche verwendet **Qt Widgets und Qt Designer**. Das Fensterlayout lässt sich in [attendant_window.ui](attendant_window.ui), die Offline-Wiedergabe in [playback_window.ui](playback_window.ui) mit Designer bearbeiten. Das hochgestufte Widget `attendant::JoystickView` verwendet `QGraphicsView`/`QGraphicsScene` aus `joystick_view.cpp`. Die drei Tasten, Maus-/Touch-Eingabe, Oberflächen-Heartbeat, Neutralstellung bei Fokusverlust und Tray-Abläufe arbeiten weiter mit dem vorhandenen Controller. Qt Quick/QML wird nicht mehr benötigt.
+
 ## Start ohne Optionen
 
 **Das originale BGM (Begleitsteuerungsmodul) muss vor dem Start des Emulators vom R-net-Bus abgeklemmt sein und während des gesamten Emulationsbetriebs abgeklemmt bleiben.** Emulator und Original verwenden dieselbe aufgezeichnete Modulkennung und denselben Slot; sie dürfen nicht gleichzeitig am Bus aktiv sein.
@@ -34,6 +37,16 @@ Die App sendet zunächst ihren normalen Identitätsblock. Erkennt das System das
 
 Die Übernahme ist erst nach vollständig bestätigtem Identitäts-, Konfigurations- und Bereitschaftsdialog möglich. Sie erfolgt durch die Taste **Übernehmen** bei zentriertem Joystick. Profil-/Moduswechsel und Rückgabe warten zuerst auf die bestätigte Suspendierung. Bei der Rückgabe wählt das reale Fahrergerät seinen Modus; die App bestätigt erst dessen vollständige Antwortfolge.
 
+## Konfiguration und konfigurierte Namen
+
+Nach bestätigtem BGM-Start oder geprüfter Wiederaufnahme liest die App automatisch eine aktuelle Controllerkonfiguration, bevor sie die Bedienung freigibt. Sie zeigt die konfigurierten Profil-, Modus- und Sitzachsennamen an, auch für zusätzliche Sitzfunktionen. Namen erscheinen wie konfiguriert, unabhängig von der Oberflächensprache. Fehlende Namen verwenden die bisherigen übersetzten Bezeichnungen. Der Tooltip der Profiltaste enthält die vollständigen Namen und Nummern.
+
+Das Einlesen verwendet `rnet_config_read` neben der BGM-Programmdatei und läuft über den bestehenden BGM-Sender samt Schnittstellen-Sperre. Hauptbuild und Paket liefern das Hilfsprogramm mit; bei einem eigenständigen BGM-Build muss es ebenfalls danebenliegen. Bis zum vollständigen Lesen und Freigeben des Repository-Zugriffs bleibt die Bedienung gesperrt. Ein Lesefehler wird angezeigt und nicht automatisch wiederholt. Beim nächsten Einschalten des Rollstuhls folgt nach Modulbereitschaft ein neuer Lesevorgang. Es werden keine Parameter geändert und die Kontrolle wird nicht automatisch übernommen.
+
+Sicherungen und zwischengespeicherte Namen bleiben privat, normalerweise unter `~/.local/share/LocalRNet/qt_attendant/configuration/<Profil-Hash>/`. Zwischengespeicherte Namen gelten nur für das passende Anmeldeprofil und ersetzen das erneute Einlesen nicht. Die `read-*`-Verzeichnisse enthalten lokale Sicherungen und Protokolle; sie gehören nicht in Git. Offline-, reiner Empfangs- und Wiedergabebetrieb führen diese Abfrage nicht aus. Andere Anzeigenamen erweitern die unterstützten Modi nicht: Profil 8 und Modi 1/2 gelten weiterhin.
+
+![Konfigurierte Namen, synthetisches Offline-Beispiel](../docs/screens/attendant-configured-names-demo.png)
+
 ## Bedienung
 
 Neben dem Joystick gibt es drei Tasten:
@@ -44,9 +57,35 @@ Neben dem Joystick gibt es drei Tasten:
 
 Joystick-Auslenkung und Speed sind getrennt: Der Joystick reicht in allen Modi bis ±100; Speed wird separat über `0A040000` gesendet. Die radiale Begrenzung, Neutralzone und Freigabeprüfung gelten weiter.
 
-![Offline-Oberfläche](../docs/screens/attendant-safe-de.png)
+![Offline-Oberfläche](../docs/screens/attendant-widgets-de.png)
 
 Die App bleibt beim Ausschalten des Rollstuhls geöffnet. Ein neues `00C` startet den nächsten Gerätedialog. X, Alt+F4 und normales Fensterschließen blenden die Anwendung im Tray aus. Vollständiges Beenden erfolgt über **Beenden** im Tray-Kontextmenü; dabei sowie bei Strg+C oder SIGTERM versucht sie zuerst die bestätigte Rückgabe. Dieser Ablauf ist begrenzt; fehlt eine Bestätigung, endet die eigene Ausgabe und der Fehler wird protokolliert. Ein nicht abfangbarer Prozessabbruch kann keinen CAN-Dialog mehr ausführen.
+
+## Sitzmodus
+
+Im **Modus 2** ersetzt eine Sitzgrafik den Joystick. Der Name zeigt die vom Sitzmodul gemeldete Auswahl. Die gelben Teile folgen den vollständigen Sitzanzeige-Zeichenbefehlen; die ICS-Freigabe stammt aus der frisch gelesenen Symbol-Reihenfolge. Die Grafik zeigt keine gemessenen Positionen oder Winkel. Im Fahrmodus bleibt der Joystick erhalten.
+
+- **Zurück / Weiter:** durchlaufen die vom Rollstuhl freigeschalteten Funktionen mit Umlauf in beiden Richtungen. Ein normaler Schritt ist ein begrenzter Links-/Rechtsimpuls. Begrenzt das System die Auswahl am Listenende und bestätigt dieselbe Funktion erneut, läuft die App mit bestätigten Gegenschritten zum anderen Ende. Währenddessen sind weitere Auswahl- und Bewegungstasten gesperrt. Ohne Antwort wird neutral abgebrochen; ein Timeout gilt nicht als Listenende. Auswahlpulse dauern 250 ms, gefolgt von einer Neutralphase und einer begrenzten Bestätigungswartezeit. Im lokalen synchronisierten Tasten-/CAN-Mitschnitt blieben Pulse von 150–174 ms ohne neue Auswahlantwort; erfolgreiche Pulse begannen bei etwa 178 ms. Die bisherige Mindestdauer von 150 ms hing damit von der Phase des GUI-Timers ab. Tastenwiederholung verlängert den Puls nicht und wiederholt ihn nicht.
+- **Hoch / Runter:** bewegen nur während die Taste gehalten wird; Loslassen stellt sofort neutral.
+- **Cursortasten:** Links/Rechts fordert pro Tastendruck genau einen Zurück-/Weiter-Schritt an; Hoch/Runter bewegt während des Haltens. Tastenwiederholung löst keinen weiteren Schritt aus. Loslassen, Fokusverlust, Ausblenden, Pause und Moduswechsel neutralisieren die Eingabe; mehrere gleichzeitig gedrückte Pfeiltasten stoppen und verlangen Loslassen. Modifizierte Pfeiltasten und editierbare Verbindungsfelder behalten ihr normales Verhalten.
+
+Bedienung verlangt bestätigte Übernahme. Fokusverlust, Ausblenden, Pause, Rückgabe und Moduswechsel beenden die Betätigung; eine neue Betätigung ist nötig. Ohne gültige aktuelle Auswahlmeldung sind Hoch/Runter gesperrt; bei laufender Übertragung bleibt die letzte bestätigte Grafik sichtbar. Mit Weiter oder Zurück kann die nächste Auswahlmeldung angefordert werden. Die App bestätigt die Auswahl erst nach dem empfangenen Sitzanzeige-Datenblock. Sie wählt nur Funktionen aus, die durch die verwendete Sitzkonfiguration freigegeben sind; Bewegung verlangt zusätzlich eine erkannte vollständige Grafik. Weiter/Zurück überspringt per Konfiguration ausgeschlossene Funktionen, auch an beiden Enden beim Umlauf. Alle Auswahlpulse halten Y neutral. Hoch/Runter ist für nicht zugeordnete Achsen gesperrt, auch bei Ferneingaben. Dieser Filter ändert keine Controllerkonfiguration. Fehlende oder alte Konfigurationen mit ausschließlich Namen geben keine Sitzbedienung frei. Die Offline-Demo enthält sieben ausdrücklich zugeordnete Achsen.
+
+Bei **ICS** kommen Freigabe und Anzeigereihenfolge ausschließlich aus der frisch gelesenen Tabelle **Seating → ICS → Seat Icon Display Order** (Parameter 2020–2035). 0 bedeutet Off; andere Werte sind Positionen in der Reihenfolge, keine Zeichenmasken. Available Functions (2016–2019, 2111–2114) schließt zusätzlich fehlende oder manuelle Aktuatoren aus, auch wenn ein Symbol-Reihenfolge-Eintrag ungleich 0 vorhanden ist. Die App enthält keine feste Liste oder feste Anzahl freigeschalteter Funktionen. Eine vorhandene ICS-Tabelle hat Vorrang vor den ebenfalls enthaltenen ISM-/SM-/CxSM-Vorlagen.
+
+Der Lesehelfer exportiert Schema 2 mit `seating_family`, booleschen `axis_enabled` und der originalen `ics_icon_order`. Bei ICS bleibt `axis_displays` leer: Die App dekodiert die empfangenen Zeichenbefehle innerhalb jedes vollständigen Sitzanzeigeblocks `0202 … 0201`, statt einem Funktionscode eine feste Grafik zuzuweisen. Dadurch kann dieselbe Funktion eine andere Grafik erhalten, ohne den Code zu ändern. Unbekannte/unvollständige Grafiken sind für Bewegungen gesperrt. Weiter/Zurück überspringt nur per Konfiguration ausgeschlossene Funktionen; eine verspätete Grafik führt nicht zum Überspringen einer konfigurierten Funktion. Während einer laufenden Übertragung bleibt die letzte bestätigte konfigurierte Auswahl sichtbar, bei gesperrter Bewegung. Eine neu bestätigte Funktion zeigt ihren konfigurierten Namen auch dann, wenn die Grafik noch aussteht. Die zwölf Auswahlen im lokalen Mitschnitt dienen als Regressionstest, nicht als Freigabeliste. Die interne normalisierte Zeichenmaske lautet **1** Lehne, **2** Kantelpfeil, **4** Sitzfläche, **8** rechte Fußstütze, **16** linke Fußstütze, **32** Liftpfeil. Kein solcher Wert wird als rohe ICS-Anzeigeposition interpretiert.
+
+Ohne ICS-Tabelle bleibt die bisherige Auswahl innerhalb einer Modul-Familie erhalten: `AXIS_DISPLAY` (53) mit `AXIS_CHANNEL` (52), ersatzweise `SM_AXIS_DISPLAY` (1445) mit `SM_AXIS_ENABLED` (1437), ersatzweise `CXSM_AXIS_DISPLAY` (2127) mit `CXSM_AXIS_CHANNEL` (2126). Masken und Zuordnungen verschiedener Familien werden nicht kombiniert. **Axis Active** (950) ist als „NOT USED“ gekennzeichnet und besitzt keine Speicherzuordnung. Dies sind statische Konfigurationsfilter; die aktuelle Auswahl benötigt weiterhin einen vollständigen Sitzanzeige-Datenblock. Eine neu bestätigte unterstützte Auswahl löscht einen alten Timeout auch bei verspätetem Empfang, ohne Auswahlpulse fortzusetzen oder den fehlgeschlagenen Befehl zu wiederholen. Die Controllerkonfiguration wird nicht geändert.
+
+Das Layout ist in [seat_panel.ui](seat_panel.ui) mit Qt Designer bearbeitbar; die eigenständig gezeichnete Sitzgrafik verwendet QGraphicsView. Die Zuordnung der Funktionscodes gilt für den lokal aufgezeichneten Gerätebestand, nicht allgemein für alle R-net-Sitze.
+
+![Sitzmodus](../docs/screens/attendant-seating-de.png)
+
+[Laufende Auswahlübertragung](../docs/screens/attendant-seat-pending-en.png): Die letzte bestätigte konfigurierte Funktion bleibt sichtbar; Bewegung ist bis zur Bestätigung gesperrt.
+
+[ICS-Lift](../docs/screens/attendant-ics-lift-de.png) · [Rücken](../docs/screens/attendant-ics-backrest-de.png) · [Kanteln](../docs/screens/attendant-ics-tilt-de.png) — Offline-Darstellung empfangener Zeichenbefehle mit allgemeinen Beschriftungen.
+
+Am 29. November 2026 bestätigte der Benutzer erfolgreiche Links-/Rechts-Auswahl am lokalen System nach der 250-ms-Pulskorrektur. Siehe [Prüfumfang](../docs/VALIDATION.de.md#ics-sitz-nachprüfung--29-november-2026).
 
 ## Fehlerbehandlung
 
@@ -133,11 +172,17 @@ Der Benutzer hat die Wiederaufnahme und Steuerung am bestehenden System als funk
 
 ## Diagnose und Offline-Prüfung
 
+Die [CJSM2-EEPROM-Dokumentation](../docs/EEPROM.de.md) beschreibt den gesonderten Rohspeicher-Leseversuch, den Vergleich der anmeldungsbezogenen Felder und seine Grenzen. Das automatische Konfigurationslesen des BGM verwendet Repository-Dateien und führt diesen EEPROM-Versuch nicht aus.
+
 ```sh
 qt_attendant/run.sh --offline
 qt_attendant/run.sh --observe
 qt_attendant/run.sh --play-capture aufnahme.log
 ```
+
+Offline-Wiedergabe eines synthetischen Mitschnitts:
+
+![Widgets playback](../docs/screens/attendant-widgets-playback-de.png)
 
 `run.sh` überspringt die Netzwerkeinrichtung bei `--offline`, `--observe`, Wiedergabe und Hilfe-/Versionsabfragen sowie automatisierten Oberflächenprüfungen. Für `--observe` muss der Adapter bereits aktiv sein.
 
@@ -147,7 +192,7 @@ qt_attendant/run.sh --play-capture aufnahme.log
 scripts/test.sh
 ```
 
-Die Einrichtung von can0/can1 und die Startreihenfolge werden mit simulierten `ip`-/`sudo`-Befehlen geprüft. Weitere Tests verwenden Modellzustände, gespeicherte Mitschnitte, die Offline-Oberfläche oder einen absichtlich ungültigen Schnittstellennamen. Es gibt keine Integrationstests gegen einen angeschlossenen Rollstuhl. Private Mitschnittprüfungen werden bei fehlenden Dateien übersprungen. Der Unterprojektbuild benötigt Qt Quick, Quick Controls 2, Qt Test und QuickTest zusätzlich zu den [Hauptprojekt-Abhängigkeiten](../docs/DEVELOPMENT.md).
+Die Einrichtung von can0/can1 und die Startreihenfolge werden mit simulierten `ip`-/`sudo`-Befehlen geprüft. Weitere Tests verwenden Modellzustände, gespeicherte Mitschnitte, die Offline-Oberfläche oder einen absichtlich ungültigen Schnittstellennamen. Es gibt keine Integrationstests gegen einen angeschlossenen Rollstuhl. Private Mitschnittprüfungen werden bei fehlenden Dateien übersprungen. Der Unterprojektbuild benötigt Qt Widgets, LinguistTools und Qt Test; siehe [Hauptprojekt-Abhängigkeiten](../docs/DEVELOPMENT.md).
 
 Passive eigene Aufzeichnungen sind weiterhin möglich:
 
@@ -156,3 +201,11 @@ qt_attendant/tools/capture.sh startup can0 60
 ```
 
 Die Aufnahme bleibt im ignorierten Verzeichnis `build/attendant-captures/`. Sie startet keinen Sender.
+
+## Optionale BLE-Fernsteuerung
+
+`qt_attendant/run.sh --ble` startet den authentifizierten BLE-Dienst. Ohne diese Option bleibt BLE ausgeschaltet. `qt_attendant/run.sh --ble-print-key` zeigt den privaten Verbindungsschlüssel und beendet sich vor CAN-/Bluetooth-Zugriff. Auch das Tray bietet **BLE-Verbindungsschlüssel anzeigen**. Mit `--ble-key-file DATEI` wird eine eigene Schlüsseldatei gewählt; bei Start und Anzeige dieselbe Datei verwenden. Die optionale Autostart-Installation unterstützt `--ble`.
+
+Die **native Android-Studio-App ist ein getrenntes Kotlin-/Gradle-Projekt** unter [`android_bgm_remote/`](../android_bgm_remote/README.de.md), ohne Qt-/NDK-Abhängigkeit. [`qt_bgm_remote/`](../qt_bgm_remote/README.md) enthält einen separaten Linux-Entwicklungsclient. Der Linux-Server benötigt Qt Bluetooth, BlueZ, einen Peripheral-fähigen Adapter und eine authentifizierte Kopplung per Zahlenvergleich/Passkey über den Desktop-Agenten.
+
+Android verwendet die vorhandenen BGM-Pfade für bestätigte Übernahme/Rückgabe, Modus, Speed, Joystick und Sitzachsenwahl. Eine Verbindung übernimmt niemals automatisch. Lokale Rückgabe/Pause bleibt verfügbar; Ferneingaben verfallen unabhängig von lokalen UI-Heartbeats. Eingabe-, Status- oder Verbindungsverlust neutralisiert und fordert Rückgabe an. Fortsetzen übernimmt nicht automatisch. Das Original-BGM muss bei Verwendung seiner emulierten Kennung abgeklemmt sein. Siehe [Einrichtung](../android_bgm_remote/README.de.md) und [Protokoll](../docs/BGM-BLE-PROTOCOL.md). Offline-Prüfungen bestätigen keine reale BLE-/CAN-Kompatibilität.
