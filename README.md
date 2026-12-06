@@ -12,6 +12,18 @@ An experimental desktop application for reading R-Net controller configurations,
 
 Linux attendant control: [R-net BGM subproject](qt_attendant/README.md). Start without options using `qt_attendant/run.sh` on `can0`; enrollment, takeover/return, driving/seating modes and separate speed control for the tested device arrangement. After module startup, read the controller configuration automatically and display its profile, mode and seating-axis names.
 
+## I need your help
+
+Most of the available evidence comes from one Permobil T5 VS. I need your support to understand other R-net systems and improve compatibility. Particularly useful contributions are:
+
+- **CJSM2 ROM/firmware dumps, memory maps or resource-table information** that you are allowed to share, especially information about display graphics, text resources and their references. The EEPROM area we have read does not establish where the firmware or graphics are stored.
+- **Complete, timestamped CAN captures from before power-on until after shutdown**, preferably in `candump -L` or PCAP/PCAPNG format. Include the normal startup sequence and, where available, attendant-module registration, takeover and return.
+- **Captures from R-net wheelchairs made by other manufacturers**, plus different joystick, power-module and seating-module variants. Please identify the wheelchair manufacturer/model, module types, firmware versions if known, CAN bitrate and where the capture was taken.
+- **Annotated recordings of individual actions:** profile/mode changes, speed changes, seat-function selection and lighting. Note the exact times and button presses; matching display photos or video help connect CAN messages to visible behavior.
+- **Technical documentation and reproducible findings**, including unsuccessful read attempts with exact requests and responses. Clearly distinguish observations from assumptions.
+
+Please record passively with a galvanically isolated CAN interface while the wheelchair is stationary. Share only material you are entitled to share, and remove personal data before publication. Start with the hardware details and a description of the available evidence in a [GitHub issue](https://github.com/notwendig/dfreernet/issues); arrange how to exchange raw files before uploading ROM images, personal configurations or complete captures. These files should not be committed to the repository.
+
 ## Version 1.5.2
 
 Version 1.5.2 updates [R-Net Control, the Linux attendant emulator](qt_attendant/README.md), with a compact CJSM2-style interface, equally sized driving/seating views, configurable hotkeys and seating labels, and saved window geometry. Seating availability and yellow highlights follow the actual configuration and confirmed CAN display transactions. Reconnect to a running system can read the verified CJSM2 EEPROM registration fields.
