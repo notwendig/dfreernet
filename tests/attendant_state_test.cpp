@@ -31,6 +31,47 @@ class AttendantTest : public QObject {
             QVERIFY(frames.isEmpty());
     }
 private slots:
+    void startupTakeoverSelectsSavedModeOnlyAfterConfirmedProfile() {
+        for(int mode:{0,1}) {
+            CanControl control;
+            QCOMPARE(control.request(true,0,mode),QStringList{"050#00070000"});
+            QVERIFY(!control.owned());QVERIFY(control.pending());
+            control.receive(0x053,QByteArray::fromHex("10070002"),1);
+            control.receive(0x053,QByteArray::fromHex("80070001"),2);
+            QCOMPARE(control.takeOutgoing(),QStringList{QString("060#00")+QString::number(0x70|mode,16)+"0000"});
+            control.receive(0x063,QByteArray::fromHex(QByteArray("10")+QByteArray::number(mode^1,16).rightJustified(2,'0')+"0002"),3);
+            QVERIFY(!control.owned());
+            control.receive(0x063,QByteArray::fromHex(QByteArray("10")+QByteArray::number(mode,16).rightJustified(2,'0')+"0002"),4);
+            control.receive(0x063,QByteArray::fromHex(QByteArray("80")+QByteArray::number(mode,16).rightJustified(2,'0')+"0080"),5);
+            QVERIFY(control.owned());QVERIFY(!control.pending());QCOMPARE(control.mode(),mode);
+            QCOMPARE(control.joystick(0,0),QString("02000000#0000"));
+        }
+        CanControl invalid;QVERIFY(invalid.request(true,0,2).isEmpty());QVERIFY(!invalid.pending());QVERIFY(!invalid.owned());
+        CanControl timeout;timeout.request(true,0,1);QVERIFY(timeout.expired(1000));QVERIFY(!timeout.owned());
+    }
+    void automaticStartupCannotBypassRegistrationOrConfiguration() {
+        AttendantController controller;controller.allowCanTx(true);controller.setCanInterface("offline-test-interface-too-long");
+        controller.configureAutomaticStartup(2);controller.registerOnDataFrame();
+        QTest::qWait(50);QCOMPARE(controller.canTxCount(),QString("0"));QVERIFY(!controller.attendantControl());
+        controller.configureStartupRead("missing-offline-helper","unused-cache","fake");
+        QTest::qWait(50);QVERIFY(!controller.controlsEnabled());QCOMPARE(controller.canTxCount(),QString("0"));
+        controller.setControlSuspended(true);QTest::qWait(30);QVERIFY(!controller.attendantControl());
+        controller.setRegistrationOnly(true);controller.configureAutomaticStartup(2);QTest::qWait(30);
+        QCOMPARE(controller.canTxCount(),QString("0"));QVERIFY(!controller.attendantControl());
+    }
+    void accessoryRequestsNeedConfirmedOwnershipAndNeverReleaseIt(){
+        CanControl c;for(int code:{59,60,61,62,63,255})QVERIFY(c.accessory(code).isEmpty());
+        c.request(true,0);confirmProfile(c,true,1);
+        QVERIFY(c.accessory(62).isEmpty());c.receive(0x063,QByteArray::fromHex("10000002"),3);c.receive(0x063,QByteArray::fromHex("80000080"),4);
+        QVERIFY(c.owned());
+        QCOMPARE(c.accessory(59),QStringList{"0C000404#"});QCOMPARE(c.accessory(60),QStringList{"0C000401#"});
+        QCOMPARE(c.accessory(61),QStringList{"0C000402#"});QCOMPARE(c.accessory(62),QStringList{"0C000403#"});
+        QVERIFY(c.accessory(63).isEmpty());QVERIFY(c.owned());QVERIFY(!c.pending());
+        c.changeMode(10);QVERIFY(c.accessory(59).isEmpty());c.reset();QVERIFY(c.accessory(59).isEmpty());
+        AttendantController controller;controller.registerOnDataFrame();controller.toggleDrivingControl();QVERIFY(controller.attendantControl());
+        QVERIFY(controller.invokeButtonFunction(59));QVERIFY(controller.attendantControl());QCOMPARE(controller.canTxCount(),QString("0"));
+        QVERIFY(!controller.invokeButtonFunction(77));controller.setControlSuspended(true);QVERIFY(!controller.invokeButtonFunction(59));
+    }
     void seatingFeedbackIsReadOnlyAndResetsOnPowerDown(){
         AttendantController controller;controller.setCanInterface("offline-test-interface-too-long");controller.allowCanTx(true);
         auto *observer=controller.findChild<CanObserver *>();QVERIFY(observer);

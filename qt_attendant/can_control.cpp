@@ -2,8 +2,9 @@
 #include <algorithm>
 
 namespace attendant {
-QStringList CanControl::request(bool attendant, qint64 now)
+QStringList CanControl::request(bool attendant, qint64 now, int initialMode)
 {
+    if(initialMode < -1 || initialMode > 1)return {};
     QStringList frames;
     const bool wasOwned = owned();
     if (owner_ == 0) frames << "02000000#0000";
@@ -11,7 +12,7 @@ QStringList CanControl::request(bool attendant, qint64 now)
         frames << QString("060#40") +
             QString::number(0x70 | mode_, 16).rightJustified(2, '0') + "0000";
     }
-    requestedMode_ = mode_;
+    requestedMode_ = attendant&&initialMode>=0?initialMode:mode_;
     target_ = attendant ? 0 : 1;
     owner_ = -1;
     acknowledged_ = false;
@@ -47,6 +48,19 @@ QStringList CanControl::speed(int percent) const
 {
     if (!owned() || pending() || !profileEightConfirmed_) return {};
     return {QString("0A040000#%1").arg(std::clamp(percent, 0, 100), 2, 16, QLatin1Char('0'))};
+}
+QStringList CanControl::accessory(int function) const
+{
+    if(!owned()||pending()||!profileEightConfirmed_)return {};
+    // Lighting toggles used by can2RNET (JoyLocal_V2.py); hazards are also
+    // used by dfreernet. These are requests, not acknowledged lamp status.
+    switch(function) {
+    case 59:return {"0C000404#"};
+    case 60:return {"0C000401#"};
+    case 61:return {"0C000402#"};
+    case 62:return {"0C000403#"};
+    default:return {};
+    }
 }
 bool CanControl::receive(quint32 id, const QByteArray &data, qint64 now)
 {

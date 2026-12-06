@@ -38,3 +38,6 @@ __pycache__/
 # Private original attendant captures
 /insys.txt
 /ctrlsys.txt
+
+# Private CJSM2 EEPROM hexdump
+/eeprom.hex

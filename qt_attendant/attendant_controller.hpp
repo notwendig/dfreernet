@@ -72,8 +72,13 @@ public:
     QJsonObject seatDisplayMap() const;
     QJsonObject seatAvailabilityMap() const;
     bool usesIcsSeating() const {return names_.ics();}
+    QJsonObject softkeyConfiguration() const;
+    static bool supportsButtonFunction(int function);
+    bool invokeButtonFunction(int function);
+    void stepSpeed(int direction);
     unsigned seatPictureMask() const;
     bool setConfiguredNames(const QJsonObject &names);
+    void configureAutomaticStartup(int mode);
     void configureStartupRead(const QString &helper,const QString &cache,const QString &fingerprint);
     int inputX() const{return desired_.x;}
     int inputY() const{return desired_.y;}
@@ -123,6 +128,8 @@ private:
     bool remoteInputActive_=false;
     bool remoteReturnRequested_=false;
     void applyAxes(double x,double y);
+    bool automaticStartupPending_=false;
+    int startupMode_=1;
     bool controlSuspended_=false;
     bool suspendReturnConfirmed_=true;
     const QString simulatedSerial_;

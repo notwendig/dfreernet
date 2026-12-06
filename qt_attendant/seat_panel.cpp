@@ -1,4 +1,5 @@
 #include "seat_panel.hpp"
+#include "hotkey_hint.hpp"
 #include "ui_seat_panel.h"
 #include <QEvent>
 #include <QCoreApplication>
@@ -32,6 +33,7 @@ SeatPanel::SeatPanel(QWidget *parent):QWidget(parent),ui_(std::make_unique<Ui::S
     navigation_.setAllowedAxes({});heartbeat_.start();refresh();
 }
 SeatPanel::~SeatPanel()=default;
+bool SeatPanel::loadReferenceArtwork(const QString &directory){return ui_->seatView->loadReferenceArtwork(directory);}
 void SeatPanel::begin(QPushButton *button,double x,double y) {
     if(!active_||!isEnabled() || (y!=0&&(!available_.value(QString::number(seatAxisCode(axis_))).toBool()||picture()==0)))return;
     if(heldButton_){cancelInput();return;}
@@ -65,8 +67,13 @@ void SeatPanel::setAvailableAxes(const QJsonObject &available) {
 }
 void SeatPanel::cancelInput() {
     if(cursorButton_)cursorButton_->setDown(false);
-    cursorButton_.clear();cursorKeys_.clear();cursorBlocked_=false;
+    cursorButton_.clear();cursorKeys_.clear();cursorActions_.clear();cursorBlocked_=false;
     navigation_.cancel();heldButton_.clear();x_=y_=0;refresh();emit inputRequested(0,0);
+}
+void SeatPanel::setCursorHotkeys(const QList<QKeySequence> &keys,bool enabled) {
+    if(keys.size()!=4)return;
+    if(keys==cursorHotkeys_&&enabled==hotkeysEnabled_)return;
+    cancelInput();cursorHotkeys_=keys;hotkeysEnabled_=enabled;refresh();
 }
 void SeatPanel::setInputActive(bool active) {if(active_==active)return;active_=active;cancelInput();}
 void SeatPanel::setSelection(SeatAxis axis,quint64 revision,const QString &configuredName,int picture) {
@@ -102,10 +109,12 @@ void SeatPanel::refresh() {
         (axis_!=SeatAxis::Unknown&&mask==0?text("No seat graphic assigned"):QString()));
     ui_->seatPreviousButton->setText(text("Previous"));ui_->seatNextButton->setText(text("Next"));
     ui_->seatUpButton->setText(text("Up"));ui_->seatDownButton->setText(text("Down"));
-    ui_->seatPreviousButton->setToolTip(text("Previous")+QStringLiteral(" (←)"));
-    ui_->seatNextButton->setToolTip(text("Next")+QStringLiteral(" (→)"));
-    ui_->seatUpButton->setToolTip(text("Up")+QStringLiteral(" (↑)"));
-    ui_->seatDownButton->setToolTip(text("Down")+QStringLiteral(" (↓)"));
+    const QList<HotkeyButton *> buttons{ui_->seatPreviousButton,ui_->seatNextButton,ui_->seatUpButton,ui_->seatDownButton};
+    const QStringList names{text("Previous"),text("Next"),text("Up"),text("Down")};
+    for(int i=0;i<4;++i) {
+        const auto hint=hotkeysEnabled_?hotkeyHint(cursorHotkeys_[i]):QString();
+        buttons[i]->setHotkeyHint(hint);buttons[i]->setToolTip(names[i]+(hint.isEmpty()?QString():" ("+hint+")"));
+    }
     const bool moving=mask>0&&available_.value(QString::number(seatAxisCode(axis_))).toBool()&&!navigation_.busy();
     ui_->seatUpButton->setEnabled(moving);ui_->seatDownButton->setEnabled(moving);
     ui_->seatPreviousButton->setEnabled(!available_.isEmpty()&&!navigation_.busy());ui_->seatNextButton->setEnabled(!available_.isEmpty()&&!navigation_.busy());
@@ -118,33 +127,30 @@ void SeatPanel::changeEvent(QEvent *event) {
 bool SeatPanel::eventFilter(QObject *target,QEvent *event) {
     if(event->type()!=QEvent::KeyPress&&event->type()!=QEvent::KeyRelease)return QWidget::eventFilter(target,event);
     auto *key=static_cast<QKeyEvent *>(event);
-    QPushButton *button=nullptr;double x=0,y=0;
-    switch(key->key()) {
-    case Qt::Key_Left:button=ui_->seatPreviousButton;x=-100;break;
-    case Qt::Key_Right:button=ui_->seatNextButton;x=100;break;
-    case Qt::Key_Up:button=ui_->seatUpButton;y=100;break;
-    case Qt::Key_Down:button=ui_->seatDownButton;y=-100;break;
-    default:return QWidget::eventFilter(target,event);
-    }
+    if(!hotkeysEnabled_)return QWidget::eventFilter(target,event);
+    const auto combo=QKeyCombination(key->modifiers()&~Qt::KeypadModifier,Qt::Key(key->key()));
+    const int action=cursorActions_.contains(key->key())?cursorActions_.value(key->key()):cursorHotkeys_.indexOf(QKeySequence(combo));
+    if(action<0||(!cursorActions_.contains(key->key())&&QKeySequence(combo).isEmpty()))return QWidget::eventFilter(target,event);
+    QPushButton *button=QList<QPushButton *>{ui_->seatPreviousButton,ui_->seatNextButton,ui_->seatUpButton,ui_->seatDownButton}[action];
+    const double x=action==0?-100:action==1?100:0,y=action==2?100:action==3?-100:0;
     if(event->type()==QEvent::KeyRelease&&cursorKeys_.contains(key->key())) {
         if(key->isAutoRepeat()){event->accept();return true;}
-        cursorKeys_.remove(key->key());
+        cursorKeys_.remove(key->key());cursorActions_.remove(key->key());
         if(cursorButton_==button){button->setDown(false);cursorButton_.clear();if(y!=0&&!cursorBlocked_)cancelInput();}
         if(cursorKeys_.isEmpty())cursorBlocked_=false;
         event->accept();return true;
     }
     auto *widget=qobject_cast<QWidget *>(target);
-    if(event->type()!=QEvent::KeyPress||!active_||!isEnabled()||!isVisible()||!widget||widget->window()!=window()||
-        (key->modifiers()&~Qt::KeypadModifier))return QWidget::eventFilter(target,event);
+    if(event->type()!=QEvent::KeyPress||!active_||!isEnabled()||!isVisible()||!widget||widget->window()!=window())return QWidget::eventFilter(target,event);
     // Connection fields and editable controls keep their normal cursor keys.
     for(auto *parent=widget;parent&&parent!=window();parent=parent->parentWidget())
         if(parent->inherits("QLineEdit")||parent->inherits("QComboBox")||parent->inherits("QAbstractSpinBox")||
            parent->inherits("QTextEdit")||parent->inherits("QPlainTextEdit"))return QWidget::eventFilter(target,event);
     event->accept();
     if(key->isAutoRepeat()||cursorKeys_.contains(key->key()))return true;
-    cursorKeys_.insert(key->key());
+    cursorKeys_.insert(key->key());cursorActions_.insert(key->key(),action);
     if(cursorKeys_.size()>1) {
-        const auto keys=cursorKeys_;cancelInput();cursorKeys_=keys;cursorBlocked_=true;return true;
+        const auto keys=cursorKeys_;const auto actions=cursorActions_;cancelInput();cursorKeys_=keys;cursorActions_=actions;cursorBlocked_=true;return true;
     }
     if(cursorBlocked_||!button->isEnabled())return true;
     cursorButton_=button;button->setDown(true);begin(button,x,y);return true;

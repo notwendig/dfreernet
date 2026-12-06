@@ -4,43 +4,20 @@
 
 ## Unreleased
 
-- Record the user-confirmed successful local Left/Right seating retest after the 250 ms pulse correction (29 November 2026). Apply the same minimum pulse to the native Android navigator and retain offline/client-specific test limits; keep raw CAN/key captures and controller configurations private.
+## 1.5.2 — 2026-12-06
 
-- Keep seating selection pulses active for at least 250 ms. A synchronized key/CAN capture isolated receiver rejection of shorter pulses, previously dependent on the 50 ms GUI timer phase. Add a receiver-debounce regression over both directions and every timer phase; preserve one step per key press and existing no-response stopping.
-
-- Restrict ICS seating by actual Available Functions as well as icon order. Keep the last confirmed configured selection visible during transfer; delayed pictures cannot skip a configured function. Add guarded cursor keys for seating: one selection step per Left/Right press, hold Up/Down to move, neutral on release/focus loss and no key-repeat rearming.
-
-- Correct BGM seating for the captured ICS system: use Seat Icon Display Order instead of unrelated ISM axis templates, derive availability/order from the actual configuration and pictures from received drawing commands, without a fixed enabled-function list or picture-by-function table. Clear stale selection-timeout captions on fresh confirmation without resuming output. Verify complete ICS drawing transactions, configuration-family precedence and UI highlights offline.
-
-- For non-ICS documents, use same-family Axis Display masks and offer only mapped axes. Respect same-family Axis Channels / Axis Enabled configuration when available; do not use the unused Axis Active field. Skip unassigned axes in both navigation directions with wrap and block their movement, including remote input. Verify filtering, graphic masks and empty/legacy configuration offline.
-
-- Document the observed CJSM2 EEPROM read protocol, decoded regions, BGM enrollment comparison, verification and rejected ROM access in English and German. Keep complete case records and device-specific data in private local analysis files.
-
-- Allow time for human Bluetooth-passkey entry during Android GATT setup while retaining short active-control watchdogs. Handle Qt BlueZ peripheral ConnectedState and keep duplicate connection notifications from resetting the authenticated session.
-
-- Show Linux BGM BLE failures separately from CAN state and retry advertising after a Bluetooth-device disconnect. Diagnose Bluetooth-4.0 adapters that cannot combine a central BLE mouse connection with connectable advertising; document the verified Galaxy Tab discovery workaround.
-
-- Add an optional authenticated Linux BGM BLE peripheral and a **separate native Android Studio project** (`android_bgm_remote/`, Kotlin/Gradle, no Qt/NDK). Route explicit takeover/return, mode, speed, joystick and seating through existing BGM checks. Keep local return available, enforce remote input expiry, and add matching protocol vectors and offline tests. Supply bilingual Android setup, Gradle wrapper and wire documentation. Keep the optional Qt remote client Linux-only.
-
-- Explain empty parameter views when loaded values are hidden by the selected Dongle level or search/group filter. Clear stale searches after opening/reading a new configuration in module-group view; preserve edit context. Add an offline access/filter/reload regression check.
-
-- Enable editing for all mapped writable integer fields, with raw-integer input for custom/bitmask/nullable editor types and explicit choices for validated kind-3/4 tables. Preserve selected access levels, read-only fields, raw bounds, steps, text encoding and checksums. Audit the full default document and UI edit gates offline; add custom/bitmask round-trip checks.
-
-- Allow validated stored-integer editing for numeric editor 13 regardless of display scaling/precision, including Speed Step Rate (2539). Keep raw bounds, steps, access checks, storage width and checksum validation; do not convert entered values into engineering units. Add offline document/write-plan and UI coverage.
-
-- Handle a post-commit readback ownership race: after explicit initial-acquisition rejection `CF80/0x26`, poll for repository release within the existing deadline and retry only the unstarted read. Preserve other clients' ownership, reject later/unknown errors, and never repeat a download or commit. Add fake-client regression checks for nodes 2 and 3.
-
-- Resolve the controller-write repository by complete fresh comparisons of affected baseline files on supported slots 2 and 3. Reject missing, stale, busy or ambiguous targets before download; bind write transport, readback and UI completion to the verified node. Fix a write preflight querying node 2 after reading a node-3 configuration. No automatic write retry is added.
-
-- Read a fresh controller configuration after BGM startup/reconnect and display configured mode, profile and seating-axis names. Keep controls disabled until completion and verified access release. Route policy-checked read requests through the existing sender, bind cached names to the private profile, and cancel on power-down. Add offline extraction, pipe transport, cancellation, cache and UI checks.
-
-- Extend seating feedback to all 16 selector codes, with neutral numbered labels for unverified function names. Make Previous/Next wrap across confirmed enabled functions, including clamped endpoints, using bounded X-only pulses and neutral gaps. Do not infer endpoints from timeouts; stop on conflicts, missing feedback, focus loss or cancellation. Add sparse/native/clamped wrap and UI regression coverage.
-
-- In BGM seating mode, replace the joystick with an original QGraphicsView seating diagram and Previous/Next/Up/Down buttons. Highlight the reported selection in yellow, decode complete captured slot-4 display updates, and preserve hold/release, focus, pause and mode-change neutralization. No actuator-position telemetry or automatic takeover is added.
-
-- Replace the BGM Qt Quick frontend with Qt Designer `.ui` forms and a QGraphicsView joystick. Migrate offline playback and tray handling to Widgets, preserve three-button control and neutral/input-watchdog behavior, and replace QML tests with offline mouse/touch, focus, tray and playback checks. Remove Qt Quick build dependencies.
-
-- Continue configuration-repository discovery past silent module slots. Record missing responses in the manifest; retain failures and cleanup for session/transfer timeouts and interface errors. Add offline coverage for sparse and all-silent buses.
+- Move the Linux BGM to Qt Widgets/Designer and QGraphicsView: compact CJSM2-style layout, vertically stacked symbol softkeys with bottom hotkey hints, and one resizable driving/seating display area. Add current screenshots of both views to the README.
+- Add four local settings tabs: Display, all 16 Hotkeys, controller Softkeys and Seat labels. Persist window position/size and local names. Use plain M/S/comma defaults, underline matching label characters, append other shortcuts on the right, and preserve older custom bindings.
+- At normal live app startup, request control once in the last confirmed driving/seating mode after verified registration and a fresh completed configuration read. Preserve profile/mode acknowledgement, neutral input and suspension; never retry after return, failure or pause. Diagnostic starts do not take control automatically.
+- Optionally verify reconnect to an already powered system through known CJSM2 EEPROM registration anchors. Keep peer identities, BGM flags and profile 8 strict while allowing changed opaque POP readbacks. Verification performs no enrollment or EEPROM data writes.
+- Read fresh configured profile/mode/axis names and block controls until completion and confirmed access release. Bind cached names to the private device profile and cancel reading at power-down.
+- Filter seating through actual ICS availability/icon order or same-family Axis Display/Channel/Enabled fields. Decode complete CAN drawing blocks, retain confirmed selection during transfer, and bound forward/backward wrapping including clamped endpoints. Keep selection pulses active for at least 250 ms.
+- Correct left/right footplate mapping from the seated person's perspective and accept both complete individual drawing blocks without primitive 39. Unknown, incomplete or conflicting pictures block movement. Retain hold/release, multi-key, autorepeat and focus guards with remapped seating keys.
+- Use configured short/hold softkeys and speed steps. Send lighting/indicator requests only under confirmed ownership; unsupported functions never execute a substitute action. Printed example labels/artwork do not enable configured functions.
+- Supply optional authenticated BLE control and a separate native Android Studio project; keep the Qt remote client Linux-based. Handle pairing deadlines/BlueZ states, preserve input expiry and local return, and correct footplate labels in Android/Qt clients.
+- Enable mapped writable parameters through validated raw-value editors, explain empty filtered views and clear stale filters after reading. Resolve write targets by fresh baseline comparison on nodes 2/3; never automatically repeat a download/commit after acknowledged writing, and verify readback separately.
+- Document CJSM2 EEPROM organization, reads, BGM enrollment comparison, graphic references and rejected ROM attempts in English/German. Import optional PDF seating artwork locally only; public screenshots use independent vector artwork. Captures, personal configurations, EEPROM images and imported third-party graphics stay out of Git.
+- Expand the native offline suite to 32 targets and inspect visible changes through Qt screenshots. Validation documentation distinguishes hardware observations from live checks that were not performed.
 
 ## 1.5.1 — 2026-11-27
 

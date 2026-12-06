@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AttendantPreferences</class>
+ <widget class="QDialog" name="AttendantPreferences">
+  <property name="windowTitle"><string notr="true">BGM settings</string></property>
+  <layout class="QVBoxLayout" name="dialogLayout">
+   <item><widget class="QLabel" name="description"><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QTabWidget" name="tabs">
+    <widget class="QWidget" name="displayTab"><attribute name="title"><string notr="true">Display</string></attribute>
+     <layout class="QVBoxLayout" name="displayLayout">
+      <item><widget class="QCheckBox" name="compactCheck"/></item>
+      <item><widget class="QCheckBox" name="softkeysCheck"/></item>
+      <item><widget class="QCheckBox" name="diagnosticsCheck"/></item>
+      <item><widget class="QLabel" name="geometryHint"><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><spacer name="displaySpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>0</width><height>50</height></size></property></spacer></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="hotkeysTab"><attribute name="title"><string notr="true">Hotkeys</string></attribute>
+     <layout class="QVBoxLayout" name="hotkeysLayout">
+      <item><widget class="QCheckBox" name="hotkeysCheck"/></item>
+      <item><widget class="QScrollArea" name="hotkeysScroll"><property name="widgetResizable"><bool>true</bool></property><widget class="QWidget" name="hotkeysContent"><layout class="QFormLayout" name="hotkeyForm"/></widget></widget></item>
+      <item><widget class="QLabel" name="keysHint"><property name="wordWrap"><bool>true</bool></property></widget></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="softkeysTab"><attribute name="title"><string notr="true">Softkeys</string></attribute>
+     <layout class="QVBoxLayout" name="softkeysLayout">
+      <item><widget class="QLabel" name="bindingsHint"><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QTableWidget" name="bindingsTable"/></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="seatLabelsTab"><attribute name="title"><string notr="true">Seat labels</string></attribute>
+     <layout class="QVBoxLayout" name="seatLabelsLayout">
+      <item><widget class="QLabel" name="seatLabelsHint"><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><layout class="QFormLayout" name="seatLabelsForm"/></item>
+      <item><spacer name="seatLabelsSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>0</width><height>50</height></size></property></spacer></item>
+     </layout>
+    </widget>
+   </widget></item>
+   <item><widget class="QLabel" name="validationLabel"><property name="wordWrap"><bool>true</bool></property><property name="styleSheet"><string notr="true">color: #ac302a;</string></property></widget></item>
+   <item><widget class="QDialogButtonBox" name="buttons"><property name="standardButtons"><set>QDialogButtonBox::Save|QDialogButtonBox::Cancel|QDialogButtonBox::RestoreDefaults</set></property></widget></item>
+  </layout>
+ </widget>
+ <resources/><connections/>
+</ui>

@@ -4,43 +4,20 @@
 
 ## Unveröffentlicht
 
-- Den vom Benutzer bestätigten erfolgreichen lokalen Links-/Rechts-Sitztest nach der 250-ms-Pulskorrektur dokumentieren (29. November 2026). Dieselbe Mindestpulsdauer im nativen Android-Navigator verwenden; Grenzen der Offline-/Client-Prüfungen erhalten. Rohe CAN-/Tastenmitschnitte und Controllerkonfigurationen bleiben privat.
+## 1.5.2 — 6. Dezember 2026
 
-- Sitz-Auswahlpulse mindestens 250 ms aktiv halten. Ein synchronisierter Tasten-/CAN-Mitschnitt zeigt ausbleibende Antworten auf kürzere Pulse, deren Dauer bisher von der Phase des 50-ms-GUI-Timers abhing. Regressionstest mit Empfänger-Entprellung für beide Richtungen und alle Timerphasen ergänzen; ein Schritt je Tastendruck und Stoppen bei fehlender Antwort bleiben erhalten.
-
-- ICS-Sitzfunktionen zusätzlich zur Symbol-Reihenfolge anhand der tatsächlichen Available Functions begrenzen. Letzte bestätigte konfigurierte Auswahl während der Übertragung beibehalten; verspätete Grafiken überspringen keine konfigurierte Funktion mehr. Cursortasten für die Sitzbedienung ergänzen: Links/Rechts einmal je Tastendruck, Hoch/Runter während des Haltens, neutral bei Loslassen/Fokusverlust und keine erneute Aktivierung durch Tastenwiederholung.
-
-- BGM-Sitzbedienung für das aufgezeichnete ICS-System korrigieren: Seat Icon Display Order statt fremder ISM-Achsenvorlagen verwenden, Freigabe/Reihenfolge aus der tatsächlichen Konfiguration und Grafiken aus empfangenen Zeichenbefehlen ableiten, ohne feste Freigabeliste oder Grafik-pro-Funktionscode-Tabelle. Alte Auswahl-Timeouts bei neuer Bestätigung ohne erneute Ausgabe löschen. Vollständige ICS-Zeichenblöcke, Modul-Familienauswahl und Markierungen offline prüfen.
-
-- Bei Nicht-ICS-Dokumenten Sitzgrafiken aus Axis-Display-Bitmasken derselben Modul-Familie zeichnen und nur zugeordnete Achsen anbieten. Vorhandene Axis-Channels-/Axis-Enabled-Konfiguration derselben Modul-Familie berücksichtigen; das unbenutzte Axis Active nicht als Freigabe verwenden. Nicht zugeordnete Achsen in beiden Richtungen mit Umlauf überspringen und ihre Bewegung auch bei Ferneingaben sperren. Filter, Grafikmasken sowie leere und alte Konfigurationen offline prüfen.
-
-- Beobachtetes CJSM2-EEPROM-Leseprotokoll, dekodierte Bereiche, BGM-Anmeldevergleich, Prüfung und abgelehnten ROM-Zugriff auf Deutsch und Englisch dokumentieren. Vollständige Falldokumentation und gerätespezifische Daten bleiben in privaten lokalen Analysedateien.
-
-- Bei Android-GATT-Einrichtung Zeit für die menschliche Bluetooth-Passkey-Eingabe lassen, bei aktiver Steuerung die kurzen Überwachungszeiten erhalten. Qt-BlueZ-Peripheral-ConnectedState behandeln und Sitzungsrücksetzung durch doppelte Verbindungsmeldungen verhindern.
-
-- BLE-Fehler des Linux-BGM getrennt vom CAN-Status anzeigen und Werbung nach dem Trennen eines Bluetooth-Geräts erneut versuchen. Bluetooth-4.0-Adapter ohne gleichzeitige Central-Mausverbindung und verbindbare Werbung diagnostizieren; geprüfte Galaxy-Tab-Suche ohne diese Mausverbindung dokumentieren.
-
-- Optionalen authentifizierten Linux-BGM-BLE-Peripheral und ein **getrenntes natives Android-Studio-Projekt** (`android_bgm_remote/`, Kotlin/Gradle, ohne Qt/NDK) ergänzen. Übernahme/Rückgabe, Modus, Speed, Joystick und Sitzverstellung verwenden vorhandene BGM-Prüfungen. Lokale Rückgabe erhalten, Ferneingaben zeitlich begrenzen und passende Protokollvektoren/Offline-Tests ergänzen. Zweisprachige Android-Einrichtung, Gradle-Wrapper und Protokolldokumentation liefern. Den optionalen Qt-Fernsteuerungsclient auf Linux begrenzen.
-
-- Leere Parameteransichten erklären, wenn geladene Werte durch Dongle-Stufe oder Such-/Gruppenfilter ausgeblendet sind. Alte Suche beim Öffnen/Lesen einer neuen Konfiguration auch in der Modulgruppenansicht leeren; Bearbeitungskontext erhalten. Offline-Regression für Berechtigung, Filter und erneutes Laden ergänzen.
-
-- Bearbeitung aller zugeordneten beschreibbaren Ganzzahlfelder freigeben, mit Rohwerteingabe für benutzerdefinierte/Bitmasken-/Nullable-Editoren und ausdrücklichen Einträgen geprüfter Kind-3/4-Wertetabellen. Gewählte Berechtigungen, Schreibschutz, Rohwertgrenzen, Schritte, Textkodierung und Prüfsummen erhalten. Gesamtes Standarddokument und Oberflächenfreigaben offline sowie exakte Rückkehr nach Änderungen von Sonderfeldern/Bitmasken prüfen.
-
-- Geprüfte Ganzzahl-Rohwertbearbeitung für numerischen Editor 13 unabhängig von Anzeige-Skalierung/-Präzision erlauben, darunter Speed Step Rate (2539). Rohwertgrenzen, Schrittweite, Berechtigung, Speicherbreite und Prüfsummen weiter prüfen; eingegebene Werte nicht in technische Einheiten umrechnen. Offline-Prüfungen für Dokument, Schreibplan und Oberfläche ergänzen.
-
-- Konkurrierende Leseanmeldung nach dem Commit behandeln: Nach ausdrücklicher Ablehnung der anfänglichen Zugriffsanforderung `CF80/0x26` innerhalb der bisherigen Frist auf Freigabe warten und nur den noch nicht begonnenen Lesezugriff wiederholen. Fremden Zugriff erhalten, spätere/unbekannte Fehler weiterhin ablehnen und keinen Download oder Commit wiederholen. Regression mit simulierten Gegenstellen auf Knoten 2 und 3 prüfen.
-
-- Das Schreibziel über vollständige frische Vergleiche der betroffenen Ausgangsdateien in den unterstützten Slots 2 und 3 ermitteln. Fehlende, veränderte, belegte oder mehrdeutige Ziele vor dem Download ablehnen; Schreibtransport, Rücklesen und Abschlussprüfung an den bestätigten Knoten binden. Damit nicht mehr Knoten 2 abfragen, wenn die Konfiguration von Knoten 3 stammt. Keine automatische Schreibwiederholung ergänzen.
-
-- Nach BGM-Start/Wiederaufnahme eine aktuelle Controllerkonfiguration lesen und konfigurierte Modus-, Profil- und Sitzachsennamen anzeigen. Bedienung bis zum Abschluss samt bestätigter Zugriffsfreigabe sperren. Geprüfte Leseanfragen über den bestehenden Sender führen, zwischengespeicherte Namen ans private Profil binden und bei Power-down abbrechen. Offline-Prüfungen für Extraktion, Pipe-Transport, Abbruch, Zwischenspeicher und Oberfläche ergänzen.
-
-- Sitzrückmeldungen für alle 16 Auswahlcodes annehmen; noch nicht zugeordnete Funktionen neutral nummerieren. Zurück/Weiter mit Umlauf durch bestätigte freigeschaltete Funktionen ergänzen, auch bei begrenzten Endpunkten, mit begrenzten X-Impulsen und Neutralpausen. Keine Endpunkte aus Timeouts ableiten; bei Konflikten, fehlenden Antworten, Fokusverlust oder Abbruch stoppen. Offline-Prüfungen für sparse/native/begrenzte Umläufe und die Oberfläche ergänzen.
-
-- Im BGM-Sitzmodus den Joystick durch eine eigenständige QGraphicsView-Sitzgrafik und Zurück/Weiter/Hoch/Runter ersetzen. Die gemeldete Auswahl gelb markieren, vollständige aufgezeichnete Slot-4-Anzeigeblöcke auswerten und Neutralstellung bei Freigabe, Fokusverlust, Pause und Moduswechsel erhalten. Keine Positionsmessung oder automatische Übernahme ergänzen.
-
-- Die BGM-Qt-Quick-Oberfläche durch Qt-Designer-`.ui`-Formulare und einen QGraphicsView-Joystick ersetzen. Offline-Wiedergabe und Tray auf Widgets umstellen, die drei Bedientasten sowie Neutralstellung/Eingabezeitüberwachung erhalten und QML-Tests durch Offline-Prüfungen für Maus/Touch, Fokus, Tray und Wiedergabe ersetzen. Qt-Quick-Buildabhängigkeiten entfernen.
-
-- Bei der Suche nach Konfigurations-Repositories nicht antwortende Modul-Slots überspringen und im Manifest vermerken. Fristüberschreitungen während einer Sitzung/Übertragung sowie Schnittstellenfehler brechen weiterhin mit Aufräumen ab. Sparse- und vollständig stille Busse offline prüfen.
+- Linux-BGM auf Qt Widgets/Designer und QGraphicsView umstellen: kompaktes CJSM2-Layout, senkrechte Symbol-Softkeys mit Hotkey-Hinweisen unten und gemeinsame größenveränderliche Fahr-/Sitzfläche. Aktuelle Bilder beider Ansichten in die README aufnehmen.
+- Lokale Einstellungen mit vier Reitern ergänzen: Anzeige, alle 16 Hotkeys, Softkey-Belegungsübersicht und Sitzbeschriftungen. Fensterposition/-größe und eigene Namen speichern. M/S/Komma als Standard ohne Strg verwenden; passende Labelzeichen unterstreichen, andere Kürzel rechts ergänzen und eigene ältere Belegungen erhalten.
+- Beim normalen Live-App-Start nach bestätigter Anmeldung und frischem abgeschlossenem Konfigurationslesen einmalig die Übernahme im zuletzt bestätigten Fahr-/Sitzmodus anfordern. Profil-/Modusbestätigung, Neutralstellung und Pause bleiben erforderlich; nach Rückgabe, Fehler oder Pause keine Wiederholung. Diagnosemodi übernehmen nicht automatisch.
+- Wiederaufnahme am laufenden System optional durch bekannte CJSM2-EEPROM-Anmeldeanker absichern. Gerätekennungen, BGM-Flags und Profil 8 bleiben strikt; veränderte undekodierte POP-Werte verhindern die Wiederaufnahme dann nicht mehr. Keine Neuregistrierung oder EEPROM-Datenschreibzugriffe bei dieser Prüfung.
+- Konfigurierte Profil-/Modus-/Achsennamen frisch lesen und die Bedienung bis zum vollständigen Lesen und bestätigter Zugriffsfreigabe sperren. Zwischenspeicher an das private Geräteprofil binden; Lesen beim Ausschalten abbrechen.
+- Sitzfunktionen nach tatsächlicher ICS-Verfügbarkeit und Symbolreihenfolge beziehungsweise zusammengehörigen Axis-Display-/Channel-/Enabled-Feldern filtern. Bilder aus vollständigen CAN-Zeichenblöcken dekodieren, bestätigte Auswahl beim Transfer erhalten und Vorwärts-/Rückwärtsumlauf auch bei geklemmten Endpunkten begrenzen. Auswahlpulse mindestens 250 ms halten.
+- Linke/rechte Fußablagen aus Sitzperspektive korrekt zuordnen und beide vollständigen individuellen Zeichenblöcke auch ohne Primitive 39 erkennen. Unbekannte, unvollständige oder widersprüchliche Bilder sperren Bewegungen. Halte-/Loslass-, Mehrtasten-, Wiederholungs- und Fokusregeln auch bei umbelegten Sitz-Tasten erhalten.
+- Konfigurierte Kurz-/Halte-Softkeys und Speed-Schrittweite verwenden. Licht-/Blinkeranforderungen nur bei bestätigter Übernahme senden; nicht unterstützte Funktionen lösen keinen Ersatzbefehl aus. Gedruckte Beispielnamen/Grafiken sind keine Konfigurationsfreigabe.
+- Authentifizierte optionale BLE-Bedienung und ein getrenntes natives Android-Studio-Projekt bereitstellen; Qt-Remote bleibt Linux-basiert. Pairing-Fristen und BlueZ-Zustände behandeln, Eingabe-Timeouts und lokale Rückgabe erhalten sowie Fußablagenbezeichnungen im Android-/Qt-Client korrigieren.
+- Beschreibbare zugeordnete Parameter mit validierten Rohwerteditoren freigeben, leere gefilterte Ansichten erklären und überholte Filter nach dem Lesen entfernen. Schreibziele durch frischen Basisvergleich auf Knoten 2/3 bestimmen; nach bestätigtem Schreiben keine automatische Download-/Commit-Wiederholung und getrennte Rückleseprüfung.
+- CJSM2-EEPROM-Organisation, Leseprotokoll, BGM-Anmeldevergleich, Grafikreferenzen und abgelehnte ROM-Versuche deutsch/englisch dokumentieren. Optionale PDF-Sitzbilder nur lokal importieren; öffentliche Bilder verwenden eigene Vektorgrafik. Mitschnitte, persönliche Konfigurationen, EEPROM-Abbilder und importierte Fremdgrafiken bleiben außerhalb von Git.
+- Native Offline-Suite auf 32 Testziele erweitern und sichtbare Änderungen mit Qt-Aufnahmen prüfen. Hardware-Beobachtungen und nicht ausgeführte Live-Prüfungen sind im Teststand getrennt dokumentiert.
 
 ## 1.5.1 — 27. November 2026
 

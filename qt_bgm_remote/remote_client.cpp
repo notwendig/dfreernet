@@ -175,5 +175,5 @@ void RemoteClient::tick(){
         send(ble::Operation::Axes,enabled?x_:0,enabled?y_:0);
     }
 }
-void RemoteClient::demonstrate(int mode){demo_=true;verified_=haveStatus_=true;state_.flags=ble::Powered|ble::Enabled|ble::Owned|ble::Held|ble::Remote|ble::Authenticated|ble::CanResume;state_.mode=mode;state_.axis=0x20;state_.revision=1;names_={{"axis_displays",QJsonObject{{"32",36},{"33",1},{"34",7},{"35",24},{"45",24},{"46",8},{"47",16}}},{"profile","Demo Attendant"},{"mode",mode==1?"Demo Drive":"Demo Seating"},{"axis","Demo Lift"},{"status","Offline demonstration"},{"detail",""}};lastStatus_=clock_.elapsed();emit changed();}
+void RemoteClient::demonstrate(int mode){demo_=true;verified_=haveStatus_=true;state_.flags=ble::Powered|ble::Enabled|ble::Owned|ble::Held|ble::Remote|ble::Authenticated|ble::CanResume;state_.mode=mode;state_.axis=0x20;state_.revision=1;names_={{"axis_displays",QJsonObject{{"32",36},{"33",1},{"34",7},{"35",24},{"45",24},{"46",16},{"47",8}}},{"profile","Demo Attendant"},{"mode",mode==1?"Demo Drive":"Demo Seating"},{"axis","Demo Lift"},{"status","Offline demonstration"},{"detail",""}};lastStatus_=clock_.elapsed();emit changed();}
 }

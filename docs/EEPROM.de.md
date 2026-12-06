@@ -137,6 +137,8 @@ Das Wort bei `0x01C0` entsprach in beiden Blöcken den Bytes `4–5` des JSM-Fra
 
 Unverändert waren Seriennummer, MAC-artiges Feld, vierzig Wertepaare, IR-Menüdatensätze, Textindex und Textpool. Der Vergleich belegt Änderungen im gelesenen 4-KiB-Bereich, nicht den Inhalt des eigenen BGM-EEPROMs oder sämtliche Anmeldungsfolgen an anderer Stelle im System.
 
+Der optionale Pfad `resume_reference.verify_jsm_registration` verwendet diese Anmeldeanker beim App-Neustart: JSM-Produkt-ID 2, eigener Slot, Modulzahl, PM-/Vendor-Slots und Netzwerk-Anmeldebytes. Er liest ausschließlich `0x01A8–0x01C3` nach strikter Prüfung der Gerätekennungen, BGM-Flags und Profil 8. Unbekannte Wörter bleiben unbestimmt. Die zwei undekodierten POP-Werte können sich ändern; bisherige Profile vergleichen sie strikt, während das neue Profil stattdessen den unabhängigen EEPROM-Nachweis verlangt. Siehe [BGM-Wiederaufnahme](../qt_attendant/README.de.md).
+
 ## ROM-Versuch am CJSM2
 
 Am selben lokal identifizierten JSM beantwortete die Auswahl des ROM-Lesezeigerobjekts `0x000130` für Adresse null die Anfrage mit `CF 30 01 00 20 00 00 00`. Dies ist Ablehnungscode `0x20` (32). Der Versuch stoppte unmittelbar vor einem ROM-Daten-Upload: **Null ROM-Bytes** wurden gelesen.

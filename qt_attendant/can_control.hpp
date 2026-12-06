@@ -6,9 +6,10 @@ namespace attendant {
 // Control exchange observed in ctrlsys.txt, with attendant input at slot 0.
 class CanControl {
 public:
-    QStringList request(bool attendant, qint64 now);
+    QStringList request(bool attendant, qint64 now, int initialMode = -1);
     QStringList changeMode(qint64 now);
     QStringList speed(int percent) const;
+    QStringList accessory(int function) const;
     bool receive(quint32 id, const QByteArray &data, qint64 now);
     bool expired(qint64 now) const;
     QString joystick(int x, int y) const;

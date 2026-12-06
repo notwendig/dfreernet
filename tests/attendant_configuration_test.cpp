@@ -20,6 +20,19 @@ class ConfigurationTest : public QObject {
         return "os.mkdir(sys.argv[2])\nlabels={'schema':1,'modes':{'0':'Demo Drive','1':'Demo Seat'},'profiles':{'7':'Demo Escort'},'axes':{'32':'Demo Lift','36':'Demo Memory'}}\njson.dump(labels,open(os.path.join(sys.argv[2],'configuration-labels.json'),'w'))\n";
     }
 private slots:
+    void softkeyMetadataIsValidatedAtomically(){
+        AttendantController demo;
+        QJsonObject good{{"schema",2},{"modes",QJsonObject()},{"profiles",QJsonObject()},{"axes",QJsonObject()},
+            {"axis_displays",QJsonObject()},{"softkeys",demo.softkeyConfiguration()}};
+        ConfiguredNames names;QVERIFY(names.load(good));const auto saved=names.softkeys();
+        for(const auto &field:{QString("hold_ms"),QString("speed_step"),QString("disabled"),QString("modes")}) {
+            auto bad=good;auto keys=bad["softkeys"].toObject();keys[field]=QString("invalid");bad["softkeys"]=keys;
+            QVERIFY(!names.load(bad));QCOMPARE(names.softkeys(),saved);
+        }
+        auto bad=good;auto keys=bad["softkeys"].toObject();auto modes=keys["modes"].toObject();auto bindings=modes["0"].toArray();
+        bindings[0]=QJsonObject{{"short",256},{"long",255}};modes["0"]=bindings;keys["modes"]=modes;bad["softkeys"]=keys;
+        QVERIFY(!names.load(bad));QCOMPARE(names.softkeys(),saved);
+    }
     void cachedNamesNeverBypassStartupReadOrModuleReadiness(){
         QTemporaryDir directory;QVERIFY(QDir().mkpath(directory.filePath("cache")));
         const QJsonObject labels{{"schema",1},{"modes",QJsonObject{{"0","Cached Drive"}}},

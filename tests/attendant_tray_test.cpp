@@ -21,11 +21,16 @@ protected:
 };
 class TrayTest : public QObject {
     Q_OBJECT
+    QTemporaryDir preferencesDir;
     QAction *action(TrayController &tray,const char *name) {
         return tray.menu()->findChild<QAction *>(QString::fromLatin1(name));
     }
 private slots:
-    void initTestCase(){QApplication::setQuitOnLastWindowClosed(false);}
+    void initTestCase(){
+        QApplication::setQuitOnLastWindowClosed(false);
+        QCoreApplication::setOrganizationName("RNetTests");QCoreApplication::setApplicationName("attendant_tray");
+        QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,preferencesDir.path());
+    }
     void unavailableTrayDoesNotHideWindow(){
         QTemporaryDir dir;QSettings settings(dir.filePath("settings.ini"),QSettings::IniFormat);
         AttendantController control;QWidget window;window.show();

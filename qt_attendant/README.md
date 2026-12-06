@@ -2,14 +2,56 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Part of dfreernet 1.5.1. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
+Part of dfreernet 1.5.2. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
 
 Qt 6 / C++17 application for the captured and tested R-net configuration: attendant slot 0, passenger slot 1, PM slot 3 and attendant profile 8. Mode 1 is driving; mode 2 is seating. A private profile supplies device identities, expected peers and startup tables.
 
 
-The interface uses **Qt Widgets and Qt Designer**. Open [attendant_window.ui](attendant_window.ui) in Designer to edit the window layout and [playback_window.ui](playback_window.ui) for offline playback. The promoted `attendant::JoystickView` is implemented with `QGraphicsView`/`QGraphicsScene` in `joystick_view.cpp`. The three buttons, mouse/touch input, UI heartbeat, focus-neutral behavior and tray lifecycle retain the existing controller. Qt Quick/QML is no longer required.
+The interface uses **Qt Widgets and Qt Designer**. Open [attendant_window.ui](attendant_window.ui) in Designer to edit the window layout and [playback_window.ui](playback_window.ui) for offline playback. The promoted `attendant::JoystickView` is implemented with `QGraphicsView`/`QGraphicsScene` in `joystick_view.cpp`. Mouse/touch input, UI heartbeat, focus-neutral behavior and tray lifecycle retain the existing controller. Qt Quick/QML is no longer required.
+
+## CJSM2-style controls
+
+The Linux BGM uses a dark central display with four blue side softkeys: **1/2 on the left**, **3/4 on the right**. The upper symbol is the short function, the smaller lower symbol the hold function. Release before the configured threshold to request the short function; holding requests the second function once and suppresses the short function. Repeated status updates do not restart a hold. Focus loss, hiding, disabled controls, mode changes and changed bindings cancel the gesture.
+
+The fresh startup read supplies the current mode's four short/hold bindings, hold threshold, disabled-key flags and speed step. The shipped local configuration uses 1.5 seconds; this is read from the document, not fixed in the UI. Missing bindings stay unassigned. Demo bindings are used only by the explicit offline simulator. **MODE** retains the confirmed Drive/Seating exchange, with profile 8 unchanged. **−/+** adjust the speed limit separately and clamp at 0/100%; the center speed button retains its existing cycle. The joystick range remains ±100 and is not scaled by that limit. Seating retains the actual configured selection, yellow primitives, arrow buttons and cursor keys.
+
+Supported softkey functions are lighting/left indicator/right indicator/hazards, mode up/down or direct mode 1/2, and speed up/down. Lighting buttons send toggle requests only under confirmed BGM ownership; the UI does not claim a confirmed lamp state. Settings opens the tabbed local preferences menu; the Softkeys tab shows controller assignments read-only. Other configured functions, including additional modes, direct/latched actuator commands, horn, IR and Bluetooth actions, retain their names/symbols but are unavailable; holding an unsupported second function never executes the first instead. Softkeys do not introduce a generic raw-function sender; automatic takeover at normal app startup is described below. Global CJSM2 physical-button assignments are not emulated by the dedicated BGM MODE/speed controls.
+
+The layout remains editable in Designer. The default artwork is independently drawn; optional local guide artwork is described below. Reference: [Permobil assignable buttons and softkeys](https://cdn2.hubspot.net/hubfs/7368006/Academy/Content/PDF/Assignable%20buttons%20Quick%20start.pdf).
+
+[Driving](../docs/screens/attendant-cjsm2-drive-de.png) · [Seating](../docs/screens/attendant-cjsm2-seating-de.png) — offline examples with generic names, not a hardware validation.
+
+### Compact layout, menu and hotkeys
+
+Without saved geometry the window starts at **480 × 510 pixels**. Driving and seating share one stacked display area; window size and minimum size remain the same across mode changes. The window remains resizable and its geometry persists. Each pair of side softkeys spans the entire graphics panel height with equally sized buttons. Smaller symbol-only softkeys leave more room for the joystick and chair; tooltips retain the function names. **Menu** or **,** opens a Designer dialog with four tabs:
+
+- **Display:** compact layout, side softkeys and diagnostic counters.
+- **Hotkeys:** change or clear individual keys, or restore defaults. Duplicate bindings and reserved navigation keys are rejected.
+- **Softkeys:** inspect the current mode's short/hold functions from the controller configuration.
+- **Seat labels:** assign local display names to options 1–4. Empty fields restore the controller name or Option X. Names persist locally and never change CAN selection or movement gates. For this observed setup, options 2/3/4 represent leg length/left footplate/right footplate.
+
+Defaults: **F1–F4** for the four softkeys (short/hold), **M** next mode, **F8** take/return control, **+ / −** speed, **S** cycle speed, **F9** pause/resume control, **Esc** neutralize local input. Resuming never takes control automatically. Seat bindings are now configurable too: defaults are ←/→ select and ↑/↓ move while held. All 16 BGM actions appear in the Hotkeys tab. If the key occurs in the label, only its first matching occurrence is underlined (M in MODE, S in Speed). Otherwise the shortcut appears to the right on the same line; symbol softkeys place it centered at the bottom below the vertical symbols. No extra Alt shortcuts are created. Former defaults Ctrl+M, Ctrl+S and Ctrl+, migrate to M, S and comma without overwriting conflicting custom bindings. Standard navigation (Tab/Shift+Tab, Space/Enter, Alt+F4, Esc in dialogs) is listed and remains fixed. Legacy eleven-action settings gain seating/speed bindings, migrating the old default mode key F6 to M. Hotkeys work only in the visible, active main BGM window; they are inactive in dialogs and the tray. Losing focus cancels pending key gestures and neutralizes input while preserving ownership.
+
+**Window position and size persist**, including across tray hiding and app restarts. Qt restores geometry onto available screens. Layout and hotkeys use `bgm/ui`, and geometry uses `bgm/windowGeometry` in local Qt settings (normally `~/.config/LocalRNet/qt_attendant.conf`). These preferences do not change controller configuration.
+
+[Display preferences](../docs/screens/attendant-settings-display-de.png) · [Hotkeys](../docs/screens/attendant-settings-hotkeys-de.png) · [Seat hotkeys](../docs/screens/attendant-settings-hotkeys-seating-de.png) · [Seat labels](../docs/screens/attendant-settings-seat-labels-de.png)
+
+## Seating artwork from the local guide
+
+Set `ATTENDANT_SEATING_PDF` to the local **Assignable buttons Quick start.pdf** to import the chair graphics from page 2, Chart A:
+
+```sh
+cmake -S . -B build/RELEASE -DATTENDANT_SEATING_PDF="/path/to/Assignable buttons Quick start.pdf"
+scripts/build.sh
+```
+
+The importer verifies the reference PDF hash and extracts four original images using Poppler `pdfimages`. Generated artwork and its source manifest live under `build/RELEASE/attendant-seating-artwork/`, outside Git; a local install includes that optional directory. These reference images remain third-party material outside the original-code license. Without the optional artwork the independent vector chair remains available. `RNET_SEATING_ARTWORK` can point to an imported directory at runtime.
+
+The Linux BGM composes the source chair's gray and yellow parts according to the confirmed picture mask, including the individual footplates. Printed battery bars, English example labels and memory captions are excluded. The caption uses the actual configured axis name. ICS options without a stored name display neutral **Option 1–4**, not the physical-function names printed in the guide. Availability and motion gating are unchanged. This local setup has the supplied guide enabled; its PDF-derived screenshot remains in the private analysis output. The documentation screenshots above show the independent vector fallback.
 
 ## Start without options
+
+At a normal **app startup the BGM takes control automatically once**, after registration/reconnect is verified and the current configuration has been fully read and released. This also applies when starting in the tray. The takeover request selects the last confirmed BGM mode directly and still requires PM acknowledgement. Mode 1 (driving) or 2 (seating) persists under `control/lastMode` in local Qt settings; without a saved mode the default is driving. Joystick input remains neutral. Return, suspension and failed takeover never cause automatic retries. Registration-only, offline, observe and playback modes do not request automatic takeover.
 
 **The original BGM (attendant module) must be disconnected from the R-net bus before starting the emulator and must remain disconnected throughout emulator operation.** The emulator and original use the same captured module identity and slot; they must not be active on the bus together.
 
@@ -41,7 +83,7 @@ Takeover requires confirmed identity, configuration and module readiness. Press 
 
 After confirmed BGM startup or verified reconnect, the app automatically reads a fresh controller configuration before enabling controls. It displays the configured profile, mode and seating-axis names, including names for additional seat functions. Names are shown as configured, independently of the UI language. Missing names use the existing translated labels. The profile button's tooltip includes the complete names and numeric IDs.
 
-The read uses `rnet_config_read` beside the BGM executable, routed through the existing BGM sender and interface lease. The main build/package supplies this helper; a standalone BGM build must also have it alongside. Controls remain disabled until the read completes and repository access has been released. A failed read shows an error without automatically retrying. The next wheelchair power-on starts a fresh read after module readiness. No parameter changes or automatic takeover are performed.
+The read uses `rnet_config_read` beside the BGM executable, routed through the existing BGM sender and interface lease. The main build/package supplies this helper; a standalone BGM build must also have it alongside. Controls remain disabled until the read completes and repository access has been released. A failed read shows an error without automatically retrying. The next wheelchair power-on starts a fresh read after module readiness. No parameter changes are performed; normal startup subsequently requests its one-shot takeover in the saved mode.
 
 Snapshots and cached names are private, normally under `~/.local/share/LocalRNet/qt_attendant/configuration/<profile-hash>/`. Cached names are accepted only for the matching enrollment profile and never replace the fresh-read requirement. `read-*` directories contain local backups and logs; keep them out of Git. Offline, receive-only and playback modes do not perform this read. Changing displayed names does not expand the supported modes: profile 8 and modes 1/2 still apply.
 
@@ -75,6 +117,8 @@ For **ICS**, eligibility and display order come exclusively from the freshly rea
 
 The helper exports schema 2 with `seating_family`, boolean `axis_enabled` and the original `ics_icon_order`. ICS `axis_displays` stays empty: the app decodes the received drawing primitives inside each complete `0202 … 0201` seating transaction instead of assigning a picture by function number. A function can therefore receive a different picture without a code change. Unknown/incomplete pictures cannot move. Previous/Next skips only configuration-disabled functions; a delayed picture never causes a configured function to be skipped. While a transaction is pending, the last confirmed configured selection stays visible with movement disabled. A newly confirmed function shows its configured name even if its picture is still pending. The twelve selections in the local capture are regression data, not an availability list. The internal normalized picture bits are **1** backrest, **2** tilt arrow, **4** seat, **8** right footrest, **16** left footrest, **32** lift arrow; none is interpreted as a raw ICS order value.
 
+Footplate sides use the seated person’s perspective. On the observed ICS system, selector `2E` and side marker `02` identify the left footplate; `2F` and `03` identify the right. The user confirmed the physical side, correcting the former reversed fallback labels. Configured names still take precedence. This mapping changes captions and graphics, not the transmitted raw selection or movement commands. The observed individual left-foot picture contains `02/3A/34` without `39`; the complete transaction is sufficient for its highlight. Incomplete or conflicting pictures still cannot move.
+
 Without an ICS table, the existing same-family Axis Display/assignment fallback is retained: `AXIS_DISPLAY` (53) with `AXIS_CHANNEL` (52), otherwise `SM_AXIS_DISPLAY` (1445) with `SM_AXIS_ENABLED` (1437), otherwise `CXSM_AXIS_DISPLAY` (2127) with `CXSM_AXIS_CHANNEL` (2126). No masks or assignments from different families are combined. **Axis Active** (950) is marked “NOT USED” and has no storage mapping. These are static configuration filters; current selection still requires a completed seating-display transaction. A newly confirmed supported selection clears an old timeout, even if it arrives late, without restarting pulses or retrying the failed command. No controller configuration is changed.
 
 Edit [seat_panel.ui](seat_panel.ui) with Qt Designer; the independently drawn seating diagram uses QGraphicsView. Function-code mapping is specific to the locally captured devices and is not a universal R-net seating map.
@@ -84,6 +128,8 @@ Edit [seat_panel.ui](seat_panel.ui) with Qt Designer; the independently drawn se
 [Pending selection transfer](../docs/screens/attendant-seat-pending-en.png): the last confirmed configured function stays visible; movement is disabled until confirmation.
 
 [ICS lift](../docs/screens/attendant-ics-lift-de.png) · [Backrest](../docs/screens/attendant-ics-backrest-de.png) · [Tilt](../docs/screens/attendant-ics-tilt-de.png) — offline rendering of received drawing commands, with generic captions.
+
+[Left footplate](../docs/screens/attendant-ics-left-foot-en.png) · [Right footplate](../docs/screens/attendant-ics-right-foot-en.png) — corrected side examples, offline with generic English captions.
 
 On 29 November 2026, the user confirmed successful Left/Right selection on the local system after the 250 ms pulse correction. See [validation scope](../docs/VALIDATION.md#ics-seating-follow-up--29-november-2026).
 
@@ -160,9 +206,9 @@ python3 qt_attendant/tools/resume_reference.py \
 
 The tool requires matching complete identity bursts for all five slots, nine successful slot-0 POP reads and confirmed readiness of all devices. It adds `resume_reference`, retains a private `-before-resume.json` backup and transmits nothing on CAN. Profiles and captures remain private. The normal profile generator is unchanged; this reference is optional.
 
-On app restart with CAN already running, repeated passenger heartbeats must first match the profile. The app then reads C8/C9 identities of all four peers using the established 78F/2F identification addressing, verifies their slot assignments and performs the known slot-0 configuration read exchange. Both parameter values, flags and the profile-8 assignment must exactly match the reference. The reference for this local installation was extracted from the original capture and added.
+On app restart with CAN already running, repeated passenger heartbeats must first match the profile. The app then reads C8/C9 identities of all four peers using the established 78F/2F identification addressing, verifies their slot assignments and performs the known slot-0 configuration read exchange. Without an additional option, both opaque parameter values, flags and the profile-8 assignment must exactly match the reference. The separately verified CJSM2 profile can set `resume_reference.verify_jsm_registration: true`. Device identities, flags and profile 8 remain strict; the app additionally verifies JSM product ID 2 in slot 1 and reads 28 EEPROM bytes starting at `0x01A8`. It checks JSM slot 1, module count 5, PM slot 3, vendor slot 2 and the eight network announcement bytes against `announcement_keys`. The two opaque configuration readbacks may differ in this mode: they changed on the observed system while registration remained intact. The path only selects a volatile read cursor (ODI `0x100`) and uploads DWORDs (`0x104`); it never writes EEPROM contents. It is limited to this verified layout/device assignment, is not automatically enabled by the general reference tool, and rejects concurrent programmer requests. The reference for this local installation was extracted from the original capture and added.
 
-Only then does the UI report **“Registered BGM active; takeover is available”**. Activation sends no identity bursts, initial tables, readiness resets, profile selection or joystick values. **Take control** remains a separate action requiring PM confirmation. Verification is bounded, never retries automatically and closes an opened POP read session on cancellation. Different devices, unknown configuration or another active slot-0 sender keep controls disabled. A new `00C` cancels reconnect verification and starts the normal power-on path.
+Only then does the UI report **“Registered BGM active; takeover is available”**. Verification itself sends no identity bursts, initial tables, readiness resets, profile selection or joystick values. After the subsequent configuration read, normal app startup requests control once in the saved mode, still requiring PM confirmation. Manual take/return control remains available. Verification is bounded, never retries automatically and closes an opened POP read session on cancellation. Different devices, unknown configuration or another active slot-0 sender keep controls disabled. A new `00C` cancels reconnect verification and starts the normal power-on path.
 
 Offline preview of reconnect verification (synthetic interface):
 

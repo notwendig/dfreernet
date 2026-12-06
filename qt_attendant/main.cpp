@@ -178,6 +178,18 @@ int main(int argc,char **argv){
             }
         });
     }
+    if(live&&!parser.isSet("registration-only")) {
+        QSettings settings;const int saved=settings.value("control/lastMode",1).toInt();
+        controller.configureAutomaticStartup(saved);
+        auto lastMode=std::make_shared<int>(saved==2?2:1);
+        QObject::connect(&controller,&attendant::AttendantController::changed,&app,[&controller,lastMode] {
+            // Persist only confirmed attendant modes, never startup defaults or
+            // passenger feedback while verification/selection is still pending.
+            if(!controller.attendantControl()||!controller.remoteControlsAvailable())return;
+            const int mode=controller.modeNumber();if(mode==*lastMode)return;
+            *lastMode=mode;QSettings().setValue("control/lastMode",mode);
+        });
+    }
     attendant::AttendantWindow window(&controller);
     QSettings traySettings;
     std::unique_ptr<attendant::TrayController> tray;

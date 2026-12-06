@@ -10,6 +10,7 @@ public:
     explicit JoystickView(QWidget *parent=nullptr);
     void setInputActive(bool active);
     void setDisplayAxes(double x,double y);
+    void setDarkTheme(bool dark);
 signals:
     void inputRequested(double x,double y);
 protected:
@@ -22,7 +23,7 @@ protected:
 private:
     QGraphicsEllipseItem *disk_,*knob_;
     QTimer heartbeat_;
-    bool inputActive_=false,armed_=false;
+    bool inputActive_=false,armed_=false,dark_=false;
     int touchId_=-1;
     QPointF axes_;
     void updateInput(const QPointF &viewportPosition);

@@ -12,10 +12,14 @@ unsigned picture(const QSet<unsigned> &draw) {
     if(draw.contains(0x31)&&draw.contains(0x32))mask|=1;
     if(draw.contains(0x33)&&draw.contains(0x34))mask|=1|2|4;
     if(draw.contains(0x3b)&&draw.contains(0x3c))mask|=8|16;
-    if(draw.contains(0x39)&&draw.contains(0x3a)) {
+    // Individual feet can omit 39: left uses 02/3A/34, right 03/3A/34.
+    // Require the side marker, foot primitive and completion of the block.
+    const bool singleFoot=!draw.contains(0x30)&&(draw.contains(2)||draw.contains(3))&&draw.contains(0x34);
+    if(draw.contains(0x3a)&&(draw.contains(0x39)||singleFoot)) {
         if(!draw.contains(0x30)&&draw.contains(2)&&draw.contains(3))return 0;
-        if(!draw.contains(0x30)&&draw.contains(2))mask|=8;
-        else if(!draw.contains(0x30)&&draw.contains(3))mask|=16;
+        // Sitter's left/right, confirmed against physical footplate movement.
+        if(!draw.contains(0x30)&&draw.contains(2))mask|=16;
+        else if(!draw.contains(0x30)&&draw.contains(3))mask|=8;
         else mask|=8|16;
     }
     if((draw.contains(0x35)&&(draw.contains(0x81)||draw.contains(0x82)))||
@@ -30,8 +34,8 @@ SeatAxis seatAxisFromCode(unsigned code) {
     case 0x22:return SeatAxis::Tilt;
     case 0x23:return SeatAxis::Legrest;
     case 0x2d:return SeatAxis::LegLength;
-    case 0x2e:return SeatAxis::RightFootplate;
-    case 0x2f:return SeatAxis::LeftFootplate;
+    case 0x2e:return SeatAxis::LeftFootplate;
+    case 0x2f:return SeatAxis::RightFootplate;
     default:return code>=0x24&&code<=0x2c?SeatAxis(int(SeatAxis::Function5)+int(code-0x24)):SeatAxis::Unknown;
     }
 }
@@ -42,8 +46,8 @@ unsigned seatAxisCode(SeatAxis axis) {
     case SeatAxis::Tilt:return 0x22;
     case SeatAxis::Legrest:return 0x23;
     case SeatAxis::LegLength:return 0x2d;
-    case SeatAxis::RightFootplate:return 0x2e;
-    case SeatAxis::LeftFootplate:return 0x2f;
+    case SeatAxis::RightFootplate:return 0x2f;
+    case SeatAxis::LeftFootplate:return 0x2e;
     default:return axis>=SeatAxis::Function5&&axis<=SeatAxis::Function13?0x24+unsigned(int(axis)-int(SeatAxis::Function5)):0;
     }
 }

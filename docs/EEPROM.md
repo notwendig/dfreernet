@@ -137,6 +137,8 @@ The word at `0x01C0` matched the JSM's `1ECsF061` payload at bytes `4–5` in bo
 
 Serial bytes, the MAC-like field, the forty value pairs, IR menu records, string index and text pool were unchanged. This comparison establishes changes within the captured 4-KiB range, not the contents of the BGM's own EEPROM or every effect of enrollment elsewhere in the system.
 
+The optional `resume_reference.verify_jsm_registration` path uses these registration anchors at app restart: JSM product ID 2, its slot, module count, PM/vendor slots and network announcement bytes. It reads only `0x01A8–0x01C3` after strict peer identity, BGM flags and profile-8 checks. Unknown words remain uninterpreted. The two opaque POP readbacks may change; legacy profiles compare them strictly, while the opt-in profile requires independent EEPROM proof instead. See the [BGM restart documentation](../qt_attendant/README.md).
+
 ## ROM attempt on the CJSM2
 
 On the same locally identified JSM, selecting ROM cursor object `0x000130` at address zero returned `CF 30 01 00 20 00 00 00`. This is rejection code `0x20` (32). The attempt stopped immediately, before a ROM data upload: **zero ROM bytes** were read.

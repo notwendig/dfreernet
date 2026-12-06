@@ -7,6 +7,8 @@
 #include <QPointer>
 #include <QJsonObject>
 #include <QSet>
+#include <QKeySequence>
+#include <QHash>
 #include <memory>
 class QPushButton;
 namespace Ui {class SeatPanel;}
@@ -17,9 +19,11 @@ public:
     explicit SeatPanel(QWidget *parent=nullptr);
     ~SeatPanel() override;
     void setInputActive(bool active);
+    void setCursorHotkeys(const QList<QKeySequence> &keys,bool enabled=true);
     void setSelection(SeatAxis axis,quint64 revision=0,const QString &configuredName={},int picture=-1);
     void setAxisDisplays(const QJsonObject &displays);
     void setAvailableAxes(const QJsonObject &available);
+    bool loadReferenceArtwork(const QString &directory={});
 signals:
     void inputRequested(double x,double y);
 protected:
@@ -37,7 +41,9 @@ private:
     QPointer<QPushButton> heldButton_;
     QPointer<QPushButton> cursorButton_;
     QSet<int> cursorKeys_;
-    bool cursorBlocked_=false;
+    bool cursorBlocked_=false,hotkeysEnabled_=true;
+    QList<QKeySequence> cursorHotkeys_{QKeySequence(Qt::Key_Left),QKeySequence(Qt::Key_Right),QKeySequence(Qt::Key_Up),QKeySequence(Qt::Key_Down)};
+    QHash<int,int> cursorActions_;
     SeatAxis axis_=SeatAxis::Unknown;
     SeatAxis displayAxis_=SeatAxis::Unknown;
     int displayPicture_=0;

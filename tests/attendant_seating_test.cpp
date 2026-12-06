@@ -32,7 +32,7 @@ private slots:
             "2A0101 300101 010101 030101 000101 350101 810101","2B0101 300101 010101 030101 000101 350101 820101",
             "240101 300101 010101 030101 000101 400101","250101 300101 010101 030101 000101 410101",
             "260101 300101 010101 030101 000101 420101"};
-        const QList<unsigned> pictures={36,1,7,24,24,8,16,29,29,29,29,29};
+        const QList<unsigned> pictures={36,1,7,24,24,16,8,29,29,29,29,29};
         SeatingSelection selection;qint64 time=0;quint64 revision=0;int index=0;
         for(const auto &block:blocks){
             selection.receive(0x0c180400,QByteArray::fromHex("0202"),time);time+=20;
@@ -81,7 +81,7 @@ private slots:
     }
     void capturedSelections(){
         SeatingSelection selection;
-        const unsigned codes[]={0x20,0x21,0x22,0x23,0x2d,0x2e,0x2f};
+        const unsigned codes[]={0x20,0x21,0x22,0x23,0x2d,0x2f,0x2e};
         for(int i=0;i<7;++i){select(selection,codes[i]);QCOMPARE(int(selection.axis()),i);}
     }
     void allSixteenFunctionCodesAndRepeatConfirmations(){
@@ -92,6 +92,46 @@ private slots:
             select(selection,code,100);QCOMPARE(selection.revision(),++revision);
         }
         selection.reset();QCOMPARE(selection.axis(),SeatAxis::Unknown);QCOMPARE(selection.revision(),revision);
+    }
+    void footSidesRemainCorrectAcrossWrap(){
+        SeatingSelection selection;qint64 now=0;
+        for(int pass=0;pass<4;++pass) {
+            select(selection,pass%2?0x26:0x20,now);now+=200;
+            for(unsigned code:(pass%2?QList<unsigned>{0x2f,0x2e}:QList<unsigned>{0x2e,0x2f})) {
+                selection.receive(0x0c180400,QByteArray::fromHex("0202"),now);
+                selection.receive(0x0c180401,QByteArray::fromHex(QByteArray::number(code,16)+"0101"),now+10);
+                selection.receive(0x0c180401,QByteArray::fromHex(code==0x2e?"020101":"030101"),now+20);
+                selection.receive(0x0c180401,QByteArray::fromHex("3A0101"),now+30);
+                selection.receive(0x0c180401,QByteArray::fromHex("390101"),now+40);
+                selection.receive(0x0c180401,QByteArray::fromHex("340101"),now+50);
+                selection.receive(0x0c180400,QByteArray::fromHex("0201"),now+60);
+                QCOMPARE(selection.axis(),code==0x2e?SeatAxis::LeftFootplate:SeatAxis::RightFootplate);
+                QCOMPARE(selection.pictureMask(),code==0x2e?16u:8u);
+                QCOMPARE(seatAxisCode(selection.axis()),code);now+=200;
+            }
+        }
+    }
+    void capturedIndividualLeftFootDoesNotNeedCombinedLegGlyph(){
+        SeatingSelection selection;qint64 now=0;
+        // Passive captures: either individual foot can omit 39. Repeat in
+        // both orders and use an unrelated selector to check picture decoding
+        // is driven by primitives, not a function-number fallback.
+        for(unsigned code:{0x2fu,0x2eu,0x20u,0x2eu,0x2fu,0x2eu,0x2cu}) {
+            const bool left=code!=0x2f;
+            selection.receive(0x0c180400,QByteArray::fromHex("0202"),now);
+            selection.receive(0x0c180401,QByteArray::fromHex(QByteArray::number(code,16)+"0101"),now+10);
+            const auto primitives=left?QByteArray("020101 3A0101 340101"):QByteArray("030101 3A0101 340101");
+            for(const auto &token:primitives.split(' '))selection.receive(0x0c180401,QByteArray::fromHex(token),now+20);
+            selection.receive(0x0c180400,QByteArray::fromHex("0201"),now+30);
+            QCOMPARE(seatAxisCode(selection.axis()),code);QCOMPARE(selection.pictureMask(),left?16u:8u);now+=100;
+        }
+        for(const auto &primitives:{QByteArray("020101 3A0101"),QByteArray("020101 340101"),QByteArray("020101 030101 3A0101 340101"),QByteArray("020101 3A0101 340101 550101")}) {
+            selection.receive(0x0c180400,QByteArray::fromHex("0202"),now);
+            selection.receive(0x0c180401,QByteArray::fromHex("2E0101"),now+10);
+            for(const auto &token:primitives.split(' '))selection.receive(0x0c180401,QByteArray::fromHex(token),now+20);
+            selection.receive(0x0c180400,QByteArray::fromHex("0201"),now+30);
+            QCOMPARE(selection.pictureMask(),0u);now+=100;
+        }
     }
     void nextPreviousWrapOnSparseClampedChair(){
         const QList<SeatAxis> enabled{SeatAxis::Lift,SeatAxis::Tilt,SeatAxis::Function8,SeatAxis::LeftFootplate};

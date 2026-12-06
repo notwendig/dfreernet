@@ -3,6 +3,47 @@
 <TS version="2.1" language="de_DE" sourcelanguage="en_US">
     <context>
         <name>RNet</name>
+<message><source>Previous seat function</source><translation>Vorherige Sitzfunktion</translation></message>
+<message><source>Next seat function</source><translation>Nächste Sitzfunktion</translation></message>
+<message><source>Seat up (hold)</source><translation>Sitz hoch (halten)</translation></message>
+<message><source>Seat down (hold)</source><translation>Sitz runter (halten)</translation></message>
+<message><source>Cycle speed</source><translation>Speed durchschalten</translation></message>
+
+<message><source>Another programmer is using the registration read channel</source><translation>Ein anderer Programmer verwendet den Anmelde-Lesekanal</translation></message>
+<message><source>JSM registration read was rejected</source><translation>JSM-Anmeldedaten konnten nicht gelesen werden</translation></message>
+<message><source>JSM registration target differs from the profile</source><translation>Ziel der JSM-Anmeldeprüfung weicht vom Profil ab</translation></message>
+<message><source>Stored JSM registration differs from the profile</source><translation>Gespeicherte JSM-Anmeldung weicht vom Profil ab</translation></message>
+
+<message><source>Seat labels</source><translation>Sitzbeschriftungen</translation></message>
+<message><source>Local display labels for options 1–4. Empty fields use the controller name or Option X. Labels do not change the selected function.</source><translation>Lokale Anzeigenamen für Optionen 1–4. Leere Felder verwenden den Controller-Namen oder Option X. Beschriftungen ändern die ausgewählte Funktion nicht.</translation></message>
+<message><source>Controller name / Option %1</source><translation>Controller-Name / Option %1</translation></message>
+
+    <message><source>Save</source><translation>Speichern</translation></message>
+    <message><source>Restore defaults</source><translation>Standard wiederherstellen</translation></message>
+    <message><source>Softkey 1</source><translation>Softkey 1</translation></message>
+    <message><source>Softkey 2</source><translation>Softkey 2</translation></message>
+    <message><source>Softkey 3</source><translation>Softkey 3</translation></message>
+    <message><source>Softkey 4</source><translation>Softkey 4</translation></message>
+    <message><source>Take / return control</source><translation>Übernehmen / Zurückgeben</translation></message>
+    <message><source>Pause / resume control</source><translation>Steuerung pausieren / fortsetzen</translation></message>
+    <message><source>Neutral input</source><translation>Eingabe neutralisieren</translation></message>
+    <message><source>Open menu</source><translation>Menü öffnen</translation></message>
+    <message><source>Menu</source><translation>Menü</translation></message>
+    <message><source>BGM settings</source><translation>BGM-Einstellungen</translation></message>
+    <message><source>This key is reserved for dialog or window navigation.</source><translation>Diese Taste ist für Dialog- oder Fensternavigation reserviert.</translation></message>
+    <message><source>Each hotkey must be unique.</source><translation>Jeder Hotkey darf nur einmal vergeben werden.</translation></message>
+    <message><source>Local BGM preferences. Controller configuration remains the source of the softkey functions.</source><translation>Lokale BGM-Einstellungen. Die Softkey-Funktionen stammen weiterhin aus der Controller-Konfiguration.</translation></message>
+    <message><source>Display</source><translation>Anzeige</translation></message>
+    <message><source>Hotkeys</source><translation>Hotkeys</translation></message>
+    <message><source>Softkeys</source><translation>Softkeys</translation></message>
+    <message><source>Compact layout</source><translation>Kompaktes Layout</translation></message>
+    <message><source>Show side softkeys</source><translation>Seitliche Softkeys anzeigen</translation></message>
+    <message><source>Show CAN and joystick counters</source><translation>CAN- und Joystick-Zähler anzeigen</translation></message>
+    <message><source>Window position and size are saved automatically, including when hidden in the tray.</source><translation>Fensterposition und -größe werden automatisch gespeichert, auch beim Ausblenden in den Tray.</translation></message>
+    <message><source>Enable hotkeys in the active BGM window</source><translation>Hotkeys im aktiven BGM-Fenster einschalten</translation></message>
+    <message><source>All BGM actions are listed. Softkeys support short press and hold; seat up/down act while held. Empty entries disable a hotkey. Tab / Shift+Tab: focus; Space / Enter: focused button; Alt+F4: close to tray; Esc in dialogs: cancel.</source><translation>Alle BGM-Aktionen sind aufgeführt. Softkeys unterstützen Kurz-/Haltefunktion; Sitz hoch/runter wirkt beim Halten. Leere Einträge deaktivieren den Hotkey. Tab / Umschalt+Tab: Fokus; Leertaste / Enter: fokussierte Taste; Alt+F4: in den Tray; Esc im Dialog: abbrechen.</translation></message>
+    <message><source>Current mode: %1. Short function above; hold function below. Assignments are read from the controller.</source><translation>Aktueller Modus: %1. Kurzfunktion oben, Haltefunktion unten. Belegungen werden aus dem Controller gelesen.</translation></message>
+    <message><source>Hotkey: %1</source><translation>Hotkey: %1</translation></message>
     <message><source>BLE advertising requested: %1</source><translation>BLE-Werbung angefordert: %1</translation></message>
     <message><source>BLE advertising failed. Check simultaneous Bluetooth connections or use a separate adapter. Retrying after a Bluetooth device disconnects.</source><translation>BLE-Werbung fehlgeschlagen. Gleichzeitige Bluetooth-Verbindungen prüfen oder separaten Adapter verwenden. Neuer Versuch nach dem Trennen eines Bluetooth-Geräts.</translation></message>
 
@@ -3232,5 +3273,27 @@ Experimentell; rudimentär auf Permobil T5 VS getestet. Die Kompatibilität mit 
     <message><source>Configuration read; access released</source><translation>Konfiguration gelesen; Zugriff freigegeben</translation></message>
     <message><source>No parameters match the search or selected group. Clear the search or choose another group.</source><translation>Keine Parameter passen zur Suche oder gewählten Gruppe. Suche leeren oder eine andere Gruppe wählen.</translation></message>
     <message><source>%1 values loaded; none are visible at Dongle level %2 (%3). Choose a level in the Dongle menu.</source><translation>%1 Werte geladen; bei Dongle-Stufe %2 (%3) ist keiner sichtbar. Eine Stufe im Dongle-Menü wählen.</translation></message>
+    <message><source>Not assigned</source><translation>Nicht belegt</translation></message>
+    <message><source>Lights</source><translation>Licht</translation></message>
+    <message><source>Left indicator</source><translation>Blinker links</translation></message>
+    <message><source>Right indicator</source><translation>Blinker rechts</translation></message>
+    <message><source>Hazards</source><translation>Warnblinker</translation></message>
+    <message><source>Next mode</source><translation>Nächster Modus</translation></message>
+    <message><source>Previous mode</source><translation>Vorheriger Modus</translation></message>
+    <message><source>Speed up</source><translation>Speed erhöhen</translation></message>
+    <message><source>Speed down</source><translation>Speed verringern</translation></message>
+    <message><source>Function %1</source><translation>Funktion %1</translation></message>
+    <message><source>Short press: %1
+Hold %2 s: %3</source><translation>Kurz drücken: %1
+%2 s halten: %3</translation></message>
+    <message><source>This binding includes a function not supported by the BGM.</source><translation>Diese Belegung enthält eine vom BGM nicht unterstützte Funktion.</translation></message>
+    <message><source>This function is not supported by the BGM.</source><translation>Diese Funktion wird vom BGM nicht unterstützt.</translation></message>
+    <message><source>Softkey assignments</source><translation>Softkey-Belegung</translation></message>
+    <message><source>Short function above; hold function below. Assignments are read from the controller.</source><translation>Kurzfunktion außen; Haltefunktion innen. Die Belegung wird vom Controller gelesen.</translation></message>
+    <message><source>Softkey</source><translation>Softkey</translation></message>
+    <message><source>Short press</source><translation>Kurz drücken</translation></message>
+    <message><source>Hold</source><translation>Halten</translation></message>
+    <message><source>Button request sent; lamp state is not confirmed</source><translation>Tastenanforderung gesendet; Lampenzustand nicht bestätigt</translation></message>
+    <message><source>Option %1</source><translation>Option %1</translation></message>
 </context>
 </TS>

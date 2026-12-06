@@ -2,7 +2,83 @@
 
 [English](VALIDATION.md) | [Deutsch](VALIDATION.de.md)
 
-Stand: 29. November 2026. Anwendung: dfreernet 1.5.1, natives Linux / Qt 6 mit optionalen Unterprojekten für Wine, IR-Editor und Linux-Begleitsteuerung.
+Stand: 6. Dezember 2026. Anwendung: dfreernet 1.5.2, natives Linux / Qt 6 mit optionalen Unterprojekten für Wine, IR-Editor und Linux-Begleitsteuerung.
+
+## Release 1.5.2 — 6. Dezember 2026
+
+Der Release-Build besteht `scripts/test.sh`: alle 32 nativen Offline-CTest-Ziele (49,06 s), ohne physischen CAN-Zugriff. Der optionale lokale PDF-Grafiktest und private Mitschnittfälle bleiben fixtureabhängig. Android-Version 1.5.2 (versionCode 2) besteht sechs JVM-Tests, `lintDebug` und `assembleDebug` mit installiertem SDK/JBR offline. Für diesen Release wurden weder Android installiert noch Live-Steuerungstests ausgeführt.
+
+Neue Aufnahmen aus dem Release-Build entsprechen den Bildern der Fahr- und Sitzansicht mit 480 × 510 in beiden Haupt-READMEs. Sie verwenden allgemeine Offline-Namen und eigene Vektorgrafik. Private Anmeldeprofile, rohe EEPROM-/CAN-Daten und importierte Fremdgrafiken sind vom Release-Commit ausgeschlossen. Die besprochene ESP32-Hardware ist noch nicht implementiert/geprüft.
+
+## Gleiche Fenstergeometrie für Fahr- und Sitzansicht — 6. Dezember 2026
+
+Die Softkey-Hinweise wurden anschließend unten mittig platziert. Funktionssymbole bleiben senkrecht und die übrigen Button-Hinweise einzeilig. Die aktualisierte Ansicht wurde visuell geprüft; alle 32 Offline-Ziele bestehen (49,09 s). Es erfolgte kein Live-CAN-Zugriff.
+
+Das Designer-Layout enthält Joystick und Sitzpanel jetzt in einer gemeinsamen QStackedWidget-Fläche. Deren Mindestgröße reserviert die größere Seite bereits vor dem Wechsel; beide Modi behalten dadurch Fenster- und Anzeigerahmen-Geometrie und bleiben frei skalierbar. Gespeicherte Fenstergeometrie bleibt unter Beachtung der gemeinsamen Mindestgröße erhalten.
+
+Alle 32 Offline-CTest-Ziele bestehen (49,10 s). Eine Regression wechselt bei Mindestgröße und bei 520 × 550 in beide Richtungen und prüft unveränderte Fenstergröße, Mindestgröße und Rahmengeometrie. Die erneuerten Bilder mit 480 × 510 wurden nebeneinander visuell geprüft. Optionale private Fixtures/PDF-Grafiken bleiben bedingt verfügbar; es erfolgten kein Live-CAN-Zugriff und kein App-Neustart.
+
+## Einzeilige Tastenhinweise ohne Strg — 6. Dezember 2026
+
+Standard sind jetzt M (Modus), S (Speed-Umlauf) und Komma (Menü) ohne Strg. Alte Standardkombinationen werden nur bei freier einfacher Taste umgestellt; eigene Belegungen bleiben erhalten. Vorhandene passende Zeichen im Label werden unabhängig von Groß-/Kleinschreibung ohne Wiederholung des Kürzels unterstrichen, einschließlich des Minuszeichens. Fehlende Kürzel stehen rechts; F-Tastenhinweise neben den Softkey-Symbolen. Es entstehen keine impliziten Alt-Kürzel; Tooltip und Zugänglichkeitsbeschreibung erhalten vollständige eigene Tastenkombinationen.
+
+`scripts/test.sh` besteht alle 32 Offline-Ziele (49,17 s). Neue Darstellungsprüfungen decken vorhandenes M/S, angehängte Pfeile, Minus-Normalisierung, eigene Kombinationen und leere Belegungen ab; Tastaturprüfungen bestätigen M ohne Strg und keine Wirkung des früheren Standardkürzels Strg+M. Vorhandene Halte-/Loslass-, Fokus-, Migrations- und Controller-Sperren bestehen. Bilder wurden erneuert und visuell geprüft. Optionale PDF-/Fixturefälle bleiben bedingt verfügbar; es erfolgten kein Live-CAN-Zugriff und kein App-Neustart.
+
+## Sichtbare und konfigurierbare BGM-Hotkeys — 6. Dezember 2026
+
+Unterstrichene Hinweise an normalen Tasten und Symbol-Softkeys zeigen die konfigurierten Kürzel ohne zusätzliche implizite Alt-Belegungen. Standard sind Strg+M für Modus, Strg+S für Speed-Umlauf und Pfeiltasten für den Sitz; alle 16 BGM-Aktionen sind im Hotkey-Reiter editierbar, einschließlich Sitz-Haltefunktionen. Feste Qt-/Fensternavigation wird separat aufgeführt. Alte elfteilige Belegungen werden unter Erhalt eigener Kürzel erweitert; kollidierende neue Vorgaben bleiben unbelegt.
+
+`scripts/test.sh` besteht alle 32 Offline-Ziele (48,74 s). Widget-Regressionen prüfen die Aktionsliste, Strg+M, sichtbare/zugängliche Hinweise ohne Zusatzkürzel, Sitz-Umbelegung, Neutralstellung beim Loslassen nach vorherigem Loslassen der Zusatztaste, globales Abschalten der Hotkeys und Übernahme alter Belegungen mit eigener Strg+S-Kollision. Vorhandene Wiederholungs-, Konflikt-, Fokus-, Sitz-, Tray- und Remote-Client-Prüfungen bestehen weiterhin. Der optionale lokale PDF-Grafiktest bleibt bedingt verfügbar. Deutsche Fahr-/Sitzansichten und beide Scrollpositionen des Hotkey-Reiters wurden aufgenommen und visuell geprüft. Kein physischer CAN-Zugriff oder Neustart der Live-App erfolgte.
+
+## Einmalige Startübernahme und gespeicherter Modus — 6. Dezember 2026
+
+Der normale Live-App-Start fordert jetzt einmalig die Übernahme nach bestätigter Modulbereitschaft und frischem abgeschlossenem/freigegebenem Konfigurationslesen an. Der gespeicherte bestätigte BGM-Modus wird direkt in der Profil-/Modus-Bestätigungsfolge gewählt. `control/lastMode` speichert nur bestätigte Begleitmodi; Start-/Standardwerte oder ausstehende/Fahrer-Modusrückmeldungen überschreiben ihn nicht. Ohne gespeicherten Modus gilt Fahren. Start im Tray wird mit neutraler Eingabe unterstützt. Manuelle Übernahme/Rückgabe, Moduswahl oder Pause verwerfen eine noch ausstehende Startaktion; Timeout/Sendefehler führen nicht zur Wiederholung. Diagnose-, Offline- und Empfangsstarts aktivieren keine Startübernahme.
+
+`scripts/test.sh` besteht alle 32 Offline-Ziele (48,36 s). Neue Prüfungen decken die Profil-vor-Modus-Bestätigung für Modi 1/2, falsche Modusbestätigungen, ungültigen Modus/Timeout und die Sperre vor Anmeldung/Konfiguration beziehungsweise im Registrierungs-Diagnosemodus ab. Bestehende Rückgabe-, Sitz-, Fokus-, Watchdog- und Tray-Prüfungen bestehen. Private fixtureabhängige Fälle und der optionale PDF-Grafiktest bleiben bedingt verfügbar. Für diese Änderung wurde keine automatische Live-Übernahme ausgeführt; die vorangegangene physische Diagnose war nur lesend freigegeben. Das neue Verhalten gilt beim nächsten normalen App-Start.
+
+## Registriertes BGM per CJSM2-EEPROM beim App-Neustart bestätigt — 6. Dezember 2026
+
+Die ausdrücklich freigegebene Diagnose am stationären Rollstuhl reproduzierte den Fehler bei laufendem System: Alle vier Gerätekennungen stimmten, zwei undekodierte POP-Werte unterschieden sich jedoch von der alten Referenz. Unabhängige Leseabfragen bestätigten unveränderte BGM-Flags/Profil 8, JSM-Produkt 2 und die bekannten EEPROM-Anmeldeanker (Slots/Modulzahl/Netzwerkbytes). Die veränderten Wörter werden nicht als Prüfsummen bezeichnet.
+
+Der optionale Pfad `resume_reference.verify_jsm_registration` prüft diese Anker anhand von 28 EEPROM-Bytes, statt die zwei alten undekodierten Werte als Registrierungsnachweis zu verwenden. Bisherige Profile bleiben strikt. Tests prüfen geänderte Werte bei gültiger Anmeldung, Abweichungen jedes geprüften EEPROM-Feldes, falsche Absender/Produkte, Ablehnung, Timeout, konkurrierende Programmer und die bisherigen strikten Prüfungen. `scripts/test.sh` besteht alle 32 Offline-Ziele (48,25 s); der optionale PDF-Grafiktest wird ohne lokalen Import übersprungen.
+
+Die manuelle Diagnose nach den Offline-Prüfungen bestätigte erst eine gesperrte Instanz und anschließend den normalen App-Start ohne Rollstuhlneustart: 32 Prüfanfragen erfolgreich, danach vollständiges Konfigurationslesen; normale App meldet registriertes BGM aktiv und Konfiguration geladen (335 Leseanfragen insgesamt). Keine Übernahme oder Bewegung angefordert, keine EEPROM-/Konfigurationsdaten geschrieben. Im installierten privaten Profil ist der konkret geprüfte Pfad mit privater Sicherung aktiviert. Mitschnitte, EEPROM-Bytes und Profilkopien bleiben außerhalb von Git. Die Aussage gilt für die beobachtete CJSM2-Speicherbelegung und Gerätezuordnung.
+
+## Kompaktes BGM, lokale Einstellungen und gespeicherte Geometrie — 6. Dezember 2026
+
+Lokale Optionsnamen werden unter `bgm/ui/seatLabels/44` bis `47` gespeichert. Der Reiter Sitzbeschriftungen erlaubt begrenzte Klartext-Namen; ein leeres Feld verwendet wieder den tatsächlichen Controller-Namen oder Option X. Offline-Widget-Tests prüfen Speichern, Neuerzeugen und Leeren/Rückfall. Je zwei gleich hohe Softkeys pro Seite reichen jetzt über die gesamte Grafikfläche; die Symbole bleiben klein und senkrecht. Geometrieprüfungen kontrollieren die obere und untere Ausrichtung.
+
+Der neue passive can0-Mitschnitt bestätigt Option 2 (`2D`, Beinlänge), Option 3 (`2E`, linke Fußablage) und Option 4 (`2F`, rechte Fußablage). Der vollständige rechte Block `2F0101 030101 3A0101 340101` lässt `39` aus, wie bereits die unterstützte linke Variante. Die bisherige Forderung nach `39` ergab fälschlich Maske null und sperrte die Bewegung. Der Decoder erkennt nun beide vollständigen seitenspezifischen Blöcke mit `3A/34`; widersprüchliche Seitenmarker und unvollständige/unbekannte Grafiken bleiben gesperrt. Regressionen prüfen die neue rechte Variante, wiederholte Seitenwechsel, Markierungen und freigegebene Hoch-/Runter-Tasten. Eine physische Bewegungsprüfung nach dem Fix steht aus; der Mitschnitt war nur empfangend. Softkeys zeigen kleinere, senkrecht angeordnete Symbole (Kurzfunktion oben, Haltefunktion unten).
+
+Das Linux-BGM startet ohne gespeicherte Geometrie mit 480 × 510 Pixeln und verwendet kleinere seitliche Softkeys mit Symbolen ohne Beschriftung. Der Designer-Einstellungsdialog enthält Anzeige, Hotkeys und Softkeys. Anzeigeoptionen und frei belegbare einzelne Tastenkombinationen werden lokal gespeichert; Fenstergröße/-position werden nach Ausblenden oder Neustart wiederhergestellt. Controller-Belegungen bleiben im Menü schreibgeschützt.
+
+`scripts/test.sh` besteht alle 32 Offline-Ziele (48,51 s) mit erlaubten lokalen Test-Sockets. Neue Widget-Prüfungen decken Geometrie nach Neuerzeugen des Fensters, gespeichertes Layout und Umbelegung, Ablehnung doppelter/reservierter Tasten, getrennte Kurz-/Haltefunktion, automatische Wiederholung, Zusatztasten, Dialog-/Fokusabgrenzung, Neutralstellung mit Escape sowie Pause/Fortsetzen ohne automatische Übernahme ab. Tests verwenden eigene temporäre QSettings. Der optionale PDF-Pixeltest wurde übersprungen, weil die importierte Referenzgrafik in diesem Build nicht installiert war; Vektorrückfall, kompakte Fahr-/Sitzansicht und deutsche Einstellungsreiter wurden visuell geprüft. Aktualisierte Bilder verwenden allgemeine Offline-Namen. Es erfolgten kein physischer CAN-Test, Controller-Schreiben oder Neustart der Live-App.
+
+[Fahren](screens/attendant-cjsm2-drive-de.png) · [Sitz](screens/attendant-cjsm2-seating-de.png) · [Anzeige-Einstellungen](screens/attendant-settings-display-de.png) · [Hotkeys](screens/attendant-settings-hotkeys-de.png)
+
+## Sitzreferenz von Seite 2 und Konfigurationstexte — 30. November 2026
+
+Die bereitgestellte Permobil-Datei *Assignable buttons Quick start.pdf* ist lokal über `ATTENDANT_SEATING_PDF` eingerichtet. Vor der Extraktion von vier Bildern aus Tabelle A auf Seite 2 durch Poppler wird der Quellhash geprüft. Die Darstellung setzt graue/markierte Stuhlteile aus diesen Referenzpixeln zusammen, entfernt den gedruckten Batteriebalken und Beispieltexte und erhält getrennte Masken für die Fußablagen links/rechts aus Sitzperspektive. Die eigene Vektorgrafik bleibt als Rückfallansicht erhalten; nur das Linux-BGM-Fenster lädt die optionale Referenz. Erzeugte Quellbilder und PDF-Vorschau bleiben mit Herkunftsnachweis in ignorierten Build-/Analyseverzeichnissen.
+
+Konfigurierte Achsennamen haben weiterhin Vorrang. ICS-Optionen ohne gespeicherten Namen verwenden neutrale Beschriftungen Option 1–4 statt angenommener mechanischer Beispielnamen aus der Anleitung. Eine Offline-Vorschau kombiniert Namen einer vorhandenen privaten Konfigurationssicherung mit der gesondert aufgezeichneten Lift-Maske; sie ist ausdrücklich Simulation und belegt keinen Live-Controllerzustand.
+
+`scripts/test.sh` besteht alle 32 Offline-Tests mit lokal eingerichteter Referenz. Zusätzliche Widget-Prüfungen untersuchen echte gelbe Pixel in den getrennten Fußablagenbildern, schließen den gedruckten Batteriebereich aus und prüfen die Übernahme von Konfigurationstexten sowie die neutrale Optionsbezeichnung. Ohne die optionalen privaten PDF-Bilder wird nur der Referenztest übersprungen. Die PDF-Vorschau wurde visuell geprüft; öffentliche Dokumentationsbilder zeigen weiterhin die eigene Vektorgrafik als Rückfallansicht. Es erfolgten kein physischer CAN-Test, kein Controller-Schreiben und kein Neustart der Live-App.
+
+## Linux-BGM im CJSM2-Stil — 30. November 2026
+
+Das Linux-BGM besitzt nun vier seitliche Softkeys mit getrennten äußeren/inneren Kurz-/Haltesymbolen, ein dunkles Joystick-/Sitzdisplay, MODE und Speed −/+ sowie die bisherige gesonderte Übernahme-/Rückgabetaste. Modusbelegung, Haltezeit, Tastensperren und Speed-Schrittweite werden aus bestätigten Katalogfeldern extrahiert und vor Verwendung geprüft. Eine vorhandene private Konfigurationssicherung wurde zur Prüfung der Extraktion offline gelesen; es erfolgte kein Controller-Lese-/Schreibzugriff. Lange Profil-/Modusnamen werden mit vollständigen maskierten Tooltips gekürzt, statt das Fenster zu verbreitern.
+
+`scripts/test.sh` besteht alle 32 Offline-Tests mit erlaubten lokalen Test-Sockets. Neue Prüfungen decken Modusextraktion, atomare Ablehnung ungültiger Metadaten, Trennung von Kurz-/Haltefunktion, unveränderte Statusaktualisierung während des Haltens, Abbruch bei Sperre/Ausblenden/Deaktivierung/Umbelegung, seitliche Anordnung und Mindestlayout, Speed-Richtungen/-Schrittweite, lokale Belegungsübersicht sowie Lichtframes nur bei bestätigter Übernahme ohne Kontrollverlust ab. Die bisherigen Neutral-, Fokus-, Modus-, Sitz-, Tray- und BLE-Prüfungen bestehen weiterhin. Die Bilder für [Fahren](screens/attendant-cjsm2-drive-de.png) und [Sitzverstellung](screens/attendant-cjsm2-seating-de.png) verwenden Offline-Simulation, allgemeine Beschriftungen und eigene Vektorgrafik. Ein abschließender Ninja-Trockenlauf bestätigt den aktuellen Build.
+
+Es gab keinen physischen CAN-Integrationstest und keinen Rollstuhltest nach der Änderung; das laufende Live-BGM wurde nicht neu gestartet. Licht verwendet dokumentierte can2RNET-Anforderungen ohne Behauptung eines bestätigten Lampenzustands. Weitere Modi, direkte/gehaltene Sitz-Softkeys, Hupe, IR/Bluetooth und globale physische Tastenumbelegung werden nicht emuliert. Nicht verfügbare Belegungen bleiben gekennzeichnet erhalten und lösen keinen Ersatzbefehl aus. Einstellungen ist eine lokale schreibgeschützte Belegungsansicht. Android war nicht Teil dieser Oberflächenänderung.
+
+## ICS-Fußablagen — 30. November 2026
+
+Der Benutzer meldete, dass die angezeigten Links-/Rechts-Namen auch nicht zur tatsächlichen Fußablagenbewegung passten. Die beobachtete Ersatzzuordnung lautet korrigiert `2E` = links und `2F` = rechts aus Sicht der sitzenden Person; Zeichen-Seitenmarker `02`/`03` ergeben die normalisierten Links-/Rechts-Bits 16/8. Der hintere Fuß links im Bild ist die rechte Fußablage der sitzenden Person. Konfigurierte Namen behalten Vorrang; die Umwandlung von Rohkennungen und gesendete Steuerbefehle bleiben unverändert.
+
+Offline-Regressionen prüfen vollständige Zeichenblöcke in beiden Reihenfolgen mit zwischenzeitlich anderer Auswahl, passende Beschriftungen und gelbe Geometrie sowie Vorwärts-/Rückwärtsnavigation und Umlauf. Ein neuer passiver Mitschnitt klärte die graue linke Fußablage: Ihr vollständiger Block lautet `2E0101 020101 3A0101 340101`; rechts kommt zusätzlich `390101` vor. Der Decoder verlangte irrtümlich für beide Füße `39` und `3A` zusammen. Er erkennt nun das beobachtete Bild `02/3A/34` unabhängig vom Auswahlcode. Regressionen prüfen wiederholte Seitenwechsel, gelbe Geometrie und freigegebene Hoch-/Runter-Tasten; fehlende Zeichenbefehle, widersprüchliche Seitenmarker und unbekannte sichtbare Befehle bleiben gesperrt. Der Mitschnitt sendete keine Frames; eine Hardwareprüfung der Korrektur steht noch aus.
+
+Prüfung: `scripts/test.sh` besteht alle 32 Offline-Tests mit erlaubten lokalen Test-Sockets. Die Offline-Wiedergabe des neuen privaten Mitschnitts ergibt links Maske 16 und rechts Maske 8. Die Qt-Regression prüft zusätzlich freigegebene Hoch-/Runter-Tasten mit dem aufgezeichneten linken Bild ohne `39`. Android `testDebugUnitTest lintDebug assembleDebug` bestand einschließlich sechs JVM-Tests. Die Qt-Bilder für [links](screens/attendant-ics-left-foot-en.png) und [rechts](screens/attendant-ics-right-foot-en.png) wurden geprüft; sie verwenden eigene Vektorgrafik und allgemeine Namen.
 
 ## ICS-Sitz-Nachprüfung — 29. November 2026
 

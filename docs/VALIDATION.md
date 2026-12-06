@@ -2,7 +2,83 @@
 
 [English](VALIDATION.md) | [Deutsch](VALIDATION.de.md)
 
-Status: 29 November 2026. Application: dfreernet 1.5.1, native Linux / Qt 6 with optional Wine, IR editor and Linux attendant subprojects.
+Status: 6 December 2026. Application: dfreernet 1.5.2, native Linux / Qt 6 with optional Wine, IR editor and Linux attendant subprojects.
+
+## Release 1.5.2 — 6 December 2026
+
+The release build passes `scripts/test.sh`: all 32 native offline CTest targets (49.06 s), with no physical CAN access. The optional local PDF-artwork check and private capture cases remain fixture-dependent. Android version 1.5.2 (versionCode 2) passes six JVM tests, `lintDebug` and `assembleDebug` using the installed SDK/JBR offline. No Android installation or live control test was performed for this release.
+
+Fresh release-build captures of the driving and seating views match the 480 × 510 images embedded in both root READMEs. They use generic offline names and original vector artwork. Private enrollment profiles, raw EEPROM/CAN data and imported third-party images are excluded from the release commit. The newly discussed ESP32 hardware remains unimplemented/unvalidated.
+
+## Equal driving and seating window geometry — 6 December 2026
+
+Softkey hints were subsequently moved to the bottom center, with the function symbols kept vertically stacked and the other button hints kept inline. The updated view was visually checked; all 32 offline targets pass (49.09 s). No live CAN operation was performed.
+
+The Designer layout now hosts the joystick and seating panel in one QStackedWidget. Its shared minimum reserves the larger page before switching, so both modes keep the same window and display-frame geometry while remaining resizable. Saved window geometry is retained, subject to the shared minimum.
+
+All 32 offline CTest targets pass (49.10 s). A regression switches driving/seating in both directions at minimum size and at 520 × 550, checking unchanged window size, minimum size and frame geometry. The refreshed 480 × 510 screenshots were inspected side by side. Optional private fixtures/PDF artwork remain conditional; no live CAN operation or app restart was performed.
+
+## Inline key hints without Ctrl — 6 December 2026
+
+Defaults are now plain M (mode), S (cycle speed) and comma (menu). Old default chords migrate only when their plain key is free; custom bindings remain intact. Existing matching label characters are underlined case-insensitively without repeating the shortcut, including normalization of the minus sign. Missing shortcuts are appended on the right, and F-key hints sit beside softkey symbols. These are visual hints, not implicit Alt mnemonics; tooltips/accessibility retain complete configured chords.
+
+`scripts/test.sh` passes all 32 offline targets (49.17 s). Added rendering-model checks cover matching M/S, appended arrows, minus normalization, custom chords and empty bindings; keyboard checks verify plain M works and Ctrl+M no longer invokes its old default. Existing hold/release, focus, migration and controller gates pass. Screenshots were regenerated and visually inspected. Optional PDF-artwork/fixture cases remain conditional; no live CAN operation or app restart was performed.
+
+## Visible and configurable BGM hotkeys — 6 December 2026
+
+Underlined hints on ordinary controls and symbol-only softkeys display the configured keys without adding implicit Alt mnemonics. Defaults use Ctrl+M for mode, Ctrl+S for speed cycling, and arrows for seating; all 16 BGM actions are editable in the Hotkeys tab, including hold/release seating actions. Fixed Qt/window navigation is listed separately. Legacy eleven-action settings are extended while preserving custom bindings; a colliding new default is left unbound.
+
+`scripts/test.sh` passes all 32 offline targets (48.74 s). Widget regressions verify the action list, Ctrl+M, visible/accessibility hints without extra shortcuts, seat-key rebinding, neutral release after modifiers are released first, global hotkey disabling and legacy migration with a custom Ctrl+S conflict. Existing autorepeat, conflict, focus, seating, tray and remote-client tests remain passing. The optional local PDF-artwork test remains conditional. German drive/seating and both Hotkeys scroll positions were captured and visually inspected. No physical CAN operation or live app restart was performed.
+
+## One-shot startup takeover and saved mode — 6 December 2026
+
+Normal live app startup now arms one takeover request after verified module readiness and a fresh completed/released configuration read. It selects the saved confirmed BGM mode directly in the profile/mode acknowledgement sequence. `control/lastMode` stores only confirmed attendant modes; initial/default or pending/passenger mode feedback never overwrites it. No saved mode defaults to driving. Startup in the tray is supported with neutral input. Manual take/return, mode selection or suspension cancels a still-pending startup action; timeout/send failure is not retried. Diagnostic, offline and receive-only starts never arm takeover.
+
+`scripts/test.sh` passes all 32 offline targets (48.36 s). Added checks cover profile-before-mode sequencing for modes 1/2, wrong-mode acknowledgements, invalid mode/timeout and prevention of startup before registration/configuration or in registration-only mode. Existing return, seating, focus, watchdog and tray checks pass. Private fixture-dependent cases and the optional PDF-artwork check remain conditional. No live automatic takeover was executed for this change; the preceding physical diagnostic authorized reading only. The new behavior applies at the next normal app start.
+
+## Registered BGM restart verified through CJSM2 EEPROM — 6 December 2026
+
+An explicitly authorized stationary-chair diagnosis reproduced a failed app restart while the wheelchair remained powered: all four peer identities matched, but two opaque POP readbacks differed from the old reference. Independent reads confirmed unchanged BGM flags/profile 8, JSM product 2 and the known EEPROM registration anchors (slots/count/network keys). No interpretation of the changed words as checksums is claimed.
+
+The opt-in `resume_reference.verify_jsm_registration` path now checks those anchors using 28 EEPROM bytes rather than treating the two old opaque values as registration proof. Legacy profiles remain strict. Tests cover changed readbacks with valid registration, every checked EEPROM field mismatch, wrong sender/product, rejected read, timeout, competing programmer and the original legacy checks. `scripts/test.sh` passes all 32 offline targets (48.25 s); the optional PDF-artwork check is skipped when the local import is absent.
+
+Manual diagnosis after the offline checks verified both a restricted instance and then the normal app startup, without a wheelchair power cycle: 32 verification requests succeeded, followed by a full configuration read; the normal app reported registered BGM active and configuration loaded (335 total read requests). No takeover or motion was requested, and no EEPROM/configuration data was written. The installed private profile enables this specific verified path, with a private backup. Captures, EEPROM bytes and profile copies remain outside Git. This is limited to the observed CJSM2 layout/device assignment.
+
+## Compact BGM, local preferences and persisted geometry — 6 December 2026
+
+Local option labels now persist under `bgm/ui/seatLabels/44` through `47`. The Seat labels tab provides bounded plain-text overrides; clearing a field restores the actual controller name or Option X. Offline widget checks exercise save, recreation and clear/fallback. Two equal-height softkeys on each side now span the entire graphics panel while their symbols remain small and vertically stacked. Geometry checks verify the top/bottom alignment.
+
+The new passive can0 capture confirms option 2 (`2D`, leg length), option 3 (`2E`, left footplate), and option 4 (`2F`, right footplate). The complete right block `2F0101 030101 3A0101 340101` omits `39`, just as the previously supported left variant can. Requiring `39` incorrectly produced mask zero and disabled motion. The decoder now accepts either complete side-specific foot block with `3A/34`; conflicting markers and incomplete/unknown pictures remain blocked. Regression checks use the newly observed right variant, repeated side switches, highlights and enabled Up/Down. Physical movement after the fix has not been tested; the capture was receive-only. Softkeys now use smaller vertically stacked symbols (short above, hold below).
+
+The Linux BGM starts at 480 × 510 pixels without saved geometry and uses smaller symbol-only side softkeys. Its Designer preferences dialog provides Display, Hotkeys and Softkeys tabs. Display choices and configurable single-combination hotkeys persist locally; window size/position are restored after hiding or restarting. Controller assignments remain read-only in the menu.
+
+`scripts/test.sh` passes all 32 offline targets (48.51 s) with local test sockets permitted. Added widget checks cover saved geometry across window recreation, persisted layout and rebinding, duplicate/reserved-key rejection, short/hold exclusivity, autorepeat, modifier handling, dialog/focus isolation, Escape neutralization and pause/resume without automatic takeover. Tests isolate their QSettings in temporary directories. The optional PDF-pixel check was skipped because imported reference artwork was not installed in this build; the vector fallback, compact driving/seating views and German settings tabs were inspected visually. Updated screenshots use generic offline names. No physical CAN test, controller write or live-app restart was performed.
+
+[Driving](screens/attendant-cjsm2-drive-de.png) · [Seating](screens/attendant-cjsm2-seating-de.png) · [Display preferences](screens/attendant-settings-display-de.png) · [Hotkeys](screens/attendant-settings-hotkeys-de.png)
+
+## Page-2 seating reference and configured captions — 30 November 2026
+
+The supplied Permobil *Assignable buttons Quick start.pdf* is enabled locally through `ATTENDANT_SEATING_PDF`. Its verified source hash is checked before Poppler extracts four Chart-A images from page 2. Runtime alpha stencils compose gray/selected chair parts from those reference pixels, omit the printed battery strip and example text, and retain separate sitter-left/right footplate masks. The independent vector view remains the fallback; the optional reference is loaded only by the Linux BGM window. Generated source images and the PDF-derived preview stay in ignored build/analysis directories with provenance recorded.
+
+Configured axis names still take precedence. Unnamed ICS options use neutral Option 1–4 captions instead of assumed mechanical names from the guide. An offline preview uses names from an existing private cached configuration and the separately captured lift mask; it is explicitly a simulation and does not claim a live controller state.
+
+`scripts/test.sh` passes all 32 offline targets with the local reference installed. Additional widget checks inspect actual yellow pixels in the two distinct footplate sprites, exclude the printed battery area, and verify configured-caption replacement and neutral option fallback. The reference-only check skips when the optional private PDF assets are absent. The PDF-derived screenshot was visually inspected; public documentation images continue to show the independent vector fallback. No physical CAN test, controller write or live-app restart was performed.
+
+## Linux CJSM2-style BGM panel — 30 November 2026
+
+The Linux BGM now has four side softkeys with separate outer/inner short/hold symbols, a dark central joystick/seating display, explicit MODE and speed −/+ controls, and the existing separate takeover/return action. Mode-specific bindings, hold time, disable flags and speed step are extracted from verified catalog fields and validated before use. An existing private cached configuration was inspected offline to check the extraction; no controller read or write was performed. Long profile/mode names are elided with complete escaped tooltips rather than expanding the window.
+
+`scripts/test.sh` passes all 32 offline targets with local test sockets permitted. New coverage checks per-mode extraction, malformed metadata rejection without losing the previous map, short/hold exclusivity, unchanged status refresh during a hold, disable/hide/deactivate/rebind cancellation, side placement and minimum layout, speed directions/step, the local assignment viewer, and ownership-gated lighting frame encoding without losing ownership. Existing neutral, focus, mode, seat navigation, tray and BLE checks continue to pass. [Drive](screens/attendant-cjsm2-drive-de.png) and [seating](screens/attendant-cjsm2-seating-de.png) screenshots use the offline simulator with generic captions and original vector graphics. A final Ninja dry run confirms the build is current.
+
+No physical CAN integration or post-change wheelchair test was performed, and the running live BGM was not restarted. Lighting uses documented can2RNET requests without claiming acknowledged lamp state. Additional modes, direct/latched seating softkeys, horn, IR/Bluetooth functions and global physical-button reassignment are not emulated; unavailable bindings are retained and marked, and cannot fall back to a different command. Settings is a local read-only assignment view. Android was outside this UI change.
+
+## ICS footplate sides — 30 November 2026
+
+The user reported that the displayed left/right names also disagreed with physical footplate movement. Correct the observed fallback mapping to `2E` = left and `2F` = right, from the seated person's perspective; drawing side markers `02`/`03` map to normalized left/right bits 16/8. The far, screen-left foot is the sitter's right foot. Configured names retain precedence, and raw function-code round trips and outgoing control commands remain unchanged.
+
+Offline regressions check full drawing blocks in both orders across intervening selections, matching captions and yellow geometry, forward/reverse navigation and wrap. A new passive capture isolated the gray left-foot picture: its complete block is `2E0101 020101 3A0101 340101`, while the right block also includes `390101`. The decoder incorrectly required both `39` and `3A` for either foot. It now recognizes the observed `02/3A/34` picture independently of the selector. Regression checks cover repeated side changes, yellow geometry and enabled Up/Down controls; missing primitives, conflicting side markers and unknown visible commands remain rejected. The capture sent no frames; post-fix hardware operation remains unverified.
+
+Verification: `scripts/test.sh` passes all 32 offline targets with local test sockets permitted. Offline replay of the new private capture produces left mask 16 and right mask 8. The Qt regression also verifies enabled Up/Down controls using the captured left picture without `39`. Android `testDebugUnitTest lintDebug assembleDebug` passed, including six JVM tests. The [left](screens/attendant-ics-left-foot-en.png) and [right](screens/attendant-ics-right-foot-en.png) Qt screenshots were inspected; they use original vector artwork and generic names.
 
 ## ICS seating follow-up — 29 November 2026
 

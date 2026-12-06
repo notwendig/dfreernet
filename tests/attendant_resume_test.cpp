@@ -53,6 +53,46 @@ private slots:
         QVERIFY(r.tick(100000).isEmpty());QVERIFY(r.ready());
         r.reset();QVERIFY(!r.ready());QVERIFY(!r.started());
     }
+    void jsmEepromProvesRegistrationWhenOpaqueReadbacksChange() {
+        for(int changed:{-1,2,3,6,14,23}) {
+            auto p=profile();p["announcement_keys"]="0102030405060708";
+            auto ref=p["resume_reference"].toObject();ref["verify_jsm_registration"]=true;
+            ref["configuration"]=QJsonArray{"99000000","88000000"};p["resume_reference"]=ref;
+            RegisteredResume r;QVERIFY(r.configure(p));fingerprint(r);identities(r);configuration(r);
+            QCOMPARE(r.state(),RegisteredResume::State::Flags);
+            r.receive(0x793,QByteArray::fromHex("2040000012345678"),200);
+            QCOMPARE(r.receive(0x793,QByteArray::fromHex("2050000080000000"),201),QStringList{"78f#41c7000000000000"});
+            QVERIFY(!r.ready());
+            QCOMPARE(r.receive(0x791,QByteArray::fromHex("2fc7000002000000"),210),QStringList{"78f#21000100a8010000"});
+            QByteArray region(28,0);region[2]=1;region[3]=5;region[6]=3;region[23]=2;
+            region.replace(14,8,QByteArray::fromHex("0102030405060708"));if(changed>=0)region[changed]^=1;
+            for(int i=0;i<7;++i) {
+                QCOMPARE(r.state(),RegisteredResume::State::EepromLocation);
+                QCOMPARE(r.receive(0x791,QByteArray::fromHex("4f00010000000000"),220+i*2),QStringList{"78f#4104010000000000"});
+                const auto frames=r.receive(0x791,QByteArray::fromHex("2f040100")+region.mid(i*4,4),221+i*2);
+                if(i<6)QCOMPARE(frames.size(),1);
+            }
+            QCOMPARE(r.ready(),changed<0);
+            if(changed>=0)QCOMPARE(r.state(),RegisteredResume::State::Failed);
+        }
+    }
+    void jsmReadIsOptInAndRejectsOtherProgrammersOrWrongTargets() {
+        auto p=profile();auto ref=p["resume_reference"].toObject();ref["verify_jsm_registration"]=true;p["resume_reference"]=ref;
+        RegisteredResume r;QVERIFY(!r.configure(p));p["announcement_keys"]="0102030405060708";
+        QVERIFY(r.configure(p));fingerprint(r);
+        r.receive(0x78f,QByteArray::fromHex("41c8000000000000"),40);QCOMPARE(r.state(),RegisteredResume::State::Failed);
+        for(const auto &product:{QByteArray::fromHex("2fc7000001000000"),QByteArray::fromHex("cfc7000000000000")}) {
+            QVERIFY(r.configure(p));fingerprint(r);identities(r);configuration(r);
+            r.receive(0x793,QByteArray::fromHex("2040000012345678"),200);r.receive(0x793,QByteArray::fromHex("2050000080000000"),201);
+            QVERIFY(r.receive(0x792,product,210).isEmpty());QCOMPARE(r.state(),RegisteredResume::State::JsmProduct);
+            r.receive(0x791,product,211);QCOMPARE(r.state(),RegisteredResume::State::Failed);
+        }
+        QVERIFY(r.configure(p));fingerprint(r);identities(r);configuration(r);
+        r.receive(0x793,QByteArray::fromHex("2040000012345678"),200);r.receive(0x793,QByteArray::fromHex("2050000080000000"),201);
+        r.receive(0x791,QByteArray::fromHex("2fc7000002000000"),210);
+        QVERIFY(r.receive(0x791,QByteArray::fromHex("2f00010000000000"),211).isEmpty()); // Cursor needs 4F.
+        r.tick(710);QCOMPARE(r.state(),RegisteredResume::State::Failed);QVERIFY(!r.ready());
+    }
     void fingerprintMustMatchAndRepeat() {
         RegisteredResume r;QVERIFY(r.configure(profile()));r.begin(0);
         QVERIFY(r.receive(0x00e,QByteArray::fromHex("9900000000000000"),10).isEmpty());

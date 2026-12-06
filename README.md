@@ -12,9 +12,17 @@ An experimental desktop application for reading R-Net controller configurations,
 
 Linux attendant control: [R-net BGM subproject](qt_attendant/README.md). Start without options using `qt_attendant/run.sh` on `can0`; enrollment, takeover/return, driving/seating modes and separate speed control for the tested device arrangement. After module startup, read the controller configuration automatically and display its profile, mode and seating-axis names.
 
-## Version 1.5.1
+## Version 1.5.2
 
-Version 1.5.1 updates [R-Net Control, the Linux attendant emulator](qt_attendant/README.md), with tray startup, control suspension, autostart, and verified reconnect to an already running system. Closing the window hides it in the tray; fully exit through the tray context menu. A private enrollment profile is required and is not distributed. **The original BGM must be disconnected from the R-net bus before starting the emulator and remain disconnected throughout its operation.** See the [changelog](CHANGELOG.md) and [validation status](docs/VALIDATION.md) for the tested scope. Galvanic isolation remains required; Raspberry Pi hardware has not been separately validated.
+Version 1.5.2 updates [R-Net Control, the Linux attendant emulator](qt_attendant/README.md), with a compact CJSM2-style interface, equally sized driving/seating views, configurable hotkeys and seating labels, and saved window geometry. Seating availability and yellow highlights follow the actual configuration and confirmed CAN display transactions. Reconnect to a running system can read the verified CJSM2 EEPROM registration fields.
+
+**Normal app startup now requests control once in the last confirmed driving/seating mode after verified registration and a complete configuration read.** Return, suspension and failures never trigger automatic retries. Closing the window hides it in the tray; fully exit through the tray context menu. A private enrollment profile is required and is not distributed. **The original BGM must be disconnected from the R-net bus before starting the emulator and remain disconnected throughout its operation.** See the [changelog](CHANGELOG.md) and [validation status](docs/VALIDATION.md) for the tested scope. Galvanic isolation remains required; Raspberry Pi hardware has not been separately validated. The newly discussed ESP32 hardware is not integrated or validated yet.
+
+| BGM: Driving | BGM: Seating |
+| --- | --- |
+| ![R-Net Control: driving](docs/screens/attendant-cjsm2-drive-de.png) | ![R-Net Control: seating](docs/screens/attendant-cjsm2-seating-de.png) |
+
+Current offline views with generic names and independently drawn vector artwork, using the same window size. Screenshots show the German UI.
 
 ### Factory support since 1.4.1
 

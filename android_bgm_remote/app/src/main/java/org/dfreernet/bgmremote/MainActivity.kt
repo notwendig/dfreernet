@@ -101,7 +101,7 @@ class MainActivity: Activity() {
     }
     private fun axisName(code: Int): String = getString(when(code) {
         0x20->R.string.lift; 0x21->R.string.back; 0x22->R.string.tilt; 0x23->R.string.leg
-        0x2d->R.string.leg_length; 0x2e->R.string.right_foot; 0x2f->R.string.left_foot
+        0x2d->R.string.leg_length; 0x2e->R.string.left_foot; 0x2f->R.string.right_foot
         else->if(code==0)R.string.axis_unknown else R.string.axis_number
     },code)
     @SuppressLint("MissingPermission")

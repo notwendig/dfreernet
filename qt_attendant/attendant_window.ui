@@ -1,58 +1,501 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
  <class>AttendantWindow</class>
  <widget class="QWidget" name="attendantWindow">
-  <property name="geometry"><rect><x>0</x><y>0</y><width>520</width><height>410</height></rect></property>
-  <property name="minimumSize"><size><width>440</width><height>370</height></size></property>
-  <property name="windowTitle"><string notr="true">R-Net Control</string></property>
-  <property name="styleSheet"><string notr="true">QWidget#attendantWindow { background: #f2f5fa; color: #18304d; font-size: 14px; }
-QLabel { color: #18304d; background: transparent; }
-QLabel#titleLabel { font-size: 24px; font-weight: bold; }
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>480</width>
+    <height>510</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>420</width>
+    <height>450</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>R-Net Control</string>
+  </property>
+  <property name="styleSheet">
+   <string>QWidget#attendantWindow { background: #edf2f7; color: #18304d; font-size: 13px; }
+QLabel { color: #24445e; background: transparent; }
+QLabel#titleLabel { font-size: 18px; font-weight: bold; }
 QLabel#canLabel, QLabel#sentLabel { color: #526b87; }
 QLabel#axesLabel { font-weight: bold; }
 QLabel#detailLabel { color: #875611; }
-QLabel#bleStatusLabel { color: #526b87; }
-QFrame#controlFrame { background: white; border: 1px solid #d9e2ef; border-radius: 14px; }
-QPushButton { background: #e5edf8; color: #18304d; border: 1px solid transparent; border-radius: 10px; padding: 6px; font-size: 14px; }
-QPushButton:hover { background: #d5e3f6; }
-QPushButton:pressed { background: #c3d5ef; }
-QPushButton:focus { border: 2px solid #245eaa; }
-QPushButton:disabled { background: #e1e7ef; color: #64748b; }
-QPushButton#takeControlButton { background: #245eaa; color: white; font-weight: bold; }
+QFrame#controlFrame { background: #182431; border: 1px solid #334758; border-radius: 18px; }
+QFrame#displayFrame { background: #101b27; border: 1px solid #334758; border-radius: 10px; }
+QLabel#profileDisplayLabel { color: #f5faff; font-size: 14px; font-weight: bold; }
+QLabel#modeDisplayLabel { color: #88cbea; font-size: 14px; }
+QPushButton { background: #e3edf7; color: #18304d; border: 1px solid #c8d8e6; border-radius: 9px; padding: 4px; font-size: 13px; }
+QPushButton:hover { background: #d0e5f4; }
+QPushButton:pressed { background: #b0d5ee; }
+QPushButton:focus { border: 2px solid #359cd3; }
+QPushButton:disabled { background: #dce4ec; color: #738396; }
+QPushButton#profileButton, QPushButton#speedButton, QPushButton#speedDownButton, QPushButton#speedUpButton { background: #162e40; color: #e3f5ff; border: 1px solid #4899c4; }
+QPushButton#takeControlButton { background: #245eaa; color: white; font-size: 13px; font-weight: bold; }
 QPushButton#takeControlButton:pressed { background: #183f78; }
-QPushButton#takeControlButton:disabled { background: #e1e7ef; color: #64748b; }</string></property>
+QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }</string>
+  </property>
   <layout class="QVBoxLayout" name="mainLayout">
-   <property name="spacing"><number>12</number></property>
-   <property name="leftMargin"><number>18</number></property><property name="topMargin"><number>18</number></property><property name="rightMargin"><number>18</number></property><property name="bottomMargin"><number>18</number></property>
-   <item><layout class="QHBoxLayout" name="headerLayout">
-    <item><widget class="QLabel" name="titleLabel"><property name="text"><string notr="true">R-Net Control</string></property><property name="textFormat"><enum>Qt::PlainText</enum></property></widget></item>
-    <item><widget class="QLabel" name="canLabel"><property name="text"><string notr="true">can0 · 0</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
-   </layout></item>
-   <item><widget class="QLabel" name="controlStatus"><property name="text"><string notr="true">Waiting for CAN data</string></property><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-   <item><widget class="QLabel" name="bleStatusLabel"><property name="visible"><bool>false</bool></property><property name="text"><string notr="true"/></property><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-   <item><widget class="QFrame" name="controlFrame"><layout class="QHBoxLayout" name="controlsLayout">
-    <property name="spacing"><number>16</number></property>
-    <item><layout class="QVBoxLayout" name="modeControlsLayout">
-     <property name="spacing"><number>0</number></property>
-     <item><widget class="attendant::JoystickView" name="joystickPad"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property></widget></item>
-     <item><widget class="attendant::SeatPanel" name="seatPanel"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property></widget></item>
-    </layout></item>
-    <item><layout class="QVBoxLayout" name="buttonsLayout">
-     <property name="spacing"><number>10</number></property>
-     <item><spacer name="buttonTopSpace"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>0</width><height>0</height></size></property></spacer></item>
-     <item><widget class="QPushButton" name="takeControlButton"><property name="minimumSize"><size><width>150</width><height>62</height></size></property><property name="text"><string notr="true">Take control</string></property></widget></item>
-     <item><widget class="QPushButton" name="profileButton"><property name="minimumSize"><size><width>150</width><height>52</height></size></property><property name="text"><string notr="true">Profile 8
-Mode 1</string></property></widget></item>
-     <item><widget class="QPushButton" name="speedButton"><property name="minimumSize"><size><width>150</width><height>52</height></size></property><property name="text"><string notr="true">Speed 20%</string></property></widget></item>
-     <item><spacer name="buttonBottomSpace"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>0</width><height>0</height></size></property></spacer></item>
-    </layout></item>
-   </layout></widget></item>
-   <item><layout class="QHBoxLayout" name="footerLayout"><item><widget class="QLabel" name="axesLabel"><property name="text"><string notr="true">X 0   Y 0</string></property></widget></item><item><widget class="QLabel" name="sentLabel"><property name="text"><string notr="true">Simulation</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item></layout></item>
-   <item><widget class="QLabel" name="detailLabel"><property name="text"><string notr="true"/></property><property name="textFormat"><enum>Qt::PlainText</enum></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <property name="spacing">
+    <number>6</number>
+   </property>
+   <property name="leftMargin">
+    <number>10</number>
+   </property>
+   <property name="topMargin">
+    <number>10</number>
+   </property>
+   <property name="rightMargin">
+    <number>10</number>
+   </property>
+   <property name="bottomMargin">
+    <number>10</number>
+   </property>
+   <item>
+    <layout class="QHBoxLayout" name="headerLayout">
+     <property name="spacing">
+      <number>8</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="titleLabel">
+       <property name="text">
+        <string notr="true">R-Net Control</string>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::TextFormat::PlainText</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="canLabel">
+       <property name="text">
+        <string notr="true">can0</string>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::TextFormat::PlainText</enum>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="attendant::HotkeyButton" name="menuButton">
+       <property name="text">
+        <string>Menu</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>32</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="controlStatus">
+     <property name="text">
+      <string notr="true">Waiting for CAN data</string>
+     </property>
+     <property name="textFormat">
+      <enum>Qt::TextFormat::PlainText</enum>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="bleStatusLabel">
+     <property name="visible">
+      <bool>false</bool>
+     </property>
+     <property name="text">
+      <string notr="true" />
+     </property>
+     <property name="textFormat">
+      <enum>Qt::TextFormat::PlainText</enum>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="controlFrame">
+     <layout class="QVBoxLayout" name="housingLayout">
+      <property name="spacing">
+       <number>6</number>
+      </property>
+      <property name="leftMargin">
+       <number>8</number>
+      </property>
+      <property name="topMargin">
+       <number>8</number>
+      </property>
+      <property name="rightMargin">
+       <number>8</number>
+      </property>
+      <property name="bottomMargin">
+       <number>8</number>
+      </property>
+      <item>
+       <layout class="QVBoxLayout" name="displayHeader">
+        <property name="spacing">
+         <number>2</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="profileDisplayLabel">
+          <property name="text">
+           <string notr="true">Profile 8</string>
+          </property>
+          <property name="textFormat">
+           <enum>Qt::TextFormat::PlainText</enum>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignmentFlag::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="modeDisplayLabel">
+          <property name="text">
+           <string notr="true">Mode 1</string>
+          </property>
+          <property name="textFormat">
+           <enum>Qt::TextFormat::PlainText</enum>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignmentFlag::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="controlsLayout">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <layout class="QVBoxLayout" name="leftKeysLayout">
+          <property name="spacing">
+           <number>10</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="attendant::CjsmSoftkey" name="softkey1" />
+          </item>
+          <item>
+           <widget class="attendant::CjsmSoftkey" name="softkey2" />
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QFrame" name="displayFrame">
+          <layout class="QVBoxLayout" name="modeControlsLayout">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <property name="leftMargin">
+            <number>6</number>
+           </property>
+           <property name="topMargin">
+            <number>6</number>
+           </property>
+           <property name="rightMargin">
+            <number>6</number>
+           </property>
+           <property name="bottomMargin">
+            <number>6</number>
+           </property>
+           <item>
+            <widget class="QStackedWidget" name="modeStack">
+             <property name="currentIndex">
+              <number>0</number>
+             </property>
+             <widget class="attendant::JoystickView" name="joystickPad">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                <horstretch>1</horstretch>
+                <verstretch>1</verstretch>
+               </sizepolicy>
+              </property>
+             </widget>
+             <widget class="attendant::SeatPanel" name="seatPanel" native="true">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                <horstretch>1</horstretch>
+                <verstretch>1</verstretch>
+               </sizepolicy>
+              </property>
+             </widget>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="rightKeysLayout">
+          <property name="spacing">
+           <number>10</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="attendant::CjsmSoftkey" name="softkey3" />
+          </item>
+          <item>
+           <widget class="attendant::CjsmSoftkey" name="softkey4" />
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="hardwareButtonsLayout">
+        <property name="spacing">
+         <number>8</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="attendant::HotkeyButton" name="profileButton">
+          <property name="minimumSize">
+           <size>
+            <width>62</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="text">
+           <string notr="true">MODE</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="attendant::HotkeyButton" name="speedDownButton">
+          <property name="minimumSize">
+           <size>
+            <width>30</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="text">
+           <string notr="true">−</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="attendant::HotkeyButton" name="speedButton">
+          <property name="minimumSize">
+           <size>
+            <width>86</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="text">
+           <string notr="true">Speed 20%</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="attendant::HotkeyButton" name="speedUpButton">
+          <property name="minimumSize">
+           <size>
+            <width>30</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="text">
+           <string notr="true">+</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="attendant::HotkeyButton" name="takeControlButton">
+     <property name="minimumSize">
+      <size>
+       <width>130</width>
+       <height>32</height>
+      </size>
+     </property>
+     <property name="text">
+      <string notr="true">Take control</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="footerLayout">
+     <property name="spacing">
+      <number>8</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="axesLabel">
+       <property name="text">
+        <string notr="true">X 0   Y 0</string>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::TextFormat::PlainText</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="sentLabel">
+       <property name="text">
+        <string notr="true">Simulation</string>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::TextFormat::PlainText</enum>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="detailLabel">
+     <property name="text">
+      <string notr="true" />
+     </property>
+     <property name="textFormat">
+      <enum>Qt::TextFormat::PlainText</enum>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
   </layout>
  </widget>
- <customwidgets><customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>joystick_view.hpp</header></customwidget><customwidget><class>attendant::SeatPanel</class><extends>QWidget</extends><header>seat_panel.hpp</header><container>1</container></customwidget></customwidgets>
- <tabstops><tabstop>takeControlButton</tabstop><tabstop>profileButton</tabstop><tabstop>speedButton</tabstop><tabstop>joystickPad</tabstop></tabstops>
- <resources/>
- <connections/>
+ <customwidgets>
+  <customwidget>
+   <class>attendant::JoystickView</class>
+   <extends>QGraphicsView</extends>
+   <header>joystick_view.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>attendant::SeatPanel</class>
+   <extends>QWidget</extends>
+   <header>seat_panel.hpp</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>attendant::CjsmSoftkey</class>
+   <extends>QPushButton</extends>
+   <header>cjsm_softkey.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>attendant::HotkeyButton</class>
+   <extends>QPushButton</extends>
+   <header>hotkey_button.hpp</header>
+  </customwidget>
+ </customwidgets>
+ <tabstops>
+  <tabstop>menuButton</tabstop>
+  <tabstop>takeControlButton</tabstop>
+  <tabstop>profileButton</tabstop>
+  <tabstop>speedDownButton</tabstop>
+  <tabstop>speedButton</tabstop>
+  <tabstop>speedUpButton</tabstop>
+  <tabstop>softkey1</tabstop>
+  <tabstop>softkey2</tabstop>
+  <tabstop>softkey3</tabstop>
+  <tabstop>softkey4</tabstop>
+  <tabstop>joystickPad</tabstop>
+ </tabstops>
+ <resources />
+ <connections />
 </ui>

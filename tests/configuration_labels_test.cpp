@@ -1,9 +1,27 @@
 #include "configuration_labels.hpp"
 #include "repository_read_policy.hpp"
 #include <QtTest>
+#include <QJsonArray>
 class LabelsTest : public QObject {
     Q_OBJECT
 private slots:
+    void cjsmSoftkeysKeepModeIndicesTimingAndDisableFlags(){
+        rnet::ParameterCatalog catalog;std::vector<rnet::DocumentValue> values;
+        auto add=[&](unsigned id,const char16_t *name,int number,unsigned mode=0){catalog.parameters[id].texts[1]=name;rnet::DocumentValue v;v.numeric=true;v.parameter=id;v.number=number;v.element=mode;values.push_back(v);};
+        add(3036,u"SHORTCUT_KEY_TIMED_FUNCTION_TIME",15);add(2547,u"DISABLE_SHORTCUT_2_KEY",1);
+        add(2538,u"SPEED_STEP_SIZE",10);add(3037,u"SHORTCUT_KEY_1_FUNCTION",62,0);add(3038,u"SHORTCUT_KEY_1_TIMED_FUNCTION",64,0);
+        add(3037,u"SHORTCUT_KEY_1_FUNCTION",59,1);add(3038,u"SHORTCUT_KEY_1_TIMED_FUNCTION",13,1);
+        catalog.parameters[3487].texts[1]=u"FN_ICON_62";catalog.parameters[3487].texts[2]=u"Hazards";
+        const auto keys=rnet::configuration_labels(values,catalog).value("softkeys").toObject();
+        QCOMPARE(keys.value("hold_ms").toInt(),1500);QCOMPARE(keys.value("speed_step").toInt(),10);
+        QCOMPARE(keys.value("disabled").toArray(),QJsonArray({false,true,false,false}));
+        const auto modes=keys.value("modes").toObject();
+        QCOMPARE(modes.value("0").toArray()[0].toObject(),QJsonObject({{"short",62},{"long",64}}));
+        QCOMPARE(modes.value("1").toArray()[0].toObject(),QJsonObject({{"short",59},{"long",13}}));
+        QCOMPARE(modes.value("0").toArray()[1].toObject(),QJsonObject({{"short",255},{"long",255}}));
+        QCOMPARE(keys.value("function_names").toObject().value("62").toString(),QString("Hazards"));
+        values[0].number=2;QVERIFY_EXCEPTION_THROWN(rnet::configuration_labels(values,catalog),std::runtime_error);
+    }
     void icsIconOrderControlsAvailabilityWithoutInventingPictures(){
         rnet::ParameterCatalog catalog;
         const char16_t *names[]={u"ICS_ELEVATOR",u"ICS_RECLINE",u"ICS_TILT",u"ICS_LEGREST",u"ICS_REC_MEM_1",u"ICS_REC_MEM_2",u"ICS_REC_MEM_3",

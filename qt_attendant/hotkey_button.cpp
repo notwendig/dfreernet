@@ -1,0 +1,44 @@
+#include "hotkey_button.hpp"
+#include "hotkey_hint.hpp"
+#include <QStylePainter>
+#include <QStyleOptionButton>
+#include <QTextLayout>
+#include <QTextCharFormat>
+#include <QToolTip>
+#include <QHelpEvent>
+#include <QCoreApplication>
+namespace attendant {
+bool HotkeyButton::event(QEvent *event) {
+    if(event->type()==QEvent::ToolTip&&!hint_.isEmpty()) {
+        auto *help=static_cast<QHelpEvent *>(event);
+        QString description=toolTip();
+        if(description.startsWith("<qt>")&&description.endsWith("</qt>"))description=description.mid(4,description.size()-9);
+        else description=description.toHtmlEscaped().replace("\n","<br>");
+        if(!description.isEmpty())description+="<br>";
+        description+=QCoreApplication::translate("RNet","Hotkey: %1").arg(hint_).toHtmlEscaped();
+        QToolTip::showText(help->globalPos(),"<qt>"+description+"</qt>",this);return true;
+    }
+    return QPushButton::event(event);
+}
+void HotkeyButton::paintEvent(QPaintEvent *event) {
+    if(hint_.isEmpty()){QPushButton::paintEvent(event);return;}
+    QStylePainter painter(this);QStyleOptionButton option;initStyleOption(&option);option.text.clear();
+    painter.drawControl(QStyle::CE_PushButton,option);
+    auto area=rect().adjusted(4,2,-4,-2);
+    if(isDown())area.translate(style()->pixelMetric(QStyle::PM_ButtonShiftHorizontal),style()->pixelMetric(QStyle::PM_ButtonShiftVertical));
+    painter.setPen(option.palette.color(isEnabled()?QPalette::Active:QPalette::Disabled,QPalette::ButtonText));
+    const auto label=hotkeyLabel(text(),hint_);
+    QFont font=this->font();QTextLayout layout(label.text,font);
+    QTextCharFormat underlined;underlined.setFontUnderline(true);
+    QTextLayout::FormatRange range;range.start=label.underlineStart;range.length=label.underlineLength;range.format=underlined;
+    layout.setFormats({range});QTextOption textOption;textOption.setWrapMode(QTextOption::NoWrap);layout.setTextOption(textOption);
+    layout.beginLayout();auto line=layout.createLine();line.setLineWidth(area.width());layout.endLayout();
+    // These controls have short labels; retain the full hint if a custom chord
+    // is unusually wide by fitting the text instead of silently hiding it.
+    if(line.naturalTextWidth()>area.width()) {
+        const qreal factor=area.width()/line.naturalTextWidth();painter.save();
+        painter.translate(area.left(),area.center().y()-line.height()/2);painter.scale(factor,1);
+        layout.draw(&painter,QPointF());painter.restore();
+    } else layout.draw(&painter,QPointF(area.center().x()-line.naturalTextWidth()/2,area.center().y()-line.height()/2));
+}
+}

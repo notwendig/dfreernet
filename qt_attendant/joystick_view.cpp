@@ -1,5 +1,6 @@
 #include "joystick_view.hpp"
 #include <QGraphicsEllipseItem>
+#include <QGraphicsLineItem>
 #include <QGraphicsScene>
 #include <QMouseEvent>
 #include <QResizeEvent>
@@ -47,8 +48,17 @@ void JoystickView::setDisplayAxes(double x,double y) {
     knob_->setPos(x,-y);
 }
 void JoystickView::refreshColors() {
-    disk_->setBrush(QColor(isEnabled()?"#edf3fc":"#f1f3f6"));
-    knob_->setBrush(QColor(isEnabled()?"#245eaa":"#8794a6"));
+    disk_->setBrush(QColor(dark_?"#142b3a":isEnabled()?"#edf3fc":"#f1f3f6"));
+    knob_->setBrush(QColor(isEnabled()?(dark_?"#38b6eb":"#245eaa"):"#8794a6"));
+}
+void JoystickView::setDarkTheme(bool dark) {
+    dark_=dark;
+    for(auto *item:scene()->items())if(item!=knob_) {
+        const QPen pen(QColor(dark?"#426278":"#c7d5e8"),item==disk_?3:1);
+        if(auto *line=dynamic_cast<QGraphicsLineItem *>(item))line->setPen(pen);
+        else if(auto *ellipse=dynamic_cast<QGraphicsEllipseItem *>(item))ellipse->setPen(pen);
+    }
+    refreshColors();
 }
 void JoystickView::cancelInput() {
     armed_=false;touchId_=-1;axes_={};emit inputRequested(0,0);

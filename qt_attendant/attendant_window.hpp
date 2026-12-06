@@ -1,5 +1,8 @@
 #pragma once
 #include <QWidget>
+#include <QTimer>
+#include <QKeySequence>
+#include <QHash>
 #include <memory>
 namespace Ui {class AttendantWindow;}
 namespace attendant {
@@ -13,11 +16,28 @@ public:
     void setBleStatus(const QString &status,bool error=false);
 protected:
     bool event(QEvent *event) override;
+    bool eventFilter(QObject *object,QEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
 private:
     std::unique_ptr<Ui::AttendantWindow> ui_;
     AttendantController *controller_;
     bool inputActive_=false,refreshing_=false;
+    QString softkeyNotice_;
+    QTimer noticeTimer_;
+    int softkeyMode_=-1;
+    bool compact_=true,showSoftkeys_=true,diagnostics_=false,hotkeysEnabled_=true,geometryReady_=false;
+    QList<QKeySequence> hotkeys_;
+    QHash<unsigned,QString> seatLabels_;
+    QHash<int,int> heldHotkeys_;
+    QTimer geometryTimer_;
+    void loadPreferences();
+    void savePreferences();
+    void applyLayoutPreferences();
+    void saveWindowGeometry();
+    void cancelLocalInput();
+    void triggerHotkey(int action);
     void refresh();
+    void showSoftkeySettings();
+    void requestSoftkey(int function);
 };
 }

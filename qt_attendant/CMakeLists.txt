@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-  project(qt_attendant VERSION 1.5.1 LANGUAGES CXX)
+  project(qt_attendant VERSION 1.5.2 LANGUAGES CXX)
   set(CMAKE_CXX_STANDARD 17)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   set(CMAKE_CXX_EXTENSIONS OFF)
@@ -22,8 +22,8 @@ add_library(attendant_ble STATIC ble_server.cpp)
 set_target_properties(attendant_ble PROPERTIES AUTOMOC ON)
 target_link_libraries(attendant_ble PUBLIC attendant_runtime Qt6::Bluetooth)
 target_compile_options(attendant_ble PRIVATE -Wall -Wextra -Wpedantic)
-qt6_wrap_ui(ATTENDANT_UI_HEADERS attendant_window.ui playback_window.ui seat_panel.ui)
-add_library(attendant_widgets STATIC joystick_view.cpp seat_view.cpp seat_panel.cpp attendant_window.cpp playback_window.cpp ${ATTENDANT_UI_HEADERS})
+qt6_wrap_ui(ATTENDANT_UI_HEADERS attendant_window.ui preferences_dialog.ui playback_window.ui seat_panel.ui)
+add_library(attendant_widgets STATIC joystick_view.cpp seat_view.cpp seat_panel.cpp hotkey_button.cpp cjsm_softkey.cpp attendant_window.cpp playback_window.cpp ${ATTENDANT_UI_HEADERS})
 set_target_properties(attendant_widgets PROPERTIES AUTOMOC ON)
 target_link_libraries(attendant_widgets PUBLIC attendant_runtime Qt6::Widgets)
 target_include_directories(attendant_widgets PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
@@ -40,12 +40,31 @@ target_compile_options(qt_attendant PRIVATE -Wall -Wextra -Wpedantic)
 qt_add_translation(ATTENDANT_QM "${CMAKE_CURRENT_SOURCE_DIR}/../translations/rnet_de_DE.ts")
 qt_add_resources(qt_attendant attendant_translations PREFIX /i18n BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${ATTENDANT_QM})
 set_target_properties(qt_attendant PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+set(ATTENDANT_SEATING_PDF "" CACHE FILEPATH "Optional local Permobil Assignable buttons Quick start PDF")
+if(ATTENDANT_SEATING_PDF)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(ATTENDANT_SEATING_ARTWORK "${CMAKE_BINARY_DIR}/attendant-seating-artwork")
+  add_custom_command(OUTPUT "${ATTENDANT_SEATING_ARTWORK}/manifest.json"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/import_seating_artwork.py"
+      "${ATTENDANT_SEATING_PDF}" --output "${ATTENDANT_SEATING_ARTWORK}"
+    DEPENDS "${ATTENDANT_SEATING_PDF}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/import_seating_artwork.py"
+    VERBATIM)
+  add_custom_target(attendant_seating_artwork DEPENDS "${ATTENDANT_SEATING_ARTWORK}/manifest.json")
+  add_dependencies(qt_attendant attendant_seating_artwork)
+  install(DIRECTORY "${ATTENDANT_SEATING_ARTWORK}/" DESTINATION bin/attendant-seating-artwork)
+endif()
 install(TARGETS qt_attendant RUNTIME DESTINATION bin)
 install(FILES dfreernet-attendant.desktop DESTINATION share/applications)
 install(FILES icons/dfreernet-attendant.svg DESTINATION share/icons/hicolor/scalable/apps)
 install(FILES README.md README.de.md DESTINATION share/doc/dfreernet/qt_attendant)
-install(FILES attendant_window.ui playback_window.ui seat_panel.ui DESTINATION share/doc/dfreernet/qt_attendant)
+install(FILES attendant_window.ui preferences_dialog.ui playback_window.ui seat_panel.ui DESTINATION share/doc/dfreernet/qt_attendant)
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-safe-de.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-cjsm2-drive-de.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-cjsm2-seating-de.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-settings-display-de.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-settings-hotkeys-de.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-settings-hotkeys-seating-de.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-settings-seat-labels-de.png"
         "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-widgets-de.png"
         "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-widgets-en.png"
         "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-widgets-playback-de.png"

@@ -57,6 +57,10 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
         if(!transmitter_.connected())configuration_.cancel(false);
     });
 }
+void AttendantController::configureAutomaticStartup(int mode) {
+    startupMode_=mode==2?2:1;
+    automaticStartupPending_=txAllowed_&&!registrationOnly_;
+}
 void AttendantController::configureStartupRead(const QString &helper,const QString &cache,const QString &fingerprint) {
     configurationRequired_=true;configurationReady_=configurationAttempted_=configurationFailed_=false;
     configuration_.configure(helper,cache,fingerprint);
@@ -113,6 +117,7 @@ void AttendantController::endRemoteInput(){
     setControlSuspended(true);emit changed();
 }
 void AttendantController::requestRemoteReturn(){
+    automaticStartupPending_=false;
     if(!remoteInputActive_)return;
     remoteReturnRequested_=true;desired_.x=desired_.y=0;desired_.hold=automaticEnable_=false;inputDirty_=true;
     engine_.stop();
@@ -134,7 +139,7 @@ QJsonObject AttendantController::seatDisplayMap() const {
     if(names_.loaded())return names_.axisDisplays();
     if(txAllowed_||configurationRequired_)return {};
     // Explicit offline demonstration only; live graphics always come from configuration.
-    return {{"32",36},{"33",1},{"34",7},{"35",24},{"45",24},{"46",8},{"47",16}};
+    return {{"32",36},{"33",1},{"34",7},{"35",24},{"45",24},{"46",16},{"47",8}};
 }
 QJsonObject AttendantController::seatAvailabilityMap() const {
     if(names_.loaded())return names_.availability();
@@ -145,6 +150,31 @@ QJsonObject AttendantController::seatAvailabilityMap() const {
 unsigned AttendantController::seatPictureMask() const {
     if(names_.ics())return txAllowed_?seating_.pictureMask():0;
     return unsigned(seatDisplayMap().value(QString::number(seatAxisCode(seatAxis()))).toInt());
+}
+QJsonObject AttendantController::softkeyConfiguration() const {
+    if(names_.loaded())return names_.softkeys();
+    if(txAllowed_||configurationRequired_)return {};
+    const QJsonArray demo{QJsonObject{{"short",62},{"long",64}},QJsonObject{{"short",60},{"long",255}},
+        QJsonObject{{"short",59},{"long",modeNumber()==1?14:13}},QJsonObject{{"short",61},{"long",255}}};
+    return {{"hold_ms",1000},{"speed_step",20},{"disabled",QJsonArray{false,false,false,false}},
+        {"modes",QJsonObject{{QString::number(modeNumber()-1),demo}}},{"function_names",QJsonObject()}};
+}
+bool AttendantController::supportsButtonFunction(int code) {
+    return (code>=59&&code<=62)||(code>=11&&code<=14)||code==21||code==22;
+}
+void AttendantController::stepSpeed(int direction) {
+    if((direction!=1&&direction!=-1)||!controlsEnabled()||remoteInputActive_||(txAllowed_&&!attendantControl()))return;
+    const int step=softkeyConfiguration().value("speed_step").toInt(20);
+    setHold(false);setInputLimit(std::clamp(inputLimit()+direction*step,0,100));enableWhenCentered();
+    if(txAllowed_)sendFrames(canControl_.speed(inputLimit()));
+}
+bool AttendantController::invokeButtonFunction(int code) {
+    if(!supportsButtonFunction(code)||!controlsEnabled()||remoteInputActive_||(txAllowed_&&!attendantControl()))return false;
+    if(code>=11&&code<=14){if(code<=12||modeNumber()!=code-12)nextProfile();return true;}
+    if(code==21||code==22){stepSpeed(code==21?1:-1);return true;}
+    setAxes(0,0);
+    if(txAllowed_) {sendFrames(canControl_.accessory(code));if(!transmitter_.connected())return false;}
+    detail_=txAllowed_?text("Button request sent; lamp state is not confirmed"):text("Simulation");emit changed();return true;
 }
 bool AttendantController::setConfiguredNames(const QJsonObject &names) {
     if(!names_.load(names))return false;
@@ -196,6 +226,7 @@ void AttendantController::enableWhenCentered(){
     setHold(true);
 }
 void AttendantController::toggleDrivingControl(){
+    automaticStartupPending_=false;
     if (!controlsEnabled()) return;
     if (txAllowed_) {
         if (canControl_.pending()) return;
@@ -219,6 +250,7 @@ void AttendantController::toggleDrivingControl(){
     enableWhenCentered();
 }
 void AttendantController::nextProfile(){
+    automaticStartupPending_=false;
     if (!controlsEnabled()) return;
     if (txAllowed_) {
         engine_.stop();
@@ -436,6 +468,19 @@ void AttendantController::pulse(){
             sendFrames({canControl_.joystick(outputX(), outputY())});
         }
     }
+    // One startup takeover only, after verified registration and a fresh
+    // configuration read. It also works in the tray, with neutral input.
+    if(remoteInputActive_)automaticStartupPending_=false;
+    if(automaticStartupPending_&&configurationRequired_&&configurationReady_&&remoteControlsAvailable()&&!attendantControl()&&
+       desired_.x==0&&desired_.y==0&&!controlFailed_&&!returnFailed_) {
+        automaticStartupPending_=false; // No retry after rejection/timeout.
+        if(!transmitter_.connected())startCanTx();
+        if(transmitter_.connected()) {
+            desired_.x=desired_.y=0;desired_.attendant=desired_.hold=automaticEnable_=false;
+            engine_.stop();
+            if(advanceRequest())sendFrames(canControl_.request(true,time,startupMode_-1));
+        }
+    }
     if (closing_ && ((!configuration_.active()&&!canControl_.owned() && !canControl_.pending()) || clock_.elapsed() >= closeDeadline_)) {
         if (!closeReturnConfirmed_ || returnFailed_ || canControl_.owned() || canControl_.pending())
             qWarning("Controller did not confirm return before closing; output stopped.");
@@ -465,6 +510,7 @@ void AttendantController::setApplicationActive(bool active){
     emit changed();
 }
 void AttendantController::setControlSuspended(bool suspended){
+    if(suspended)automaticStartupPending_=false;
     if (closing_ || controlSuspended_ == suspended) return;
     // A delayed takeover/mode confirmation must finish its return before the
     // pause can be lifted. Never revive a request issued before suspension.

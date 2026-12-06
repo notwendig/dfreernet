@@ -6,8 +6,8 @@ android {
         applicationId = "org.dfreernet.bgmremote"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.5.1"
+        versionCode = 2
+        versionName = "1.5.2"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { buildConfig = true }
