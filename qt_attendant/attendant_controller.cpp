@@ -19,9 +19,13 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
     });
     connect(&observer_, &CanObserver::powerOffRequested, this, &AttendantController::systemPowerOffRequested);
     connect(&observer_, &CanObserver::dataFrame, this, &AttendantController::receiveFrame);
+    connect(&observer_,&CanObserver::dataFrame,this,[this](quint32 id,const QByteArray &data){
+        battery_.receive(id,data,clock_.elapsed());updateBatteryDisplay();
+    });
     connect(&observer_, &CanObserver::firstDataFrame, this, &AttendantController::registerOnDataFrame);
     connect(&observer_, &CanObserver::changed, this, [this] {
         if (!observer_.connected()) {
+            battery_.reset();batteryPercent_=-1;
             // open() first closes an old socket, including on the very first
             // attempt. Only losing a previously connected observer is a fault.
             if (observing_ && observerWasConnected_) powerDown_ = true;
@@ -412,6 +416,7 @@ void AttendantController::stop(){
     emit changed();
 }
 void AttendantController::pulse(){
+    updateBatteryDisplay();
     const auto time=clock_.elapsed();
     if (observing_ && observer_.connected() && time-lastObserverCheck_>=250) {
         lastObserverCheck_=time;
@@ -549,6 +554,7 @@ bool AttendantController::requestClose(){
     return false;
 }
 void AttendantController::systemPowerOffRequested(){
+    battery_.powerOff();batteryPercent_=-1;
     remoteInputActive_=remoteReturnRequested_=false;
     powerDown_ = true;
     if (controlSuspended_) suspendReturnConfirmed_=true;
@@ -565,6 +571,11 @@ void AttendantController::systemPowerOffRequested(){
     engine_.endSession();
     detail_ = text("CAN system stopped");
     emit changed();
+}
+void AttendantController::updateBatteryDisplay() {
+    const int value=battery_.percent(clock_.elapsed());
+    if(value==batteryPercent_)return;
+    batteryPercent_=value;emit changed();
 }
 void AttendantController::shutdown(){observing_=false;configuration_.cancel(false);sendFrames(resume_.cancel());stop();transmitter_.close();timer_.stop();engine_.endSession();observer_.close();}
 QString AttendantController::statusText() const{

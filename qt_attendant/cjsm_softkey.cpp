@@ -50,7 +50,7 @@ void CjsmSoftkey::paintEvent(QPaintEvent *) {
     const int edge=right_?width()-8:4;p.fillRect(QRect(edge,14,4,height()-28),isEnabled()?QColor("#35b4ec"):QColor("#435567"));
     const bool paired=second_!=255&&second_!=first_;
     const qreal icon=22, small=14, gap=6;
-    QFont keyFont=font();keyFont.setPixelSize(9);keyFont.setUnderline(true);
+    QFont keyFont=font();keyFont.setPixelSize(9);keyFont.setBold(true);
     const qreal left=(width()-icon)/2;
     const qreal top=(height()-(hint_.isEmpty()?0:16)-(paired?icon+gap+small:icon))/2;
     const auto first=QRectF(left,top,icon,icon);
@@ -58,8 +58,7 @@ void CjsmSoftkey::paintEvent(QPaintEvent *) {
     p.setPen(isEnabled()?QColor("#f5faff"):QColor("#7c8b9b"));symbol(p,first_,first);
     if(second_!=255&&second_!=first_){p.setPen(timed_?QColor("#ffdf6f"):QColor("#96b3c7"));symbol(p,second_,second);}
     if(!hint_.isEmpty()) {
-        p.setFont(keyFont);
-        p.setPen(isEnabled()?QColor("#d8e8f2"):QColor("#7c8b9b"));
+        p.setFont(keyFont);p.setPen(QColor("#88cbea"));
         p.drawText(rect().adjusted(7,height()-19,-7,-5),Qt::AlignCenter,
                    p.fontMetrics().elidedText(hint_,Qt::ElideRight,width()-14));
     }

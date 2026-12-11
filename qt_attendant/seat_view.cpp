@@ -1,14 +1,18 @@
 #include "seat_view.hpp"
+#include "seat_scene_3d.hpp"
 #include <QGraphicsScene>
 #include <QGraphicsPathItem>
 #include <QGraphicsPolygonItem>
 #include <QPainterPath>
 #include <QResizeEvent>
-#include <QGraphicsPixmapItem>
 #include <QCoreApplication>
+#include <QGuiApplication>
 #include <QDir>
-#include <QImage>
-#include <functional>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <cmath>
 
 namespace attendant {
 SeatView::SeatView(QWidget *parent):QGraphicsView(parent) {
@@ -54,10 +58,16 @@ SeatView::SeatView(QWidget *parent):QGraphicsView(parent) {
     parts_.append({scene()->addPath(tilt,edge),tiltArrow});
     for(const auto &part:parts_)part.item->setData(0,part.mask);
     setDisplay(0);
+    const auto platform=QGuiApplication::platformName(),preference=qEnvironmentVariable("RNET_SEAT3D");
+    const bool sharedScene=window()->objectName()=="attendantWindow"&&SeatScene3D::guiEnabled();
+    if(!sharedScene&&(preference=="1"||(preference!="0"&&platform!="offscreen"&&platform!="minimal"))) {
+        scene3d_=new SeatScene3D(viewport());scene3d_->setGeometry(viewport()->rect());scene3d_->show();
+    }
 }
-void SeatView::setDisplay(unsigned mask) {
+void SeatView::setDisplay(unsigned mask,SeatAxis axis) {
     if(mask>63)mask=0;
-    display_=mask;
+    display_=mask;axis_=axis;
+    if(scene3d_)scene3d_->setDisplay(mask,axis);
     for(const auto &part:parts_) {
         const bool selected=part.mask&mask;
         part.item->setData(1,selected);
@@ -66,8 +76,11 @@ void SeatView::setDisplay(unsigned mask) {
     }
     for(const auto &part:reference_) {
         const bool selected=part.backArrow?mask==1:bool(part.mask&mask);
-        part.item->setPixmap(selected?part.yellow:part.gray);
-        part.item->setVisible(!part.arrow||selected);part.item->setData(1,selected);
+        const bool legs=axis==SeatAxis::Legrest||axis==SeatAxis::LegLength;
+        const bool motion=part.motion=="foot"?!legs&&!(mask&~24u):part.motion=="legs"?legs:
+            part.motion=="length"?axis==SeatAxis::LegLength:true;
+        part.item->setBrush(selected?part.yellow:part.gray);
+        part.item->setVisible(!part.arrow||(selected&&motion));part.item->setData(1,selected);
     }
 }
 bool SeatView::loadReferenceArtwork(const QString &directory) {
@@ -80,42 +93,44 @@ bool SeatView::loadReferenceArtwork(const QString &directory) {
             if(!QDir(folder).exists())folder=QCoreApplication::applicationDirPath()+"/../attendant-seating-artwork";
         }
     }
-    const QImage lift(folder+"/lift.png"),back(folder+"/recline.png"),tilt(folder+"/tilt.png"),legs(folder+"/legs.png");
-    for(const auto *image:{&lift,&back,&tilt,&legs})if(image->size()!=QSize(159,213))return false;
-    struct Sprite {QImage gray,yellow;QRect bounds;unsigned mask;bool arrow,backArrow;};
-    QList<Sprite> sprites;
-    const auto yellow=[](QColor c){return c.red()>150&&c.green()>140&&c.blue()<135;};
-    auto make=[&](const QImage &normal,const QImage &selected,QRect area,unsigned mask,bool arrow=false,bool backArrow=false,std::function<bool(int,int)> include={}) {
-        QImage gray(normal.size(),QImage::Format_ARGB32),gold(gray.size(),gray.format());gray.fill(Qt::transparent);gold.fill(Qt::transparent);QRect bounds;
-        for(int y=area.top();y<=area.bottom();++y)for(int x=area.left();x<=area.right();++x) {
-            if(include&&!include(x,y))continue;
-            const auto color=normal.pixelColor(x,y);
-            const int hi=qMax(color.red(),qMax(color.green(),color.blue())),lo=qMin(color.red(),qMin(color.green(),color.blue()));
-            // Arrows contain white antialiasing as well as yellow; dropping
-            // those pixels would break their shafts at the PDF's small size.
-            if(arrow?hi<=110:lo<=70||hi-lo>=40)continue;
-            gray.setPixelColor(x,y,arrow?QColor("#a7b1bd"):color);
-            const auto highlight=selected.pixelColor(x,y);gold.setPixelColor(x,y,yellow(highlight)?highlight:color);
-            bounds|=QRect(x,y,1,1);
+    QFile file(folder+"/seating-vectors.json");
+    if(!file.open(QIODevice::ReadOnly)||file.size()>2*1024*1024)return false;
+    const auto document=QJsonDocument::fromJson(file.readAll()).object();
+    const auto layers=document.value("layers").toArray();
+    if(document.value("version").toInt()!=1||layers.isEmpty()||layers.size()>64)return false;
+    struct Vector {QPainterPath path;QColor gray,yellow;unsigned mask;bool arrow,backArrow;QString name,motion;};
+    QList<Vector> vectors;
+    for(const auto &value:layers) {
+        const auto layer=value.toObject();const int mask=layer.value("mask").toInt();
+        const QColor gray(layer.value("gray").toString()),yellow(layer.value("yellow").toString());
+        const auto commands=layer.value("commands").toArray();
+        if(!QList<int>{1,2,4,8,16,32}.contains(mask)||!gray.isValid()||!yellow.isValid()||commands.isEmpty()||commands.size()>2000)return false;
+        QPainterPath path;path.setFillRule(Qt::WindingFill);
+        for(const auto &entry:commands) {
+            const auto command=entry.toArray();const auto op=command.isEmpty()?QString():command[0].toString();
+            const int count=op=="M"||op=="L"?3:op=="C"?7:op=="Z"?1:0;
+            if(count==0||command.size()!=count)return false;
+            for(int i=1;i<count;++i)if(!command[i].isDouble()||!std::isfinite(command[i].toDouble())||std::abs(command[i].toDouble())>1000)return false;
+            if(op=="M")path.moveTo(command[1].toDouble(),command[2].toDouble());
+            else if(op=="L")path.lineTo(command[1].toDouble(),command[2].toDouble());
+            else if(op=="C")path.cubicTo(command[1].toDouble(),command[2].toDouble(),command[3].toDouble(),command[4].toDouble(),command[5].toDouble(),command[6].toDouble());
+            else path.closeSubpath();
         }
-        if(bounds.isEmpty())return false;
-        sprites.append({gray.copy(bounds),gold.copy(bounds),bounds,mask,arrow,backArrow});return true;
-    };
-    // Alpha stencils come from unselected gray parts of the same PDF chair.
-    // They exclude the printed battery, labels, background and unrelated arrows.
-    if(!make(lift,back,QRect(76,44,65,73),1)||!make(back,lift,QRect(35,112,87,29),4)||
-       !make(lift,legs,QRect(20,140,55,28),8,false,false,[](int x,int){return x<45;})||
-       !make(lift,legs,QRect(20,140,55,28),16,false,false,[](int x,int){return x>=45;})||
-       !make(lift,lift,QRect(35,70,20,45),32,true)||!make(tilt,tilt,QRect(22,65,43,35),2,true)||
-       !make(back,back,QRect(43,69,46,25),1,true,true))return false;
-    for(auto *item:scene()->items())item->hide();
-    setSceneRect(15,42,130,130);scene()->addRect(sceneRect(),Qt::NoPen,QColor("#101b27"));
-    for(const auto &sprite:sprites) {
-        auto *item=scene()->addPixmap(QPixmap::fromImage(sprite.gray));item->setPos(sprite.bounds.topLeft());
-        item->setTransformationMode(Qt::SmoothTransformation);item->setData(0,sprite.mask);
-        reference_.append({item,QPixmap::fromImage(sprite.gray),QPixmap::fromImage(sprite.yellow),sprite.mask,sprite.arrow,sprite.backArrow});
+        if(path.isEmpty())return false;
+        vectors.append({path,gray,yellow,unsigned(mask),layer.value("arrow").toBool(),layer.value("back_arrow").toBool(),layer.value("name").toString(),layer.value("motion").toString()});
     }
-    setDisplay(display_);fitInView(sceneRect(),Qt::KeepAspectRatio);return true;
+    for(auto *item:scene()->items())item->hide();
+    setSceneRect(15,42,130,155);scene()->addRect(sceneRect(),Qt::NoPen,QColor("#101b27"));
+    for(const auto &vector:vectors) {
+        auto *item=scene()->addPath(vector.path,Qt::NoPen,vector.gray);
+        item->setData(0,vector.mask);item->setData(2,true);item->setData(3,vector.name);
+        reference_.append({item,vector.gray,vector.yellow,vector.mask,vector.arrow,vector.backArrow,vector.motion});
+    }
+    setDisplay(display_,axis_);fitInView(sceneRect(),Qt::KeepAspectRatio);return true;
 }
-void SeatView::resizeEvent(QResizeEvent *event) {QGraphicsView::resizeEvent(event);fitInView(sceneRect(),Qt::KeepAspectRatio);}
+void SeatView::resizeEvent(QResizeEvent *event) {
+    QGraphicsView::resizeEvent(event);fitInView(sceneRect(),Qt::KeepAspectRatio);
+    if(scene3d_)scene3d_->setGeometry(viewport()->rect());
+}
+void SeatView::useSharedScene() {delete scene3d_;scene3d_=nullptr;}
 }

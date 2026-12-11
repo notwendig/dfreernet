@@ -4,6 +4,9 @@
 #include "ui_attendant_window.h"
 #include "ui_preferences_dialog.h"
 #include "seat_view.hpp"
+#include "seat_scene_3d.hpp"
+#include <Qt3DRender/QRenderCapture>
+#include <QPainter>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QScopedValueRollback>
@@ -98,6 +101,41 @@ AttendantWindow::AttendantWindow(AttendantController *controller,QWidget *parent
     if(!saved.isEmpty())restoreGeometry(saved);
     geometryReady_=true;
     qApp->installEventFilter(this);
+    if(SeatScene3D::guiEnabled()) {
+        ui_->seatPanel->findChild<SeatView *>()->useSharedScene();
+        guiScene_=new SeatScene3D(this);guiScene_->setObjectName("completeGuiScene3D");
+        guiScene_->setAttribute(Qt::WA_TransparentForMouseEvents);
+        guiScene_->setGeometry(rect());guiScene_->show();guiScene_->raise();
+        guiRenderTimer_.setInterval(33);
+        connect(&guiRenderTimer_,&QTimer::timeout,this,&AttendantWindow::renderGuiScene);
+        guiRenderTimer_.start();
+    }
+}
+void AttendantWindow::renderGuiScene() {
+    if(!guiScene_||!isVisible()||isMinimized())return;
+    guiScene_->setGeometry(rect());guiScene_->raise();
+    QImage image(size()*devicePixelRatioF(),QImage::Format_ARGB32_Premultiplied);image.setDevicePixelRatio(devicePixelRatioF());image.fill(Qt::transparent);
+    QPainter painter(&image);
+    render(&painter,QPoint(),QRegion(),QWidget::DrawWindowBackground);
+    // Keep the original widgets in place for native input, focus, accessibility
+    // and hold/release handling. Only their rendering goes through Qt 3D.
+    for(auto *child:findChildren<QWidget *>(QString(),Qt::FindDirectChildrenOnly)) {
+        if(child!=guiScene_&&!child->isWindow()&&child->isVisible())
+            child->render(&painter,child->pos(),QRegion(),QWidget::DrawWindowBackground|QWidget::DrawChildren);
+    }
+    auto *seat=ui_->seatPanel->findChild<SeatView *>();QRect seatRect;
+    if(seat->isVisible()) {
+        seatRect=QRect(seat->mapTo(this,QPoint()),seat->size());
+        painter.setCompositionMode(QPainter::CompositionMode_Clear);painter.fillRect(seatRect,Qt::transparent);
+    }
+    painter.end();guiScene_->setDisplay(seat->displayMask(),seat->displayAxis());guiScene_->setGuiSurface(image,seatRect);
+}
+void AttendantWindow::captureScreenshot(const QString &path) {
+    if(!guiScene_){emit screenshotSaved(grab().save(path));return;}
+    renderGuiScene();auto *reply=guiScene_->requestCapture();
+    connect(reply,&Qt3DRender::QRenderCaptureReply::completed,this,[this,reply,path]{
+        emit screenshotSaved(!reply->image().isNull()&&reply->saveImage(path));reply->deleteLater();
+    });
 }
 AttendantWindow::~AttendantWindow(){saveWindowGeometry();qApp->removeEventFilter(this);}
 void AttendantWindow::loadPreferences() {
@@ -151,6 +189,7 @@ void AttendantWindow::applyLayoutPreferences() {
     for(auto *button:ui_->seatPanel->findChildren<QPushButton *>())button->setMinimumSize(compact_?QSize(62,32):QSize(72,34));
     ui_->axesLabel->setVisible(diagnostics_);ui_->sentLabel->setVisible(diagnostics_);
     ui_->seatPanel->setCursorHotkeys(hotkeys_.mid(11,4),hotkeysEnabled_);
+    ui_->joystickPad->setCursorHotkeys(hotkeys_.mid(11,4),hotkeysEnabled_);
     ui_->menuButton->setText(text("Menu"));ui_->menuButton->setToolTip(text("BGM settings"));
 }
 void AttendantWindow::cancelLocalInput() {
@@ -182,6 +221,7 @@ void AttendantWindow::refresh() {
     if(refreshing_)return;
     const QScopedValueRollback guard(refreshing_,true);
     setWindowTitle(text("R-Net Control"));ui_->titleLabel->setText(windowTitle());
+    ui_->batteryGauge->setPercent(controller_->batteryPercent());
     ui_->canLabel->setText(controller_->canInterface()+(diagnostics_?" · "+controller_->canCount():QString()));
     ui_->controlStatus->setText(controller_->statusText());
     const QString statusStyle=controller_->attendantControl()?"color: #13744b; font-weight: bold;":"color: #526b87; font-weight: bold;";

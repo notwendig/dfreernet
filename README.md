@@ -66,7 +66,7 @@ Main window with the parameter table and access levels:
 
 ## Quick start
 
-Requires Linux, a C++17 compiler, CMake 3.21+, Ninja, Python 3, zlib development files, Qt 6.10+ Widgets/Sql/DBus/Bluetooth/LinguistTools and Qt Test for the default test build. The development machine currently uses Qt 6.11.2. For controller access, follow [Connecting a wheelchair to a computer or Raspberry Pi](#connecting-a-wheelchair-to-a-computer-or-raspberry-pi) below.
+Requires Linux, a C++17 compiler, CMake 3.21+, Ninja, Python 3, zlib development files, Qt 6.10+ Widgets/Sql/DBus/Bluetooth/LinguistTools/3DCore/3DRender/3DExtras and Qt Test for the default test build. The development machine currently uses Qt 6.11.2. For controller access, follow [Connecting a wheelchair to a computer or Raspberry Pi](#connecting-a-wheelchair-to-a-computer-or-raspberry-pi) below.
 
 ```bash
 scripts/build.sh

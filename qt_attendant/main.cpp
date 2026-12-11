@@ -224,7 +224,10 @@ int main(int argc,char **argv){
     if(parser.isSet("portrait")){window.resize(440,900);}
     if(parser.isSet("offline")) controller.registerOnDataFrame();
     else QTimer::singleShot(0, &controller, &attendant::AttendantController::observeCan);
-    if(parser.isSet("screenshot"))QTimer::singleShot(350,&window,[&]{if(!window.grab().save(parser.value("screenshot"))){std::fprintf(stderr,"Screenshot failed.\n");app.exit(2);}});
+    if(parser.isSet("screenshot")) {
+        QObject::connect(&window,&attendant::AttendantWindow::screenshotSaved,&app,[&](bool success){if(!success){std::fprintf(stderr,"Screenshot failed.\n");app.exit(2);}});
+        QTimer::singleShot(350,&window,[&]{window.captureScreenshot(parser.value("screenshot"));});
+    }
     if(parser.isSet("quit-after")){bool ok=false;int ms=parser.value("quit-after").toInt(&ok);if(!ok||ms<500||ms>60000){std::fprintf(stderr,"Use --quit-after 500..60000.\n");return 2;}QTimer::singleShot(ms,&app,&QCoreApplication::quit);}
     return app.exec();
 }

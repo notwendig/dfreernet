@@ -11,6 +11,7 @@
 #include "seating_selection.hpp"
 #include "configured_names.hpp"
 #include "configuration_read.hpp"
+#include "battery_status.hpp"
 #include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
@@ -37,6 +38,7 @@ class AttendantController : public QObject {
     Q_PROPERTY(QString canInterface READ canInterface WRITE setCanInterface NOTIFY changed)
     Q_PROPERTY(bool canConnected READ canConnected NOTIFY changed)
     Q_PROPERTY(bool canTxAllowed READ canTxAllowed CONSTANT)
+    Q_PROPERTY(int batteryPercent READ batteryPercent NOTIFY changed)
     Q_PROPERTY(bool canTxConnected READ canTxConnected NOTIFY changed)
     Q_PROPERTY(QString canTxCount READ canTxCount NOTIFY changed)
     Q_PROPERTY(QString canCount READ canCount NOTIFY changed)
@@ -85,6 +87,7 @@ public:
     int outputX() const{return effective().x;}
     int outputY() const{return effective().y;}
     int inputLimit() const{return desired_.limit;}
+    int batteryPercent() const{return batteryPercent_;}
     QString canInterface() const{return interface_;}
     void setCanInterface(const QString &name);
     bool canConnected() const{return observer_.connected();}
@@ -128,6 +131,9 @@ private:
     bool remoteInputActive_=false;
     bool remoteReturnRequested_=false;
     void applyAxes(double x,double y);
+    void updateBatteryDisplay();
+    BatteryStatus battery_;
+    int batteryPercent_=-1;
     bool automaticStartupPending_=false;
     int startupMode_=1;
     bool controlSuspended_=false;

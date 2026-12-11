@@ -4,7 +4,7 @@
 
 ## Build and run
 
-The supported development frontend is native Linux, C++17, CMake 3.21+, Ninja, Python 3, zlib development files and Qt 6.10+ (Widgets, Sql, DBus, Bluetooth, LinguistTools; Test for tests). No additional network services are required at runtime. Qt 6.11.2 is installed on the current development host.
+The supported development frontend is native Linux, C++17, CMake 3.21+, Ninja, Python 3, zlib development files and Qt 6.10+ (Widgets, Sql, DBus, Bluetooth, 3DCore, 3DRender, 3DExtras, LinguistTools; Test for tests). No additional network services are required at runtime. Qt 6.11.2 is installed on the current development host. The shared desktop chair renderer requires Qt 3D (`qt6-qt3d-devel` on Fedora), including in headless builds.
 
 ```bash
 scripts/build.sh

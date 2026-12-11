@@ -7,6 +7,7 @@
 namespace Ui {class AttendantWindow;}
 namespace attendant {
 class AttendantController;
+class SeatScene3D;
 class AttendantWindow final : public QWidget {
     Q_OBJECT
 public:
@@ -14,6 +15,9 @@ public:
     ~AttendantWindow() override;
     void syncApplicationActive();
     void setBleStatus(const QString &status,bool error=false);
+    void captureScreenshot(const QString &path);
+signals:
+    void screenshotSaved(bool success);
 protected:
     bool event(QEvent *event) override;
     bool eventFilter(QObject *object,QEvent *event) override;
@@ -30,6 +34,9 @@ private:
     QHash<unsigned,QString> seatLabels_;
     QHash<int,int> heldHotkeys_;
     QTimer geometryTimer_;
+    SeatScene3D *guiScene_=nullptr;
+    QTimer guiRenderTimer_;
+    void renderGuiScene();
     void loadPreferences();
     void savePreferences();
     void applyLayoutPreferences();

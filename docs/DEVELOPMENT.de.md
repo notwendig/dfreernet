@@ -4,7 +4,7 @@
 
 ## Bauen und starten
 
-Die unterstützte Entwicklungsoberfläche ist eine native Linux-Anwendung mit C++17, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien und Qt ab 6.10 (Widgets, Sql, DBus, Bluetooth, LinguistTools sowie Test für Tests). Im Betrieb werden keine zusätzlichen Netzwerkdienste benötigt. Auf dem aktuellen Entwicklungsrechner ist Qt 6.11.2 installiert.
+Die unterstützte Entwicklungsoberfläche ist eine native Linux-Anwendung mit C++17, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien und Qt ab 6.10 (Widgets, Sql, DBus, Bluetooth, 3DCore, 3DRender, 3DExtras, LinguistTools sowie Test für Tests). Im Betrieb werden keine zusätzlichen Netzwerkdienste benötigt. Auf dem aktuellen Entwicklungsrechner ist Qt 6.11.2 installiert. Die gemeinsame Desktop-Sitzdarstellung benötigt Qt 3D (`qt6-qt3d-devel` unter Fedora), auch für kopflose Builds.
 
 ```bash
 scripts/build.sh

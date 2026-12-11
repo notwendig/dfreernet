@@ -31,6 +31,34 @@ class AttendantTest : public QObject {
             QVERIFY(frames.isEmpty());
     }
 private slots:
+    void batteryTelemetryValidatesFramesAndExpiresWithoutRefreshingBadData(){
+        BatteryStatus battery;QCOMPARE(battery.percent(0),-1);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("32"),100);QCOMPARE(battery.percent(100),50);
+        battery.receive(0x1c0c0100,QByteArray::fromHex("64"),200);
+        battery.receive(BatteryStatus::frameId,{},200);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("3200"),200);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("ff"),200);
+        QCOMPARE(battery.percent(5099),50);QCOMPARE(battery.percent(5100),-1);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("00"),5200);QCOMPARE(battery.percent(5200),0);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("64"),5300);QCOMPARE(battery.percent(5300),100);
+        battery.powerOff();QCOMPARE(battery.percent(5400),-1);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("32"),5500);QCOMPARE(battery.percent(5500),-1);
+        battery.receive(0x00c,{},5600);battery.receive(BatteryStatus::frameId,QByteArray::fromHex("32"),5700);
+        QCOMPARE(battery.percent(5700),50);QCOMPARE(battery.percent(5699),-1);
+        battery.receive(BatteryStatus::frameId,QByteArray::fromHex("32"),10000);QCOMPARE(battery.percent(12000),50);
+        battery.receive(0,{},12001);QCOMPARE(battery.percent(12001),-1);
+    }
+    void batteryReceptionWorksWithoutTransmissionAndClearsOnPowerOrLinkLoss(){
+        AttendantController controller;auto *observer=controller.findChild<CanObserver *>();QVERIFY(observer);
+        QCOMPARE(controller.batteryPercent(),-1);
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("32"));QCOMPARE(controller.batteryPercent(),50);
+        QVERIFY(!controller.attendantControl());QCOMPARE(controller.canTxCount(),QString("0"));QVERIFY(!controller.canTxConnected());
+        controller.systemPowerOffRequested();QCOMPARE(controller.batteryPercent(),-1);
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("64"));QCOMPARE(controller.batteryPercent(),-1);
+        observer->dataFrame(0x00c,{});observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("64"));
+        QCOMPARE(controller.batteryPercent(),100);
+        observer->close();QCOMPARE(controller.batteryPercent(),-1);QCOMPARE(controller.canTxCount(),QString("0"));
+    }
     void startupTakeoverSelectsSavedModeOnlyAfterConfirmedProfile() {
         for(int mode:{0,1}) {
             CanControl control;

@@ -1,0 +1,8 @@
+find_package(Qt6 6.10 REQUIRED COMPONENTS Widgets 3DCore 3DRender 3DExtras)
+if(NOT TARGET attendant_seat3d)
+  add_library(attendant_seat3d STATIC "${CMAKE_CURRENT_LIST_DIR}/seat_scene_3d.cpp")
+  set_target_properties(attendant_seat3d PROPERTIES AUTOMOC ON)
+  target_include_directories(attendant_seat3d PUBLIC "${CMAKE_CURRENT_LIST_DIR}")
+  target_link_libraries(attendant_seat3d PUBLIC Qt6::Widgets Qt6::3DCore Qt6::3DRender Qt6::3DExtras)
+  target_compile_options(attendant_seat3d PRIVATE -Wall -Wextra -Wpedantic)
+endif()

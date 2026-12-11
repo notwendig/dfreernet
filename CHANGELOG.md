@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- Render the entire BGM main interface in a shared Qt 3D scene, including the joystick, softkeys and spatial chair. Preserve widget input and screenshots; include Qt 3D dependencies in local builds and CI.
+- Rotate the chair camera by 40°, align the backrest and cushion with an even gap, illustrate tilt around the rear seat edge, and correct movement direction and single arrowheads. Leg length uses only up/down arrows.
+- Add a slim ten-segment battery bar at the top between the hazard and light keys: red/yellow/green up to the received level, gray above it. Read PM percentages passively and clear expired data on timeout, power-off or link loss.
+- Support driving direction keys with gradually increasing travel; preserve seating selection keys while focused buttons are temporarily disabled. Show all shortcut hints in bold light blue and underline matching characters within words.
+
 ## 1.5.2 — 2026-12-06
 
 - Move the Linux BGM to Qt Widgets/Designer and QGraphicsView: compact CJSM2-style layout, vertically stacked symbol softkeys with bottom hotkey hints, and one resizable driving/seating display area. Add current screenshots of both views to the README.

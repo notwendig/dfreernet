@@ -5,6 +5,8 @@
 #include <QMouseEvent>
 #include <QResizeEvent>
 #include <QTouchEvent>
+#include <QApplication>
+#include <QKeyEvent>
 #include <cmath>
 
 namespace attendant {
@@ -26,16 +28,68 @@ JoystickView::JoystickView(QWidget *parent):QGraphicsView(parent) {
     canvas->addLine(0,-108,0,108,QPen(QColor("#d0dced")));
     knob_=canvas->addEllipse(-30,-30,60,60,QPen(Qt::white,6));
     refreshColors();
+    clock_.start();qApp->installEventFilter(this);
+    connect(qApp,&QApplication::focusChanged,this,[this]{if(!cursorActions_.isEmpty())cancelInput();});
     heartbeat_.setInterval(50);heartbeat_.setTimerType(Qt::PreciseTimer);
     connect(&heartbeat_,&QTimer::timeout,this,[this]{
         // This UI timer keeps held input fresh, including neutral while hidden.
         // A stalled GUI cannot refresh the independent controller watchdog.
         if(isEnabled() || !inputActive_) {
+            if(!cursorActions_.isEmpty()&&!cursorBlocked_)updateCursorInput();
             const auto axes=armed_&&inputActive_&&isEnabled()?axes_:QPointF();
             emit inputRequested(axes.x(),axes.y());
         }
     });
     heartbeat_.start();
+}
+void JoystickView::setCursorHotkeys(const QList<QKeySequence> &keys,bool enabled) {
+    if(keys.size()!=4||(keys==cursorHotkeys_&&enabled==hotkeysEnabled_))return;
+    cancelInput();cursorHotkeys_=keys;hotkeysEnabled_=enabled;
+}
+void JoystickView::updateCursorInput() {
+    double x=0,y=0;
+    for(auto it=cursorActions_.cbegin();it!=cursorActions_.cend();++it) {
+        const double magnitude=qMin(100.0,10.0+90.0*(clock_.elapsed()-cursorStarts_.value(it.key()))/5000.0);
+        switch(it.value()) {
+        case 0:x-=magnitude;break;case 1:x+=magnitude;break;
+        case 2:y+=magnitude;break;case 3:y-=magnitude;break;
+        }
+    }
+    const auto length=std::hypot(x,y);if(length>100){x*=100/length;y*=100/length;}
+    axes_={x,y};
+}
+bool JoystickView::eventFilter(QObject *target,QEvent *event) {
+    if(event->type()!=QEvent::KeyPress&&event->type()!=QEvent::KeyRelease&&event->type()!=QEvent::ShortcutOverride)
+        return QGraphicsView::eventFilter(target,event);
+    auto *key=static_cast<QKeyEvent *>(event);const int physical=key->key();
+    if(event->type()==QEvent::KeyRelease&&cursorActions_.contains(physical)) {
+        if(!key->isAutoRepeat()) {
+            cursorActions_.remove(physical);cursorStarts_.remove(physical);
+            if(cursorActions_.isEmpty())cancelInput();
+            else if(!cursorBlocked_){updateCursorInput();emit inputRequested(axes_.x(),axes_.y());}
+        }
+        event->accept();return true;
+    }
+    auto *widget=qobject_cast<QWidget *>(target);
+    if(!hotkeysEnabled_||!inputActive_||!isEnabled()||!isVisible()||!widget||widget->window()!=window()||
+       QApplication::activeWindow()!=window())return QGraphicsView::eventFilter(target,event);
+    for(auto *parent=widget;parent&&parent!=window();parent=parent->parentWidget())
+        if(parent->inherits("QLineEdit")||parent->inherits("QComboBox")||parent->inherits("QAbstractSpinBox")||
+           parent->inherits("QTextEdit")||parent->inherits("QPlainTextEdit"))return QGraphicsView::eventFilter(target,event);
+    const QKeySequence sequence(QKeyCombination(key->modifiers()&~Qt::KeypadModifier,Qt::Key(physical)));
+    const int action=cursorHotkeys_.indexOf(sequence);
+    if(sequence.isEmpty()||action<0)return QGraphicsView::eventFilter(target,event);
+    event->accept();
+    if(event->type()!=QEvent::KeyPress||key->isAutoRepeat()||cursorActions_.contains(physical))return true;
+    if(cursorActions_.isEmpty())cancelInput(); // A fresh keyboard gesture replaces pointer input.
+    cursorActions_.insert(physical,action);cursorStarts_.insert(physical,clock_.elapsed());
+    if(cursorActions_.values().contains(action^1)) {
+        cursorBlocked_=true;armed_=false;axes_={};emit inputRequested(0,0);return true;
+    }
+    if(!cursorBlocked_) {
+        armed_=true;updateCursorInput();emit inputRequested(axes_.x(),axes_.y());
+    }
+    return true;
 }
 void JoystickView::setInputActive(bool active) {
     if(inputActive_==active)return;
@@ -61,6 +115,7 @@ void JoystickView::setDarkTheme(bool dark) {
     refreshColors();
 }
 void JoystickView::cancelInput() {
+    cursorActions_.clear();cursorStarts_.clear();cursorBlocked_=false;
     armed_=false;touchId_=-1;axes_={};emit inputRequested(0,0);
 }
 void JoystickView::updateInput(const QPointF &position) {
@@ -77,6 +132,7 @@ void JoystickView::changeEvent(QEvent *event) {
     if(event->type()==QEvent::EnabledChange) {
         refreshColors();
         if(!isEnabled()) {
+            cursorActions_.clear();cursorStarts_.clear();cursorBlocked_=false;
             armed_=false;touchId_=-1;axes_={};
             // Avoid reentering controller.changed while its UI is refreshed.
             QTimer::singleShot(0,this,[this]{if(!armed_)emit inputRequested(0,0);});
@@ -91,26 +147,28 @@ bool JoystickView::viewportEvent(QEvent *event) {
         else {
             const auto &point=touch->points().first();
             if(event->type()==QEvent::TouchBegin) {
+                cancelInput();
                 armed_=inputActive_&&isEnabled();touchId_=armed_?point.id():-1;
             }
             if(touchId_==point.id())updateInput(point.position());
         }
         event->accept();return true;
     }
-    if(event->type()==QEvent::UngrabMouse && armed_ && touchId_<0)cancelInput();
+    if(event->type()==QEvent::UngrabMouse && armed_ && touchId_<0&&cursorActions_.isEmpty())cancelInput();
     return QGraphicsView::viewportEvent(event);
 }
 void JoystickView::mousePressEvent(QMouseEvent *event) {
     if(event->button()==Qt::LeftButton && inputActive_&&isEnabled()) {
+        cancelInput();
         armed_=true;touchId_=-1;updateInput(event->position());event->accept();
     } else event->ignore();
 }
 void JoystickView::mouseMoveEvent(QMouseEvent *event) {
-    if(armed_ && event->buttons().testFlag(Qt::LeftButton))updateInput(event->position());
+    if(armed_&&cursorActions_.isEmpty()&&event->buttons().testFlag(Qt::LeftButton))updateInput(event->position());
     event->accept();
 }
 void JoystickView::mouseReleaseEvent(QMouseEvent *event) {
-    if(event->button()==Qt::LeftButton)cancelInput();
+    if(event->button()==Qt::LeftButton&&cursorActions_.isEmpty())cancelInput();
     event->accept();
 }
 }

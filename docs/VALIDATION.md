@@ -2,7 +2,16 @@
 
 [English](VALIDATION.md) | [Deutsch](VALIDATION.de.md)
 
-Status: 6 December 2026. Application: dfreernet 1.5.2, native Linux / Qt 6 with optional Wine, IR editor and Linux attendant subprojects.
+Status: 11 December 2026. Application: dfreernet 1.5.2, native Linux / Qt 6 with optional Wine, IR editor and Linux attendant subprojects.
+
+## Unreleased BGM interface — 11 December 2026
+
+The complete main interface renders in a shared Qt 3D scene. Offline driving and seating captures were inspected visually; public images use original 3D geometry, generic names and a battery value of 50% injected by the test. The slim battery bar has ten segments (three red, four yellow, three green); segments above the charge level remain gray. The periodic percentage was observed in the local passive capture. This does not establish battery capacity or remaining range.
+
+The Release build and all 33 offline CTest targets pass. The initial sandbox run passed 31 targets; two targets blocked by local D-Bus/test-socket restrictions passed when rerun outside the sandbox. The shared 3D rendering check also passes on a graphics-capable platform. Regressions cover battery decoding, invalid/stale data, power-off and link loss, keyboard input, seating selection while focused buttons are temporarily disabled, and shared window geometry. Private reference cases skip when fixtures are unavailable.
+
+No driving/seating motion was requested and the running live app was not restarted for these interface changes. These changes do not establish a fix for the previously observed CAN control-confirmation timeout.
+
 
 ## Release 1.5.2 — 6 December 2026
 

@@ -4,9 +4,12 @@
 #include "playback_window.hpp"
 #include "seat_panel.hpp"
 #include "seat_view.hpp"
+#include "seat_scene_3d.hpp"
 #include "cjsm_softkey.hpp"
 #include "hotkey_hint.hpp"
+#include "battery_gauge.hpp"
 #include <QDialog>
+#include <QFile>
 #include <QDialogButtonBox>
 #include <QKeySequenceEdit>
 #include <QCheckBox>
@@ -18,6 +21,7 @@
 #include <QTemporaryDir>
 #include <QGraphicsScene>
 #include <QGraphicsPixmapItem>
+#include <QGraphicsPathItem>
 #include <QAbstractGraphicsShapeItem>
 #include <QApplication>
 #include <QLabel>
@@ -64,6 +68,59 @@ private slots:
         window->syncApplicationActive();QVERIFY(button("takeControlButton")->isEnabled());
     }
     void cleanup(){control->stop();window.reset();control.reset();}
+    void batteryGaugeShowsReceivedPercentageInBothModes(){
+        auto *gauge=window->findChild<BatteryGauge *>("batteryGauge");QVERIFY(gauge);QVERIFY(gauge->isVisible());
+        QCOMPARE(gauge->percent(),-1);
+        auto *observer=control->findChild<CanObserver *>();QVERIFY(observer);
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("32"));QCOMPARE(gauge->percent(),50);
+        QCOMPARE(gauge->accessibleDescription(),QString("Battery: 50%"));
+        take();QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),2);
+        QVERIFY(gauge->isVisible());QCOMPARE(gauge->percent(),50);
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("64"));QCOMPARE(gauge->percent(),100);
+        QVERIFY(window->rect().contains(QRect(gauge->mapTo(window.get(),QPoint()),gauge->size())));
+        control->systemPowerOffRequested();QCOMPARE(gauge->percent(),-1);
+        QCOMPARE(control->canTxCount(),QString("0"));
+    }
+    void seatingCursorSelectionSurvivesDisablingTheFocusedButton(){
+        SeatPanel panel;panel.setAxisDisplays({{"32",36},{"33",1}});panel.setSelection(SeatAxis::Lift,1);
+        panel.setInputActive(true);panel.show();panel.activateWindow();QVERIFY(QTest::qWaitForWindowActive(&panel));
+        auto *up=panel.findChild<QPushButton *>("seatUpButton");up->setFocus();QCOMPARE(QApplication::focusWidget(),up);
+        QSignalSpy input(&panel,&SeatPanel::inputRequested);
+        QTest::keyPress(up,Qt::Key_Right);QVERIFY(!input.isEmpty());
+        QCOMPARE(input.last()[0].toDouble(),100.0);QCOMPARE(input.last()[1].toDouble(),0.0);
+        QVERIFY(!panel.findChild<QPushButton *>("seatNextButton")->isEnabled());
+        QTest::qWait(100);QCOMPARE(input.last()[0].toDouble(),100.0);
+        QTest::keyRelease(&panel,Qt::Key_Right);
+        panel.setSelection(SeatAxis::Backrest,2);QTRY_VERIFY(panel.findChild<QPushButton *>("seatNextButton")->isEnabled());
+        QCOMPARE(input.last()[0].toDouble(),0.0);QCOMPARE(input.last()[1].toDouble(),0.0);
+    }
+    void completeGuiSceneRendersAndRetainsControls(){
+        auto *scene=window->findChild<SeatScene3D *>("completeGuiScene3D");
+        if(!scene)QSKIP("Run with RNET_GUI3D=1 on a graphics-capable platform");
+        QVERIFY(scene->testAttribute(Qt::WA_TransparentForMouseEvents));
+        QTemporaryDir images;QSignalSpy saved(window.get(),&AttendantWindow::screenshotSaved);
+        QTest::qWait(1200);
+        control->findChild<CanObserver *>()->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("32"));
+        window->captureScreenshot(images.filePath("drive.png"));
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(),1,5000);QVERIFY(saved.takeFirst().first().toBool());
+        const QImage drive(images.filePath("drive.png"));QVERIFY(!drive.isNull());
+        QCOMPARE(drive.pixelColor(3,3),QColor("#edf2f7"));
+        QCOMPARE(drive.pixelColor(drive.width()-4,drive.height()-4),QColor("#edf2f7"));
+        QVERIFY(scene->model()->parent()->findChild<Qt3DCore::QEntity *>("completeGuiSurface"));
+        take();QVERIFY(control->attendantControl());
+        QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),2);
+        QTest::qWait(150);
+        window->captureScreenshot(images.filePath("seat.png"));
+        QTRY_COMPARE_WITH_TIMEOUT(saved.size(),1,5000);QVERIFY(saved.takeFirst().first().toBool());
+        const QImage seat(images.filePath("seat.png"));QVERIFY(!seat.isNull());QVERIFY(seat!=drive);
+        const auto output=qEnvironmentVariable("ATTENDANT_GUI3D_SCREENSHOTS");
+        if(!output.isEmpty()) {
+            QVERIFY(QDir().mkpath(output));QVERIFY(drive.save(output+"/drive.png"));QVERIFY(seat.save(output+"/seat.png"));
+        }
+        window->resize(520,650);QTest::qWait(150);
+        QCOMPARE(scene->geometry(),window->rect());
+        QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),1);
+    }
     void cjsmSoftkeysAndDesignerLayout(){
         int visible=0;for(auto *button:window->findChildren<QPushButton *>())visible+=button->isVisible();
         QCOMPARE(visible,10);
@@ -170,6 +227,7 @@ private slots:
         const auto mode=hotkeyLabel("MODE","M");QCOMPARE(mode.text,QString("MODE"));QCOMPARE(mode.underlineStart,0);QCOMPARE(mode.underlineLength,1);
         const auto speed=hotkeyLabel("Speed 20%","S");QCOMPARE(speed.text,QString("Speed 20%"));QCOMPARE(speed.underlineLength,1);
         const auto next=hotkeyLabel("Weiter",QString::fromUtf8("→"));QCOMPARE(next.text,QString::fromUtf8("Weiter →"));QCOMPARE(next.underlineStart,7);
+        const auto takeover=hotkeyLabel("Übernehmen","F8");QCOMPARE(takeover.text,QString("Übernehmen F8"));QCOMPARE(takeover.underlineLength,2);
         const auto minus=hotkeyLabel(QString::fromUtf8("−"),"-");QCOMPARE(minus.text,QString::fromUtf8("−"));QCOMPARE(minus.underlineLength,1);
         const auto chord=hotkeyLabel("Mode","Ctrl+M");QCOMPARE(chord.text,QString("Mode"));QCOMPARE(chord.underlineLength,1);
         const auto empty=hotkeyLabel("Mode",{});QCOMPARE(empty.text,QString("Mode"));QCOMPARE(empty.underlineLength,0);
@@ -190,6 +248,11 @@ private slots:
         QTest::keyClick(window.get(),Qt::Key_Up);QCOMPARE(control->inputY(),0);
         QTest::keyPress(window.get(),Qt::Key_J,Qt::ControlModifier);QCOMPARE(control->inputY(),100);
         QTest::keyRelease(window.get(),Qt::Key_Control);QTest::keyRelease(window.get(),Qt::Key_J);QCOMPARE(control->inputY(),0);
+        QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),1);
+        QTest::keyClick(window.get(),Qt::Key_Up);QCOMPARE(control->inputY(),0);
+        QTest::keyPress(window.get(),Qt::Key_J,Qt::ControlModifier);QCOMPARE(control->inputY(),10);
+        QTest::keyRelease(window.get(),Qt::Key_Control);QTest::keyRelease(window.get(),Qt::Key_J);QCOMPARE(control->inputY(),0);
+        QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),2);
         QTest::mouseClick(button("menuButton"),Qt::LeftButton);dialog=window->findChild<QDialog *>("softkeySettings");QVERIFY(dialog);
         dialog->findChild<QCheckBox *>("hotkeysCheck")->setChecked(false);
         dialog->findChild<QDialogButtonBox *>("buttons")->button(QDialogButtonBox::Save)->click();
@@ -197,6 +260,8 @@ private slots:
         QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),2);
         QTest::keyPress(window.get(),Qt::Key_J,Qt::ControlModifier);QCOMPARE(control->inputY(),0);QTest::keyRelease(window.get(),Qt::Key_J,Qt::ControlModifier);
         QVERIFY(button("seatUpButton")->accessibleDescription().isEmpty());QVERIFY(button("softkey1")->accessibleDescription().isEmpty());
+        QTest::mouseClick(button("profileButton"),Qt::LeftButton);QCOMPARE(control->modeNumber(),1);
+        QTest::keyPress(window.get(),Qt::Key_J,Qt::ControlModifier);QCOMPARE(control->inputY(),0);QTest::keyRelease(window.get(),Qt::Key_J,Qt::ControlModifier);
     }
     void legacyHotkeysMigrateWithoutLosingCustomBindings(){
         window.reset();QSettings settings;
@@ -242,17 +307,76 @@ private slots:
         double left=0,right=0;
         for(unsigned mask:{16u,8u}) {
             view->setDisplay(mask);
-            for(auto *item:view->scene()->items())if(auto *part=dynamic_cast<QGraphicsPixmapItem *>(item)) {
-                const unsigned bit=item->data(0).toUInt();if(bit!=8&&bit!=16)continue;
-                int gold=0;const auto image=part->pixmap().toImage();
-                for(int y=0;y<image.height();++y)for(int x=0;x<image.width();++x) {
-                    const auto c=image.pixelColor(x,y);gold+=c.alpha()>0&&c.red()>150&&c.green()>140&&c.blue()<135;
-                }
-                if(bit==mask){QVERIFY(gold>5);if(bit==16)left=item->sceneBoundingRect().center().x();else right=item->sceneBoundingRect().center().x();}
-                else QCOMPARE(gold,0);
+            for(auto *item:view->scene()->items()) {
+                QVERIFY(!dynamic_cast<QGraphicsPixmapItem *>(item));
+                auto *part=dynamic_cast<QGraphicsPathItem *>(item);
+                if(!part||!part->data(2).toBool())continue;
+                const unsigned bit=part->data(0).toUInt();if(bit!=8&&bit!=16)continue;
+                const auto color=part->brush().color();
+                const bool gold=color.red()>150&&color.green()>140&&color.blue()<135;
+                QCOMPARE(gold,bit==mask);
+                QVERIFY(!part->path().isEmpty());
+                if(bit==mask){if(bit==16)left=part->sceneBoundingRect().center().x();else right=part->sceneBoundingRect().center().x();}
             }
         }
         QVERIFY(right<left);
+    }
+    void malformedReferenceVectorsKeepTheFallbackDrawing(){
+        SeatView view;QTemporaryDir folder;QVERIFY(folder.isValid());
+        QFile file(folder.filePath("seating-vectors.json"));QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("{\"version\":1,\"layers\":[{\"mask\":8,\"gray\":\"#aaaaaa\",\"yellow\":\"#eeee22\",\"commands\":[[\"M\",20,140],[\"INVALID\",10,10]]}]}");file.close();
+        QVERIFY(!view.loadReferenceArtwork(folder.path()));QVERIFY(!view.referenceArtworkLoaded());
+        view.setDisplay(8);unsigned highlighted=0;
+        for(auto *item:view.scene()->items())if(item->isVisible()&&item->data(1).toBool())highlighted|=item->data(0).toUInt();
+        QCOMPARE(highlighted,8u);
+    }
+    void referenceFootrestsStayParallelAndShowUpDownArrows(){
+        auto *view=window->findChild<SeatView *>();QVERIFY(view);
+        if(!view->referenceArtworkLoaded())QSKIP("Optional local PDF artwork is not installed");
+        QList<QGraphicsPathItem *> left,right;QGraphicsPathItem *leftArrow=nullptr,*rightArrow=nullptr;
+        for(auto *item:view->scene()->items())if(auto *part=dynamic_cast<QGraphicsPathItem *>(item)) {
+            const auto name=part->data(3).toString();
+            if(name=="left-footrest")left.append(part);
+            if(name=="right-footrest")right.append(part);
+            if(name=="left-footrest-arrow")leftArrow=part;
+            if(name=="right-footrest-arrow")rightArrow=part;
+        }
+        QCOMPARE(left.size(),3);QCOMPARE(right.size(),3);QVERIFY(leftArrow);QVERIFY(rightArrow);
+        for(auto *arrow:{leftArrow,rightArrow})
+            QVERIFY(arrow->sceneBoundingRect().height()>2*arrow->sceneBoundingRect().width());
+        for(int layer=0;layer<left.size();++layer) {
+            const auto a=left[layer]->path(),b=right[layer]->path();QCOMPARE(a.elementCount(),b.elementCount());
+            for(int i=0;i<a.elementCount();++i) {
+                QCOMPARE(a.elementAt(i).type,b.elementAt(i).type);
+                QVERIFY(qAbs(a.elementAt(i).x-b.elementAt(i).x-30)<0.001);
+                QVERIFY(qAbs(a.elementAt(i).y-b.elementAt(i).y-6)<0.001);
+            }
+        }
+        for(unsigned mask:{0u,8u,16u,24u}) {
+            view->setDisplay(mask);
+            QCOMPARE(leftArrow->isVisible(),bool(mask&16));QCOMPARE(rightArrow->isVisible(),bool(mask&8));
+            QVERIFY(view->sceneRect().contains(leftArrow->sceneBoundingRect()));
+            QVERIFY(view->sceneRect().contains(rightArrow->sceneBoundingRect()));
+        }
+    }
+    void referenceLegrestAndLengthUseDifferentMovementSymbols(){
+        SeatPanel panel;panel.setAxisDisplays({{"35",24},{"45",24},{"46",16},{"47",8}});
+        if(!panel.loadReferenceArtwork())QSKIP("Optional local PDF artwork is not installed");
+        auto *view=panel.findChild<SeatView *>();QVERIFY(view);
+        auto arrows=[&] {
+            QSet<QString> names;
+            for(auto *item:view->scene()->items())if(item->isVisible()&&item->data(3).toString().endsWith("arrow"))
+                names.insert(item->data(3).toString());
+            return names;
+        };
+        panel.setSelection(SeatAxis::Legrest);
+        QCOMPARE(arrows(),(QSet<QString>{"left-legrest-arrow","right-legrest-arrow"}));
+        panel.setSelection(SeatAxis::LegLength);
+        QCOMPARE(arrows(),(QSet<QString>{"left-legrest-arrow","right-legrest-arrow","leg-length-arrow"}));
+        panel.setSelection(SeatAxis::LeftFootplate);
+        QCOMPARE(arrows(),(QSet<QString>{"left-footrest-arrow"}));
+        panel.setSelection(SeatAxis::RightFootplate);
+        QCOMPARE(arrows(),(QSet<QString>{"right-footrest-arrow"}));
     }
     void icsCaptionUsesConfiguredTextAndNeutralOptionFallback(){
         QJsonObject labels{{"schema",2},{"modes",QJsonObject()},{"profiles",QJsonObject()},{"axes",QJsonObject()},
@@ -481,6 +605,7 @@ private slots:
     }
     void receivedFootplateSidesMatchCaptionsAndGraphicsAcrossWrap(){
         SeatPanel panel;panel.setAvailableAxes({{"32",true},{"46",true},{"47",true}});
+        panel.loadReferenceArtwork();
         panel.show();panel.setInputActive(true);QTest::qWait(20);
         auto *view=panel.findChild<SeatView *>();auto *caption=panel.findChild<QLabel *>("seatNameLabel");
         SeatingSelection selection;qint64 now=0;double leftCenter=0,rightCenter=0;
@@ -537,6 +662,63 @@ private slots:
         QVERIFY(up->isEnabled());QTest::qWait(350);
         for(int i=complete;i<input.size();++i){QCOMPARE(input[i][0].toDouble(),0.0);QCOMPARE(input[i][1].toDouble(),0.0);}
         QCOMPARE(caption->text(),QString::fromUtf8("Rücken"));
+    }
+    void drivingCursorStartsSlowlyRampsAndRestartsAfterRelease(){
+        take();auto *target=button("profileButton");target->setFocus();
+        const auto speed=control->inputLimit();
+        QTest::keyPress(target,Qt::Key_Up);QCOMPARE(control->inputY(),10);QVERIFY(control->outputY()>0);
+        QTest::qWait(350);QVERIFY(control->inputY()>10);QVERIFY(control->inputY()<25);
+        const auto before=control->inputY();
+        QKeyEvent repeat(QEvent::KeyPress,Qt::Key_Up,Qt::NoModifier,{},true);QApplication::sendEvent(target,&repeat);
+        QKeyEvent repeatRelease(QEvent::KeyRelease,Qt::Key_Up,Qt::NoModifier,{},true);QApplication::sendEvent(target,&repeatRelease);
+        QCOMPARE(control->inputY(),before);
+        QTRY_COMPARE_WITH_TIMEOUT(control->inputY(),100,5500);QCOMPARE(control->inputLimit(),speed);
+        QTest::qWait(100);QCOMPARE(control->inputY(),100);
+        QSignalSpy input(pad,&JoystickView::inputRequested);
+        QTest::keyPress(target,Qt::Key_Right);QVERIFY(!input.isEmpty());
+        const auto diagonal=input.last();QVERIFY(diagonal[0].toDouble()>0);QVERIFY(diagonal[1].toDouble()>0);
+        QVERIFY(std::hypot(diagonal[0].toDouble(),diagonal[1].toDouble())<=100.000001);
+        QTest::keyRelease(target,Qt::Key_Right);QCOMPARE(control->inputX(),0);QCOMPARE(control->inputY(),100);
+        QTest::keyRelease(target,Qt::Key_Up);QCOMPARE(control->inputY(),0);QCOMPARE(control->outputY(),0);
+        QTest::keyPress(target,Qt::Key_Down);QCOMPARE(control->inputY(),-10);
+        QTest::keyRelease(target,Qt::Key_Down);QCOMPARE(control->outputY(),0);
+        for(auto key:{Qt::Key_Left,Qt::Key_Right}) {
+            QTest::keyPress(target,key);QCOMPARE(control->inputX(),key==Qt::Key_Left?-10:10);
+            QTest::keyRelease(target,key);QCOMPARE(control->outputX(),0);
+        }
+    }
+    void drivingCursorDiagonalsRampEachDirectionAndConflictsStop(){
+        take();auto *target=button("profileButton");target->setFocus();
+        QTest::keyPress(target,Qt::Key_Up);QTest::qWait(350);const auto forward=control->inputY();
+        QTest::keyPress(target,Qt::Key_Right);QCOMPARE(control->inputX(),10);QVERIFY(control->inputY()>=forward);
+        QTest::keyRelease(target,Qt::Key_Right);QCOMPARE(control->inputX(),0);QVERIFY(control->inputY()>=forward);
+        QTest::keyPress(target,Qt::Key_Down);QCOMPARE(control->outputX(),0);QCOMPARE(control->outputY(),0);
+        QTest::keyRelease(target,Qt::Key_Down);QTest::qWait(100);QCOMPARE(control->outputY(),0);
+        QTest::keyPress(target,Qt::Key_Right);QCOMPARE(control->outputX(),0);
+        QTest::keyRelease(target,Qt::Key_Right);QTest::keyRelease(target,Qt::Key_Up);
+        QTest::keyPress(target,Qt::Key_Up);QCOMPARE(control->inputY(),10);
+        QTest::keyRelease(target,Qt::Key_Up);
+    }
+    void drivingCursorCancellationRequiresFreshPressAndLeavesEditorsAlone(){
+        take();auto *target=button("profileButton");target->setFocus();
+        QTest::keyPress(target,Qt::Key_Up);QVERIFY(control->outputY()>0);
+        QWidget other;other.show();other.activateWindow();QVERIFY(QTest::qWaitForWindowActive(&other));QTRY_COMPARE(control->outputY(),0);
+        window->activateWindow();QVERIFY(QTest::qWaitForWindowActive(window.get()));window->syncApplicationActive();
+        QKeyEvent repeat(QEvent::KeyPress,Qt::Key_Up,Qt::NoModifier,{},true);QApplication::sendEvent(target,&repeat);
+        QCOMPARE(control->outputY(),0);QTest::keyRelease(target,Qt::Key_Up);
+        QTest::keyPress(target,Qt::Key_Up);QCOMPARE(control->inputY(),10);
+        QTest::keyClick(target,Qt::Key_Escape);QCOMPARE(control->outputY(),0);
+        QApplication::sendEvent(target,&repeat);QTest::qWait(100);QCOMPARE(control->outputY(),0);
+        QTest::keyRelease(target,Qt::Key_Up);
+        QTest::keyPress(target,Qt::Key_Up);QTest::keyClick(target,Qt::Key_M);QCOMPARE(control->modeNumber(),2);QCOMPARE(control->outputY(),0);
+        QTest::keyRelease(target,Qt::Key_Up);QTest::keyClick(target,Qt::Key_M);QCOMPARE(control->modeNumber(),1);
+        QTest::keyPress(target,Qt::Key_Up,Qt::ControlModifier);QCOMPARE(control->outputY(),0);
+        QTest::keyRelease(target,Qt::Key_Up,Qt::ControlModifier);
+        QTest::keyPress(target,Qt::Key_Up);window->hide();QCOMPARE(control->outputY(),0);
+        QTest::keyRelease(target,Qt::Key_Up);window->show();window->activateWindow();QVERIFY(QTest::qWaitForWindowActive(window.get()));window->syncApplicationActive();
+        QLineEdit edit(window.get());edit.show();edit.setFocus();edit.setText("abc");edit.setCursorPosition(2);
+        QTest::keyClick(&edit,Qt::Key_Left);QCOMPARE(edit.cursorPosition(),1);QCOMPARE(control->outputX(),0);
+        QTest::keyPress(&edit,Qt::Key_Up);QCOMPARE(control->outputY(),0);QTest::keyRelease(&edit,Qt::Key_Up);
     }
     void seatingCursorKeysHoldMoveAndSelectOncePerPress(){
         QTest::mouseClick(button("profileButton"),Qt::LeftButton);take();auto *target=button("profileButton");target->setFocus();

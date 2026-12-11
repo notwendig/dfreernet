@@ -12,7 +12,10 @@ SeatPanel::SeatPanel(QWidget *parent):QWidget(parent),ui_(std::make_unique<Ui::S
     ui_->setupUi(this);
     qApp->installEventFilter(this);
     connect(qApp,&QApplication::focusChanged,this,[this](QWidget *,QWidget *now){
-        if(!cursorKeys_.isEmpty()&&!(navigation_.busy()&&now&&now->window()==window()))cancelInput();
+        // Selection temporarily disables every seat button. Losing widget
+        // focus inside the still-active window must not cancel its pulse.
+        const bool selectingHere=navigation_.busy()&&QApplication::activeWindow()==window()&&(!now||now->window()==window());
+        if(!cursorKeys_.isEmpty()&&!selectingHere)cancelInput();
     });
     for(auto *button:{ui_->seatPreviousButton,ui_->seatNextButton,ui_->seatUpButton,ui_->seatDownButton}) {
         connect(button,&QPushButton::pressed,this,[this,button]{
@@ -101,7 +104,7 @@ void SeatPanel::refresh() {
         displayName_=configuredName_.isEmpty()?text(seatAxisName(axis_)):configuredName_;
         if(configuredName_.isEmpty()&&axis_>=SeatAxis::Function5)displayName_=displayName_.arg(seatAxisCode(axis_)-0x20+1);
     }
-    ui_->seatView->setDisplay(displayPicture_);
+    ui_->seatView->setDisplay(displayPicture_,displayAxis_);
     auto name=displayAxis_==SeatAxis::Unknown?text("Waiting for seat selection"):displayName_;
     if(navigation_.failed())name+="\n"+text("Seat selection not confirmed");
     ui_->seatNameLabel->setText(name);

@@ -1,6 +1,9 @@
 #pragma once
 #include <QGraphicsView>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <QHash>
+#include <QKeySequence>
 
 class QGraphicsEllipseItem;
 namespace attendant {
@@ -11,9 +14,11 @@ public:
     void setInputActive(bool active);
     void setDisplayAxes(double x,double y);
     void setDarkTheme(bool dark);
+    void setCursorHotkeys(const QList<QKeySequence> &keys,bool enabled=true);
 signals:
     void inputRequested(double x,double y);
 protected:
+    bool eventFilter(QObject *target,QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void changeEvent(QEvent *event) override;
     bool viewportEvent(QEvent *event) override;
@@ -26,7 +31,13 @@ private:
     bool inputActive_=false,armed_=false,dark_=false;
     int touchId_=-1;
     QPointF axes_;
+    QList<QKeySequence> cursorHotkeys_;
+    QHash<int,int> cursorActions_;
+    QHash<int,qint64> cursorStarts_;
+    QElapsedTimer clock_;
+    bool hotkeysEnabled_=true,cursorBlocked_=false;
     void updateInput(const QPointF &viewportPosition);
+    void updateCursorInput();
     void cancelInput();
     void refreshColors();
 };

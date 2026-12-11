@@ -29,12 +29,12 @@ void HotkeyButton::paintEvent(QPaintEvent *event) {
     painter.setPen(option.palette.color(isEnabled()?QPalette::Active:QPalette::Disabled,QPalette::ButtonText));
     const auto label=hotkeyLabel(text(),hint_);
     QFont font=this->font();QTextLayout layout(label.text,font);
-    QTextCharFormat underlined;underlined.setFontUnderline(true);
+    QTextCharFormat underlined;underlined.setFontUnderline(label.text==text());
+    underlined.setForeground(QColor("#88cbea"));underlined.setFontWeight(QFont::Bold);
     QTextLayout::FormatRange range;range.start=label.underlineStart;range.length=label.underlineLength;range.format=underlined;
     layout.setFormats({range});QTextOption textOption;textOption.setWrapMode(QTextOption::NoWrap);layout.setTextOption(textOption);
     layout.beginLayout();auto line=layout.createLine();line.setLineWidth(area.width());layout.endLayout();
-    // These controls have short labels; retain the full hint if a custom chord
-    // is unusually wide by fitting the text instead of silently hiding it.
+    // Fit captions within the compact controls without clipping their text.
     if(line.naturalTextWidth()>area.width()) {
         const qreal factor=area.width()/line.naturalTextWidth();painter.save();
         painter.translate(area.left(),area.center().y()-line.height()/2);painter.scale(factor,1);

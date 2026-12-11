@@ -3295,5 +3295,8 @@ Hold %2 s: %3</source><translation>Kurz drücken: %1
     <message><source>Hold</source><translation>Halten</translation></message>
     <message><source>Button request sent; lamp state is not confirmed</source><translation>Tastenanforderung gesendet; Lampenzustand nicht bestätigt</translation></message>
     <message><source>Option %1</source><translation>Option %1</translation></message>
+    <message><source>Battery</source><translation>Batterie</translation></message>
+    <message><source>Battery: %1%</source><translation>Batterie: %1%</translation></message>
+    <message><source>Waiting for battery data</source><translation>Warte auf Batteriedaten</translation></message>
 </context>
 </TS>

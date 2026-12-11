@@ -4,6 +4,11 @@
 
 ## Unveröffentlicht
 
+- Gesamte BGM-Hauptoberfläche in einer gemeinsamen Qt-3D-Szene darstellen, einschließlich Joystick, Softkeys und räumlichem Sitz. Widget-Eingaben und Screenshots erhalten; Qt-3D-Abhängigkeiten für lokale Builds und CI ergänzen.
+- Sitzkamera um 40° drehen, Rücken und Sitz mit gleichmäßigem Abstand ausrichten, Kanteln um die hintere Sitzkante zeigen sowie Bewegungsrichtung und einzelne Pfeilspitzen korrigieren. Beinlänge verwendet nur Hoch-/Runter-Pfeile.
+- Schmalen zehnteiligen Batteriebalken oben zwischen Warnblink- und Lichttaste ergänzen: Rot/Gelb/Grün bis zum empfangenen Füllstand, darüber grau. PM-Prozentwerte passiv auswerten und bei veralteten Daten, Ausschalten oder Verbindungsverlust leeren.
+- Fahr-Richtungstasten mit langsam ansteigendem Ausschlag unterstützen; Sitz-Auswahltasten während der vorübergehenden Deaktivierung fokussierter Buttons erhalten. Alle Hotkey-Hinweise hellblau und fett darstellen, passende Zeichen in Wörtern unterstreichen.
+
 ## 1.5.2 — 6. Dezember 2026
 
 - Linux-BGM auf Qt Widgets/Designer und QGraphicsView umstellen: kompaktes CJSM2-Layout, senkrechte Symbol-Softkeys mit Hotkey-Hinweisen unten und gemeinsame größenveränderliche Fahr-/Sitzfläche. Aktuelle Bilder beider Ansichten in die README aufnehmen.

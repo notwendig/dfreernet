@@ -2,7 +2,16 @@
 
 [English](VALIDATION.md) | [Deutsch](VALIDATION.de.md)
 
-Stand: 6. Dezember 2026. Anwendung: dfreernet 1.5.2, natives Linux / Qt 6 mit optionalen Unterprojekten für Wine, IR-Editor und Linux-Begleitsteuerung.
+Stand: 11. Dezember 2026. Anwendung: dfreernet 1.5.2, natives Linux / Qt 6 mit optionalen Unterprojekten für Wine, IR-Editor und Linux-Begleitsteuerung.
+
+## Unveröffentlichte BGM-Oberfläche — 11. Dezember 2026
+
+Die gesamte Hauptoberfläche wird in einer gemeinsamen Qt-3D-Szene dargestellt. Offline-Aufnahmen der Fahr- und Sitzansicht wurden visuell geprüft; die öffentlichen Bilder verwenden eigene 3D-Geometrie, allgemeine Namen und einen im Test eingespeisten Batteriewert von 50 %. Der schmale Batteriebalken zeigt zehn Segmente (drei rot, vier gelb, drei grün); Segmente über dem Füllstand bleiben grau. Der periodische Prozentwert wurde im lokalen passiven Mitschnitt beobachtet. Dies bestätigt weder Batteriekapazität noch Restreichweite.
+
+Der Release-Build und alle 33 Offline-CTest-Ziele bestehen. Im ersten Sandbox-Lauf bestanden 31 Ziele; zwei durch lokale D-Bus-/Test-Socket-Sperren fehlgeschlagene Ziele bestanden beim erneuten Lauf außerhalb der Sandbox. Zusätzlich besteht die gemeinsame 3D-Renderprüfung auf einer grafikfähigen Plattform. Regressionen prüfen Batterie-Decodierung, ungültige/veraltete Daten, Ausschalten und Verbindungsverlust, Tastatureingaben, Sitz-Auswahl trotz vorübergehend deaktivierter fokussierter Buttons sowie die gemeinsame Fenstergeometrie. Private Referenzfälle bleiben bei fehlenden Fixtures übersprungen.
+
+Für diese Oberflächenänderungen wurden keine Fahr-/Sitzbewegungen ausgelöst und die laufende Live-App nicht neu gestartet. Die zuvor beobachtete CAN-Steuerungsbestätigungs-Zeitüberschreitung wird durch diese Änderungen nicht als behoben erklärt.
+
 
 ## Release 1.5.2 — 6. Dezember 2026
 
