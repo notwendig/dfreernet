@@ -8,6 +8,19 @@ using namespace attendant;
 class RemoteUiTest final:public QObject {
     Q_OBJECT
 private slots:
+    void joystickOutsidePressCannotDriveInTheOfflineRemote(){
+        RemoteClient client;RemoteWindow window(&client);client.demonstrate();window.show();window.activateWindow();QTest::qWait(80);
+        auto *pad=window.findChild<JoystickView *>();QVERIFY(pad);QVERIFY(pad->isEnabled());
+        const auto point=[&](int x,int y){return pad->mapFromScene(QPointF(x,-y));};
+        QTest::mousePress(pad->viewport(),Qt::LeftButton,Qt::NoModifier,point(110,110));
+        QCOMPARE(client.state().x,0);QCOMPARE(client.state().y,0);
+        QTest::mouseMove(pad->viewport(),point(0,70));QTest::qWait(60);
+        QCOMPARE(client.state().x,0);QCOMPARE(client.state().y,0);
+        QTest::mouseRelease(pad->viewport(),Qt::LeftButton,Qt::NoModifier,point(0,70));
+        QTest::mousePress(pad->viewport(),Qt::LeftButton,Qt::NoModifier,point(0,70));
+        QTRY_VERIFY(client.state().y>0);
+        QTest::mouseRelease(pad->viewport(),Qt::LeftButton,Qt::NoModifier,point(0,70));QTRY_COMPARE(client.state().y,0);
+    }
     void disconnectedDoesNotEnableControl(){
         RemoteClient client;RemoteWindow window(&client);window.show();
         QVERIFY(!window.findChild<QPushButton *>("takeButton")->isEnabled());

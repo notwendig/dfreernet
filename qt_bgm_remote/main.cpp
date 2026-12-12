@@ -9,7 +9,7 @@
 #include <QTimer>
 #include <QSettings>
 int main(int argc,char **argv){
-    QApplication app(argc,argv);app.setOrganizationName("LocalRNet");app.setApplicationName("bgm_remote");app.setApplicationVersion("2.0.0");
+    QApplication app(argc,argv);app.setOrganizationName("LocalRNet");app.setApplicationName("bgm_remote");app.setApplicationVersion("2.0.1");
     app.setWindowIcon(attendant::applicationIcon());
     QCommandLineParser parser;parser.addHelpOption();parser.addVersionOption();
     parser.addOption({"demo","Offline demonstration; do not open Bluetooth."});parser.addOption({"seating","Show seating in offline demonstration."});

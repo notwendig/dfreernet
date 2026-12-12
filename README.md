@@ -24,6 +24,10 @@ Most of the available evidence comes from one Permobil T5 VS. I need your suppor
 
 Please record passively with a galvanically isolated CAN interface while the wheelchair is stationary. Share only material you are entitled to share, and remove personal data before publication. Start with the hardware details and a description of the available evidence in a [GitHub issue](https://github.com/notwendig/dfreernet/issues); arrange how to exchange raw files before uploading ROM images, personal configurations or complete captures. These files should not be committed to the repository.
 
+## Version 2.0.1
+
+The driving joystick in BGM and both remotes accepts only gestures that start inside the visible circle. An outside press stays neutral until release, even if dragged inside.
+
 ## Version 2.0.0
 
 Version 2.0.0 brings a complete Qt 3D BGM interface with the editable [FreeCAD chair](cad/bgm-seat/README.md), red motion arrows and a passive battery gauge. The 15 chair solids are embedded in the application; FreeCAD is needed only to edit and regenerate the geometry. A separate [PNG-to-SVG CLI](tools/png-to-svg/README.md) traces editable vector paths with transparency. Configured seat functions, input gates and CAN acknowledgements continue to determine control availability.

@@ -10,26 +10,37 @@ import kotlin.math.*
 /** A held, single-pointer circular joystick. Every cancellation returns to neutral. */
 class JoystickView(context: Context, attrs: AttributeSet? = null): View(context,attrs) {
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-    private var pointer=-1
-    var xValue=0; private set
-    var yValue=0; private set
+    private val gesture = JoystickGesture()
+    val xValue get() = gesture.x
+    val yValue get() = gesture.y
     private val radius get()=min(width,height)*0.40f
-    fun neutral() { pointer=-1; xValue=0; yValue=0; parent?.requestDisallowInterceptTouchEvent(false); invalidate() }
+    fun neutral() {
+        gesture.cancel()
+        parent?.requestDisallowInterceptTouchEvent(false)
+        invalidate()
+    }
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) { neutral(); return false }
-        when(event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { pointer=event.getPointerId(0); parent.requestDisallowInterceptTouchEvent(true) }
-            MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> { neutral(); if(event.actionMasked==MotionEvent.ACTION_UP) performClick(); return true }
-            MotionEvent.ACTION_POINTER_UP -> if(event.getPointerId(event.actionIndex)==pointer) { neutral(); return true }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val accepted = gesture.start(
+                    event.getPointerId(0), event.x - width / 2f, height / 2f - event.y, radius
+                )
+                parent?.requestDisallowInterceptTouchEvent(accepted)
+            }
+            MotionEvent.ACTION_MOVE -> if (event.pointerCount == 1) {
+                gesture.move(event.getPointerId(0), event.x - width / 2f, height / 2f - event.y, radius)
+            } else {
+                neutral()
+            }
+            MotionEvent.ACTION_UP -> {
+                neutral()
+                performClick()
+            }
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> neutral()
         }
-        val index=event.findPointerIndex(pointer)
-        if(index<0) { neutral(); return true }
-        val dx=(event.getX(index)-width/2)/radius*100
-        val dy=(height/2-event.getY(index))/radius*100
-        val scale=max(1f,hypot(dx,dy)/100)
-        xValue=(dx/scale).roundToInt().coerceIn(-100,100)
-        yValue=(dy/scale).roundToInt().coerceIn(-100,100)
-        invalidate(); return true
+        invalidate()
+        return true
     }
     override fun performClick(): Boolean { super.performClick(); return true }
     override fun onDraw(canvas: Canvas) {

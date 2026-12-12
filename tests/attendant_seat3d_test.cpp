@@ -17,25 +17,33 @@ using namespace attendant;
 class Seat3DTest final:public QObject {
     Q_OBJECT
 private slots:
-    void bracesAreCloserAndLegrestsUseOneCenteredClockwiseArrow(){
+    void bracesAreCloserAndLegrestsUseOneCenteredDoubleEndedArrow(){
         SeatModel3D model;
         const auto entity=[&](const QString &name){return model.findChild<Qt3DCore::QEntity *>(name);};
         const auto position=[&](const QString &name){return entity(name)->componentsOfType<Qt3DCore::QTransform>().first()->translation();};
         QCOMPARE(position("leftLegSupport").x(),.28f);QCOMPARE(position("rightLegSupport").x(),-.28f);
         QCOMPARE(position("leftLegExtension").x(),.28f);QCOMPARE(position("rightLegExtension").x(),-.28f);
         QCOMPARE(position("leftFootPivot").x(),.43f);QCOMPARE(position("rightFootPivot").x(),-.43f);
-        auto *arc=entity("legrestArrow");QVERIFY(arc);QVERIFY(arc->property("singleDirection").toBool());
+        auto *arc=entity("legrestArrow");QVERIFY(arc);QVERIFY(!arc->property("singleDirection").toBool());
         QCOMPARE(arc->property("startDegrees").toFloat(),-90.f);QCOMPARE(arc->property("endDegrees").toFloat(),180.f);
         QVERIFY(qAbs(arc->property("arcRadius").toFloat()-.55f)<.00001f);
         QVERIFY(arc->findChild<Qt3DCore::QEntity *>("curvedTipPositive"));
-        QVERIFY(!arc->findChild<Qt3DCore::QEntity *>("curvedTipNegative"));
+        QVERIFY(arc->findChild<Qt3DCore::QEntity *>("curvedTipNegative"));
         QCOMPARE(position("legrestArrow").x(),0.f);
-        QCOMPARE(arc->property("rotationDirection").toString(),QString("clockwise"));
+        QCOMPARE(arc->property("rotationDirection").toString(),QString("bidirectional"));
         QCOMPARE(arc->property("sweepDegrees").toFloat(),-90.f);
         QCOMPARE(arc->property("arcSpanDegrees").toFloat(),90.f);
-        const auto tip=arc->findChild<Qt3DCore::QEntity *>("curvedTipPositive");
-        const auto direction=arc->componentsOfType<Qt3DCore::QTransform>().first()->rotation().rotatedVector(tip->property("motionDirection").value<QVector3D>());
-        QVERIFY(direction.y()>.99f);
+        const auto rotation=arc->componentsOfType<Qt3DCore::QTransform>().first()->rotation();
+        const auto verifyTip=[&](const QString &name,const QVector3D &expectedDirection,const QVector3D &expectedApex){
+            const auto tip=arc->findChild<Qt3DCore::QEntity *>(name);
+            const auto pose=tip->componentsOfType<Qt3DCore::QTransform>().first();
+            const auto direction=rotation.rotatedVector(pose->rotation().rotatedVector({0,1,0}));
+            const auto apex=rotation.rotatedVector(pose->translation())+direction*arc->property("headLength").toFloat()/2;
+            QVERIFY((direction-expectedDirection).length()<.00001f);
+            QVERIFY((apex-expectedApex).length()<.00001f);
+        };
+        verifyTip("curvedTipPositive",{0,1,0},{0,0,.55f});
+        verifyTip("curvedTipNegative",{0,0,-1},{0,-.55f,0});
         QVERIFY(qAbs(position("legrestArrow").y()-1.53f)<.00001f);
         QCOMPARE(position("legrestArrow").z(),.7f);
     }

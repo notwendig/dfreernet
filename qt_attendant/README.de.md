@@ -2,7 +2,7 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Teil von dfreernet 2.0.0. Fenster, Tray und Starter verwenden den Namen **R-Net Steuerung** und ein gemeinsames blaues Joystick-Symbol.
+Teil von dfreernet 2.0.1. Fenster, Tray und Starter verwenden den Namen **R-Net Steuerung** und ein gemeinsames blaues Joystick-Symbol.
 
 Qt-6-/C++17-Anwendung für die hier aufgezeichnete und getestete R-net-Konfiguration: Begleitgerät in Slot 0, Fahrergerät in Slot 1, PM in Slot 3 und Begleitprofil 8. Modus 1 ist Fahren, Modus 2 Sitzverstellung. Gerätebestand, Identitäten und Starttabellen kommen aus einem privaten Profil.
 
@@ -35,6 +35,8 @@ Standard: **F1–F4** für die vier Softkeys (kurz/halten), **M** nächster Modu
 **Position und Größe des Fensters bleiben gespeichert**, auch über Tray-Ausblenden und App-Neustart hinweg. Qt stellt die Geometrie auf verfügbaren Bildschirmen wieder her. Layout und Hotkeys liegen unter `bgm/ui`, die Fenstergeometrie unter `bgm/windowGeometry` in den lokalen Qt-Einstellungen (normalerweise `~/.config/LocalRNet/qt_attendant.conf`). Diese Einstellungen ändern keine Controller-Konfiguration.
 
 [Anzeige-Einstellungen](../docs/screens/attendant-settings-display-de.png) · [Hotkeys](../docs/screens/attendant-settings-hotkeys-de.png) · [Sitz-Hotkeys](../docs/screens/attendant-settings-hotkeys-seating-de.png) · [Sitzbeschriftungen](../docs/screens/attendant-settings-seat-labels-de.png)
+
+Maus- und Touchsteuerung starten nur innerhalb des sichtbaren Joystick-Kreises. Ein Druck außerhalb bleibt neutral, auch wenn der gedrückte Zeiger anschließend in den Kreis gezogen wird. Erst Loslassen und ein neuer Druck im Kreis starten eine neue Betätigung. Eine im Kreis gestartete Betätigung bleibt beim Ziehen radial auf 100 % begrenzt.
 
 ### Fahren mit den Cursortasten
 

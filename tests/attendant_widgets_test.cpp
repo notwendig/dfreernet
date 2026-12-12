@@ -28,6 +28,7 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QTouchEvent>
+#include <QMouseEvent>
 #include <QKeyEvent>
 #include <QTranslator>
 #include <QtTest>
@@ -430,6 +431,58 @@ private slots:
         release();QCOMPARE(control->outputY(),0);
         control->setAxes(0,80);QTest::mouseClick(button("speedButton"),Qt::LeftButton);
         QCOMPARE(control->outputY(),0);control->setAxes(0,0);control->setAxes(0,50);QVERIFY(control->outputY()>0);
+    }
+    void mouseMustStartInsideTheVisibleJoystickCircle(){
+        take();
+        for(const auto size:{QSize(480,510),QSize(800,550),QSize(480,800)}) {
+            window->resize(size);QTest::qWait(20);
+            for(const auto &outside:{QPointF(0,140),QPointF(140,0),QPointF(110,110),QPointF(-110,-110)}) {
+                const auto where=point(outside.x(),outside.y());QVERIFY(pad->viewport()->rect().contains(where));
+                QTest::mousePress(pad->viewport(),Qt::LeftButton,Qt::NoModifier,where);
+                QCOMPARE(control->inputX(),0);QCOMPARE(control->inputY(),0);
+                QCOMPARE(control->outputX(),0);QCOMPARE(control->outputY(),0);
+                move(0,70);QTest::qWait(60);
+                QCOMPARE(control->outputX(),0);QCOMPARE(control->outputY(),0);
+                release();
+            }
+            // The ring between full output (100) and the drawn boundary (128)
+            // is still inside the visible disk and must remain usable.
+            QTest::mousePress(pad->viewport(),Qt::LeftButton,Qt::NoModifier,point(0,120));
+            QVERIFY(control->outputY()>0);release();QCOMPARE(control->outputY(),0);
+        }
+    }
+    void touchMustStartInsideTheVisibleJoystickCircle(){
+        take();auto *device=QTest::createTouchDevice();auto *viewport=pad->viewport();
+        for(const auto size:{QSize(480,510),QSize(800,550)}) {
+            window->resize(size);QTest::qWait(20);
+            QTest::touchEvent(viewport,device).press(0,point(110,110),viewport);QTest::qWait(30);
+            QCOMPARE(control->inputX(),0);QCOMPARE(control->inputY(),0);
+            QTest::touchEvent(viewport,device).move(0,point(0,70),viewport);QTest::qWait(60);
+            QCOMPARE(control->outputX(),0);QCOMPARE(control->outputY(),0);
+            QTest::touchEvent(viewport,device).release(0,point(0,70),viewport);
+            QTest::touchEvent(viewport,device).press(0,point(0,120),viewport);QTRY_VERIFY(control->outputY()>0);
+            QTest::touchEvent(viewport,device).release(0,point(0,120),viewport);QTRY_COMPARE(control->outputY(),0);
+        }
+    }
+    void rejectedMouseCannotBorrowActiveTouch(){
+        take();
+        auto *viewport=pad->viewport();
+        auto *device=QTest::createTouchDevice();
+        const auto mouse=[&](QEvent::Type type,const QPoint &position,Qt::MouseButton button,Qt::MouseButtons buttons){
+            QMouseEvent event(type,position,viewport->mapToGlobal(position),button,buttons,Qt::NoModifier);
+            QApplication::sendEvent(viewport,&event);
+        };
+        mouse(QEvent::MouseButtonPress,point(110,110),Qt::LeftButton,Qt::LeftButton);
+        QTest::touchEvent(viewport,device).press(0,point(0,0),viewport);
+        mouse(QEvent::MouseMove,point(0,70),Qt::NoButton,Qt::LeftButton);
+        QCOMPARE(control->outputY(),0);
+        QTest::touchEvent(viewport,device).move(0,point(0,60),viewport);
+        QTRY_VERIFY(control->outputY()>0);
+        const auto touchOutput=control->outputY();
+        mouse(QEvent::MouseButtonRelease,point(0,70),Qt::LeftButton,Qt::NoButton);
+        QCOMPARE(control->outputY(),touchOutput);
+        QTest::touchEvent(viewport,device).release(0,point(0,60),viewport);
+        QTRY_COMPARE(control->outputY(),0);
     }
     void heldPointerAndNeutralStayFresh(){
         take();QTest::qWait(350);QVERIFY(control->attendantControl());

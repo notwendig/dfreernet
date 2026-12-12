@@ -4,6 +4,11 @@
 
 ## Unveröffentlicht
 
+## 2.0.1 — 13. Dezember 2026
+
+- Maus- und Touch-Gesten zum Fahren müssen in BGM und beiden Fernsteuerungen im sichtbaren Joystick-Kreis beginnen. Ein Druck außerhalb bleibt auch beim Hineinziehen neutral. Unter Qt kann die Maus eine aktive Touch-Geste weder bewegen noch beenden.
+- Den mittigen Beinstützenpfeil in der BGM-3D-Ansicht mit einer Spitze an beiden Enden darstellen.
+
 ## 2.0.0 — 12. Dezember 2026
 
 - Den editierbaren FreeCAD-Sitz als Quelle für 15 eingebettete CAD-Flächennetze verwenden. FCStd-/STEP-Dateien, Makros und Geometrie-/Bearbeitbarkeitsprüfungen bereitstellen; FreeCAD wird zur Laufzeit nicht benötigt.

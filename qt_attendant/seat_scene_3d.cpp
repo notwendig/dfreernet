@@ -167,7 +167,7 @@ void SeatModel3D::arrow(const QString &name,const QVector3D &position,const QVec
     parts_.append({entity,color,mask,role,arrowRed,arrowRed});
 }
 void SeatModel3D::curvedArrow(const QString &name,const QVector3D &centre,float radius,float middleDegrees,
-                             float halfSpanDegrees,unsigned mask,const QString &role,bool zeroBack,bool single,bool clockwise) {
+                             float halfSpanDegrees,unsigned mask,const QString &role,bool zeroBack,bool continuousClockwise) {
     const float tipLength=arrowHeadLength,shaftRadius=arrowShaftRadius;
     auto *entity=new QEntity(this);entity->setObjectName(name);
     auto *pose=transform(entity,centre);
@@ -176,34 +176,45 @@ void SeatModel3D::curvedArrow(const QString &name,const QVector3D &centre,float 
     entity->setProperty("shaftRadius",arrowShaftRadius);entity->setProperty("headLength",arrowHeadLength);
     entity->setProperty("headRadius",arrowHeadRadius);
     entity->setProperty("curved",true);entity->setProperty("arcRadius",radius);
-    const float sweepDegrees=single&&clockwise?halfSpanDegrees*2-360:halfSpanDegrees*2;
+    const float sweepDegrees=continuousClockwise?halfSpanDegrees*2-360:halfSpanDegrees*2;
     entity->setProperty("middleDegrees",middleDegrees);entity->setProperty("arcSpanDegrees",std::abs(sweepDegrees));
     entity->setProperty("sweepDegrees",sweepDegrees);
-    entity->setProperty("singleDirection",single);entity->setProperty("rotationDirection",single?(clockwise?"clockwise":"counterclockwise"):"bidirectional");entity->setProperty("startDegrees",middleDegrees-halfSpanDegrees);
+    entity->setProperty("singleDirection",false);entity->setProperty("rotationDirection","bidirectional");entity->setProperty("startDegrees",middleDegrees-halfSpanDegrees);
     entity->setProperty("endDegrees",middleDegrees+halfSpanDegrees);
     const float middle=middleDegrees*float(M_PI)/180;
     const auto point=[radius](float angle){return QVector3D(0,radius*std::sin(angle),radius*std::cos(angle));};
     Qt3DExtras::QPhongMaterial *color=nullptr;
-    for(int sign:{-1,1}) {
-        if(single&&sign<0)continue;
-        const int travelSign=single&&clockwise?-1:sign;
-        const float start=middle+(single?-halfSpanDegrees:sign*7)*float(M_PI)/180;
-        const float end=single?start+sweepDegrees*float(M_PI)/180:middle+sign*halfSpanDegrees*float(M_PI)/180;
-        const float shaftEnd=end-travelSign*tipLength/radius;
-        const int segments=single?64:16;
+    const auto addShaft=[&](float start,float end,int segments) {
         for(int i=0;i<segments;++i) {
-            const auto from=point(start+(shaftEnd-start)*i/segments),to=point(start+(shaftEnd-start)*(i+1)/segments);
+            const auto from=point(start+(end-start)*i/segments),to=point(start+(end-start)*(i+1)/segments);
             auto *shaft=new QEntity(entity);auto *mesh=new Qt3DExtras::QCylinderMesh(shaft);
             mesh->setRadius(shaftRadius);mesh->setLength((to-from).length()+.004f);mesh->setRings(2);mesh->setSlices(12);shaft->addComponent(mesh);
             auto *pose=transform(shaft,(from+to)/2);pose->setRotation(QQuaternion::rotationTo({0,1,0},(to-from).normalized()));
             auto *surface=material(shaft,arrowRed);surface->setAmbient(arrowRed.darker(150));surface->setSpecular(Qt::black);
             if(!color)color=surface;
         }
-        const QVector3D direction=travelSign*QVector3D(0,std::cos(end),-std::sin(end));
+    };
+    const auto addTip=[&](float angle,int travelSign,int sign) {
+        const QVector3D direction=travelSign*QVector3D(0,std::cos(angle),-std::sin(angle));
         auto *tip=new QEntity(entity);tip->setObjectName(sign>0?"curvedTipPositive":"curvedTipNegative");
         tip->setProperty("motionDirection",direction);tip->addComponent(curvedArrowHead(tip,tipLength));
-        auto *pose=transform(tip,point(end)-direction*tipLength/2);pose->setRotation(QQuaternion::rotationTo({0,1,0},direction));
+        auto *pose=transform(tip,point(angle)-direction*tipLength/2);pose->setRotation(QQuaternion::rotationTo({0,1,0},direction));
         auto *surface=material(tip,arrowRed);surface->setAmbient(arrowRed.darker(150));surface->setSpecular(Qt::black);
+    };
+    const float radians=float(M_PI)/180;
+    const float tipAngle=tipLength/radius;
+    if(continuousClockwise) {
+        const float start=middle-halfSpanDegrees*radians;
+        const float end=start+sweepDegrees*radians;
+        addShaft(start-tipAngle,end+tipAngle,64);
+        addTip(start,1,-1);
+        addTip(end,-1,1);
+    } else {
+        for(int sign:{-1,1}) {
+            const float end=middle+sign*halfSpanDegrees*radians;
+            addShaft(middle+sign*7*radians,end-sign*tipAngle,16);
+            addTip(end,sign,sign);
+        }
     }
     parts_.append({entity,color,mask,role,arrowRed,arrowRed});
 }
@@ -274,7 +285,7 @@ SeatModel3D::SeatModel3D(Qt3DCore::QNode *parent):QEntity(parent) {
     const float upper=supportPosition.y()+support->property("topEdge").toFloat();
     const float lower=extensionPosition.y()+extension->property("bottomEdge").toFloat();
     curvedArrow("legrestArrow",{seatPosition.x(),upper,supportPosition.z()},
-                (upper-lower)/2,45,135,24,"legrestMotion",true,true,true);
+                (upper-lower)/2,45,135,24,"legrestMotion",true,true);
     const float rear=seat->property("rearEdge").toFloat(),front=seat->property("frontEdge").toFloat();
     curvedArrow("tiltArrow",{seatPosition.x(),float(anchors.value("seatTop").toDouble())+.12f,seatPosition.z()+rear},
                 front-rear,45,45,2,{});

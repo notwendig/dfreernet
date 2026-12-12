@@ -21,7 +21,7 @@ private:
     SeatAxis axis_=SeatAxis::Unknown;
     void arrow(const QString &name,const QVector3D &position,const QVector3D &direction,unsigned mask,const QString &role,float size=0.45f);
     void curvedArrow(const QString &name,const QVector3D &centre,float radius,float middleDegrees,
-                     float halfSpanDegrees,unsigned mask,const QString &role,bool zeroBack=false,bool single=false,bool clockwise=false);
+                     float halfSpanDegrees,unsigned mask,const QString &role,bool zeroBack=false,bool continuousClockwise=false);
 };
 class SeatScene3D final : public QWidget {
     Q_OBJECT

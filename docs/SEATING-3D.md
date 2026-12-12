@@ -24,7 +24,7 @@ Fresh offline captures of the embedded FreeCAD chair. Yellow marks the selected 
 
 - Backrest: on the seated person’s left; center on the lower hinge axis; radius half the backrest length; 0° backward, 90° upward, range 0–110°.
 - Tilt/footplates: 90° arcs centered at the rear edge, starting above the middle of the front edge.
-- Legrests: 140 mm brace spacing with unchanged 215 mm footplate spacing. Exactly one centered clockwise arrow from −90° to 180°; center on the upper hinge axis, radius half the visible brace length. With 0° backward / 90° upward this is a −90° signed sweep.
+- Legrests: 140 mm brace spacing with unchanged 215 mm footplate spacing. BGM shows one centered arrow with a tip at each end of the short arc between −90° and 180°. Its center is on the upper hinge axis and its radius is half the visible brace length. The FreeCAD reference below shows the original single tip.
 - Lift and leg length: straight arrows centered above the seat or between the braces.
 
 ![FreeCAD](screens/bgm-freecad-arrows.png)

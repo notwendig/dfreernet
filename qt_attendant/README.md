@@ -2,7 +2,7 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Part of dfreernet 2.0.0. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
+Part of dfreernet 2.0.1. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
 
 Qt 6 / C++17 application for the captured and tested R-net configuration: attendant slot 0, passenger slot 1, PM slot 3 and attendant profile 8. Mode 1 is driving; mode 2 is seating. A private profile supplies device identities, expected peers and startup tables.
 
@@ -35,6 +35,8 @@ Defaults: **F1–F4** for the four softkeys (short/hold), **M** next mode, **F8*
 **Window position and size persist**, including across tray hiding and app restarts. Qt restores geometry onto available screens. Layout and hotkeys use `bgm/ui`, and geometry uses `bgm/windowGeometry` in local Qt settings (normally `~/.config/LocalRNet/qt_attendant.conf`). These preferences do not change controller configuration.
 
 [Display preferences](../docs/screens/attendant-settings-display-de.png) · [Hotkeys](../docs/screens/attendant-settings-hotkeys-de.png) · [Seat hotkeys](../docs/screens/attendant-settings-hotkeys-seating-de.png) · [Seat labels](../docs/screens/attendant-settings-seat-labels-de.png)
+
+Mouse and touch input must start inside the visible joystick circle. Pressing outside stays neutral even when the held pointer is dragged into the circle. Release and start a fresh press inside to operate the joystick. A gesture started inside retains the radial 100% limit while dragging.
 
 ### Driving with cursor keys
 

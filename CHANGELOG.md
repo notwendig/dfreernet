@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## 2.0.1 — 2026-12-13
+
+- Require mouse and touch gestures to start inside the visible driving joystick circle in BGM and both remotes. A gesture that starts outside stays neutral when dragged inside. Qt mouse events can no longer move or release an active touch gesture.
+- Add a tip to both ends of the centered legrest arrow in the BGM 3D view.
+
 ## 2.0.0 — 2026-12-12
 
 - Use the editable FreeCAD chair as the source for 15 embedded CAD surface meshes. Supply FCStd/STEP files, regeneration macros and geometry/editability checks; FreeCAD is not required at runtime.

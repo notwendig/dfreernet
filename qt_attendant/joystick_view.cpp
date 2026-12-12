@@ -10,6 +10,14 @@
 #include <cmath>
 
 namespace attendant {
+namespace {
+constexpr qreal joystickRadius=128;
+bool startsInsideJoystickCircle(const QGraphicsView *view,const QPointF &position) {
+    bool invertible=false;
+    const auto point=view->viewportTransform().inverted(&invertible).map(position);
+    return invertible&&std::hypot(point.x(),point.y())<=joystickRadius;
+}
+}
 JoystickView::JoystickView(QWidget *parent):QGraphicsView(parent) {
     auto *canvas=new QGraphicsScene(this);setScene(canvas);
     setSceneRect(-150,-150,300,300);
@@ -22,7 +30,7 @@ JoystickView::JoystickView(QWidget *parent):QGraphicsView(parent) {
     setAccessibleName(QCoreApplication::translate("RNet","Joystick"));
     setMinimumSize(180,180);
     viewport()->setAttribute(Qt::WA_AcceptTouchEvents);
-    disk_=canvas->addEllipse(-128,-128,256,256,QPen(QColor("#c7d5e8"),2));
+    disk_=canvas->addEllipse(-joystickRadius,-joystickRadius,2*joystickRadius,2*joystickRadius,QPen(QColor("#c7d5e8"),2));
     canvas->addEllipse(-64,-64,128,128,QPen(QColor("#d0dced")));
     canvas->addLine(-108,0,108,0,QPen(QColor("#d0dced")));
     canvas->addLine(0,-108,0,108,QPen(QColor("#d0dced")));
@@ -143,12 +151,15 @@ bool JoystickView::viewportEvent(QEvent *event) {
     if(event->type()==QEvent::TouchBegin || event->type()==QEvent::TouchUpdate ||
        event->type()==QEvent::TouchEnd || event->type()==QEvent::TouchCancel) {
         auto *touch=static_cast<QTouchEvent *>(event);
-        if(event->type()==QEvent::TouchEnd || event->type()==QEvent::TouchCancel || touch->points().size()!=1)cancelInput();
+        if(event->type()==QEvent::TouchEnd || event->type()==QEvent::TouchCancel || touch->points().size()!=1) {
+            if(touchId_>=0)cancelInput();
+        }
         else {
             const auto &point=touch->points().first();
             if(event->type()==QEvent::TouchBegin) {
                 cancelInput();
-                armed_=inputActive_&&isEnabled();touchId_=armed_?point.id():-1;
+                armed_=inputActive_&&isEnabled()&&startsInsideJoystickCircle(this,point.position());
+                touchId_=armed_?point.id():-1;
             }
             if(touchId_==point.id())updateInput(point.position());
         }
@@ -159,16 +170,19 @@ bool JoystickView::viewportEvent(QEvent *event) {
 }
 void JoystickView::mousePressEvent(QMouseEvent *event) {
     if(event->button()==Qt::LeftButton && inputActive_&&isEnabled()) {
+        if(touchId_>=0){event->accept();return;}
         cancelInput();
+        if(!startsInsideJoystickCircle(this,event->position())){event->accept();return;}
         armed_=true;touchId_=-1;updateInput(event->position());event->accept();
     } else event->ignore();
 }
 void JoystickView::mouseMoveEvent(QMouseEvent *event) {
-    if(armed_&&cursorActions_.isEmpty()&&event->buttons().testFlag(Qt::LeftButton))updateInput(event->position());
+    if(armed_&&touchId_<0&&cursorActions_.isEmpty()&&event->buttons().testFlag(Qt::LeftButton))
+        updateInput(event->position());
     event->accept();
 }
 void JoystickView::mouseReleaseEvent(QMouseEvent *event) {
-    if(event->button()==Qt::LeftButton&&cursorActions_.isEmpty())cancelInput();
+    if(event->button()==Qt::LeftButton&&armed_&&touchId_<0&&cursorActions_.isEmpty())cancelInput();
     event->accept();
 }
 }

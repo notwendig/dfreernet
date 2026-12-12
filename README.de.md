@@ -12,6 +12,10 @@ Experimentelle Desktopanwendung zum Lesen von R-Net-Controllerkonfigurationen, B
 
 Linux-Begleitsteuerung: [R-net-BGM-Unterprojekt](qt_attendant/README.de.md). Start ohne Optionen mit `qt_attendant/run.sh` auf `can0`; Anmeldung, Übernahme/Rückgabe, Fahr-/Sitzmodus und separate Speed-Regelung für den getesteten Gerätebestand. Nach dem Modulstart automatisch die Controllerkonfiguration lesen und deren Profil-, Modus- und Sitzachsennamen anzeigen.
 
+## Version 2.0.1
+
+Der Fahr-Joystick in BGM und beiden Fernsteuerungen reagiert nur auf Gesten, die im sichtbaren Kreis beginnen. Ein Druck außerhalb bleibt bis zum Loslassen neutral, auch beim Hineinziehen.
+
 ## Version 2.0.0
 
 Version 2.0.0 ergänzt die vollständige BGM-Oberfläche in Qt 3D mit dem bearbeitbaren [FreeCAD-Sitz](cad/bgm-seat/README.de.md), roten Bewegungspfeilen und passiver Batterieanzeige. Die 15 Sitzkörper sind in der Anwendung eingebettet; FreeCAD wird nur zum Bearbeiten und erneuten Export benötigt. Ein separates [PNG-zu-SVG-Werkzeug](tools/png-to-svg/README.md) erzeugt editierbare Vektorpfade mit Transparenz. Konfigurierte Sitzfunktionen, Eingabesperren und CAN-Bestätigungen bestimmen weiterhin die Bedienfreigabe.
