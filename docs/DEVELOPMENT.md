@@ -4,7 +4,7 @@
 
 ## Build and run
 
-The supported development frontend is native Linux, C++17, CMake 3.21+, Ninja, Python 3, zlib development files and Qt 6.10+ (Widgets, Sql, DBus, Bluetooth, 3DCore, 3DRender, 3DExtras, LinguistTools; Test for tests). No additional network services are required at runtime. Qt 6.11.2 is installed on the current development host. The shared desktop chair renderer requires Qt 3D (`qt6-qt3d-devel` on Fedora), including in headless builds.
+The supported development frontend is native Linux, C++17, CMake 3.21+, Ninja, Python 3, zlib development files and Qt 6.10+ (Widgets, Sql, DBus, Bluetooth, 3DCore, 3DRender, 3DExtras, LinguistTools; Test for tests). No additional network services are required at runtime. Qt 6.11.3 is installed on the current development host. The shared desktop chair renderer requires Qt 3D (`qt6-qt3d-devel` on Fedora), including in headless builds.
 
 ```bash
 scripts/build.sh
@@ -44,7 +44,7 @@ RND imports create new database files using a transaction and readback checks; e
 
 ## Preferences and translation
 
-Application identity: `LocalRNet` / `dfreernet`, version 1.5.2. Qt QSettings stores preferences in the platform-native location (normally `$XDG_CONFIG_HOME/LocalRNet/dfreernet.conf` on Linux). On first use of the new name, existing `LocalRNet` / `R-net Qt` keys are copied only if the new store is empty. The old store is left intact. Other persisted paths remain intact; default application-local paths use the new application name.
+Application identity: `LocalRNet` / `dfreernet`, version 2.0.0. Qt QSettings stores preferences in the platform-native location (normally `$XDG_CONFIG_HOME/LocalRNet/dfreernet.conf` on Linux). On first use of the new name, existing `LocalRNet` / `R-net Qt` keys are copied only if the new store is empty. The old store is left intact. Other persisted paths remain intact; default application-local paths use the new application name.
 
 English (US) is the source language; German uses a compiled Qt `.qm` resource. Add translated strings with the existing `RNet` context, preserve placeholders, update the `.ts` catalog and run translation tests. Qt standard widgets use the installed Qt German translations.
 
@@ -60,7 +60,7 @@ scripts/test.sh
 QT_QPA_PLATFORM=offscreen build/RELEASE/rnet_preferences_test heartbeatConsumesSharedFrames
 ```
 
-Do not point integration tests at a live CAN interface. Standard checks run offline. Release 1.5.2 registers 32 offline test targets without optional fixture-dependent targets. Additional cases are enabled when private fixtures are available. Visual changes should include Qt screenshots; tests already capture settings and startup layouts into `analysis/`. Physical access requires a stationary wheelchair and an explicitly authorized operation. Never infer a write authorization from a code change request.
+Do not point integration tests at a live CAN interface. Standard checks run offline. Release 2.0.0 registers 33 offline test targets without optional fixture-dependent targets. Additional cases are enabled when private fixtures are available. Visual changes should include Qt screenshots; tests already capture settings and startup layouts into `analysis/`. Physical access requires a stationary wheelchair and an explicitly authorized operation. Never infer a write authorization from a code change request.
 
 ## Local artifacts and recovery
 

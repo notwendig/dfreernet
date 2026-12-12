@@ -2,7 +2,7 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Part of dfreernet 1.5.2.
+Part of dfreernet 2.0.0.
 
 A standalone Qt Widgets editor for local R-net `.RnIR3` menus and Pronto Hex
 signals. It opens no CAN interface and has no controller read/write command.

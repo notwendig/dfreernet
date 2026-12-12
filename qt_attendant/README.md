@@ -2,7 +2,7 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Part of dfreernet 1.5.2. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
+Part of dfreernet 2.0.0. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
 
 Qt 6 / C++17 application for the captured and tested R-net configuration: attendant slot 0, passenger slot 1, PM slot 3 and attendant profile 8. Mode 1 is driving; mode 2 is seating. A private profile supplies device identities, expected peers and startup tables.
 
@@ -19,7 +19,7 @@ Supported softkey functions are lighting/left indicator/right indicator/hazards,
 
 The layout remains editable in Designer. The default artwork is independently drawn; optional local guide artwork is described below. Reference: [Permobil assignable buttons and softkeys](https://cdn2.hubspot.net/hubfs/7368006/Academy/Content/PDF/Assignable%20buttons%20Quick%20start.pdf).
 
-[Driving](../docs/screens/attendant-cjsm2-drive-de.png) · [Seating](../docs/screens/attendant-cjsm2-seating-de.png) — offline examples with generic names, not a hardware validation.
+[Driving](../docs/screens/attendant-gui3d-drive.png) · [Seating](../docs/screens/attendant-gui3d-seat.png) — offline examples with generic names, not a hardware validation.
 
 ### Compact layout, menu and hotkeys
 
@@ -41,6 +41,10 @@ Defaults: **F1–F4** for the four softkeys (short/hold), **M** next mode, **F8*
 In driving mode, ↑/↓ move forward/backward and ←/→ steer left/right. Each direction starts at 10% joystick travel and ramps evenly to 100% over five seconds while held. Steering and forward/backward input can be combined, with total travel bounded radially at 100%. The configured driving speed remains unchanged. Releasing a key immediately stops that direction; a fresh press starts slowly again. Opposite keys neutralize input until all direction keys are released. Escape, focus loss, hiding and mode changes also neutralize input. The configured seat direction hotkeys control the corresponding driving directions in driving mode; disabled hotkeys, dialogs and editable fields remain excluded.
 
 ## Complete interface in Qt 3D
+
+All movement arrows are red and use the lift arrow’s thickness. Lift and leg length are centered. Tilt and footplates use rear-edge 90° arcs. The backrest arc is on the seated person’s left, has radius half the backrest length and uses 0° backward / 90° upward over 0–110°. Narrower braces share one centered clockwise legrest arrow from −90° to 180° (a −90° signed sweep with this angle convention). [All current seat views](../docs/SEATING-3D.md).
+
+The chair now uses the 15 actual solids from the [editable FreeCAD model](../cad/bgm-seat/README.md). The verified `assets/bgm-seat.json` export contains smooth surface meshes, local placements and joint groups from the FCStd file. It is embedded as a Qt resource; FreeCAD is needed only to regenerate the export, not to start the BGM. Selection masks, gray/yellow highlighting, movement arrows and input gates are retained.
 
 [Driving view](../docs/screens/attendant-gui3d-drive.png) · [Seating view](../docs/screens/attendant-gui3d-seat.png)
 
@@ -67,7 +71,7 @@ scripts/build.sh
 
 The importer verifies the reference PDF hash and extracts four original images using Poppler `pdfimages`. Chair components are vectorized into smooth Bezier contours with separate shading layers. Backrest, seat, left/right footrests and direction arrows are exported as individual SVGs and assembled SVG views; the app draws those same paths directly with Qt, without raster chair sprites. Importing also requires `potrace`, Pillow, NumPy, SciPy and fontTools. `ATTENDANT_ARTWORK_PYTHON` selects the Python interpreter used for this step. Generated artwork and its source manifest live under `build/RELEASE/attendant-seating-artwork/`, outside Git; a local install includes that optional directory. These reference images remain third-party material outside the original-code license. Without the optional artwork the independent vector chair remains available. `RNET_SEATING_ARTWORK` can point to an imported directory at runtime.
 
-The Linux BGM composes the source chair's gray and yellow parts according to the confirmed picture mask, including the individual footplates. The footplates form a complete matching pair, both facing forward in parallel and offset along the seat's perspective, with vertical up/down folding arrows below each highlighted plate. Left/right refers to the seated person's perspective. Legrests use the Axis 4 movement symbols; leg length additionally shows the vertical extension arrow from Axis 14. Symbols follow the confirmed seat function, while the received picture mask still controls highlighted body parts and movement eligibility. Printed battery bars, English example labels and memory captions are excluded. The caption uses the actual configured axis name. ICS options without a stored name display neutral **Option 1–4**, not the physical-function names printed in the guide. Availability and motion gating are unchanged. This local setup has the supplied guide enabled; its PDF-derived screenshot remains in the private analysis output. The documentation screenshots above show the independent vector fallback.
+The Linux BGM composes the source chair's gray and yellow parts according to the confirmed picture mask, including the individual footplates. The footplates form a complete matching pair, both facing forward in parallel and offset along the seat's perspective, with vertical up/down folding arrows below each highlighted plate. Left/right refers to the seated person's perspective. Legrests use the Axis 4 movement symbols; leg length additionally shows the vertical extension arrow from Axis 14. Symbols follow the confirmed seat function, while the received picture mask still controls highlighted body parts and movement eligibility. Printed battery bars, English example labels and memory captions are excluded. The caption uses the actual configured axis name. ICS options without a stored name display neutral **Option 1–4**, not the physical-function names printed in the guide. Availability and motion gating are unchanged. This local setup has the supplied guide enabled; its PDF-derived screenshot remains in the private analysis output. The screenshots in this optional 2D section are historical fallback views; the current 3D views are linked above.
 
 ## Start without options
 

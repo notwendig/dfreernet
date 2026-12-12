@@ -1,0 +1,41 @@
+from pathlib import Path
+import math
+import time
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore
+from pivy import coin
+folder = Path(__file__).resolve().parent / 'output'
+(folder / 'view-start.txt').write_text('started')
+try:
+    doc = next((d for d in App.listDocuments().values() if d.FileName == str(folder / 'BGM-Sitz.FCStd')), None)
+    if doc is None:
+        doc = App.openDocument(str(folder / 'BGM-Sitz.FCStd'))
+    App.setActiveDocument(doc.Name)
+    view = Gui.activeDocument().activeView()
+    yaw = math.radians(40)
+    z = App.Vector(math.sin(yaw), -math.cos(yaw), 2.38 / 7.67)
+    z.normalize()
+    x = App.Vector(0, 0, 1).cross(z)
+    x.normalize()
+    view.setCameraOrientation(App.Rotation(x, z.cross(x), z, 'ZXY').Q)
+    for _ in range(5):
+        Gui.updateGui()
+        QtCore.QCoreApplication.processEvents()
+        time.sleep(0.1)
+    node = view.getCameraNode()
+    centre = App.Vector(0, 30, 470)
+    position = centre + view.getCameraOrientation().multVec(App.Vector(0, 0, 1800))
+    node.position = (position.x, position.y, position.z)
+    node.focalDistance = 1800.0
+    node.height = 1200.0
+    node.nearDistance = 10.0
+    node.farDistance = 10000.0
+    view.redraw()
+    view.saveImage(str(folder / 'BGM-Sitz.png'), 1000, 1000, 'White')
+    doc.save()
+    (folder / 'view-check.txt').write_text(view.getCamera())
+except Exception:
+    import traceback
+    (folder / 'gui-error.txt').write_text(traceback.format_exc())
+    raise

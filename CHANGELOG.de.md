@@ -4,6 +4,13 @@
 
 ## Unveröffentlicht
 
+## 2.0.0 — 12. Dezember 2026
+
+- Den editierbaren FreeCAD-Sitz als Quelle für 15 eingebettete CAD-Flächennetze verwenden. FCStd-/STEP-Dateien, Makros und Geometrie-/Bearbeitbarkeitsprüfungen bereitstellen; FreeCAD wird zur Laufzeit nicht benötigt.
+- Alle Bewegungspfeile rot und mit Lift-Schaft-/Spitzenstärke darstellen. Lift/Beinlänge mittig, Kanteln/Fußablagen als Viertelkreise um die Hinterkante, Rücken links aus Sitzperspektive mit Radius halbe Rückenlänge und 0–110°. Engere Streben und genau einen mittigen Beinstützenpfeil im Uhrzeigersinn verwenden.
+- Wiederverwendbares VTracer-PNG-zu-SVG-CLI mit rekursiver Verarbeitung, Vektor-Transparenzmasken, Farb-/Glättungs-/Detailparametern, atomarer Ausgabe und unabhängigen Inkscape-Prüfungen ergänzen.
+- Deutsch-/englischsprachige Dokumentation und Offline-Bildergalerien erneuern. Native Anwendungen und Android auf 2.0.0 setzen (Android-versionCode 3).
+
 - Gesamte BGM-Hauptoberfläche in einer gemeinsamen Qt-3D-Szene darstellen, einschließlich Joystick, Softkeys und räumlichem Sitz. Widget-Eingaben und Screenshots erhalten; Qt-3D-Abhängigkeiten für lokale Builds und CI ergänzen.
 - Sitzkamera um 40° drehen, Rücken und Sitz mit gleichmäßigem Abstand ausrichten, Kanteln um die hintere Sitzkante zeigen sowie Bewegungsrichtung und einzelne Pfeilspitzen korrigieren. Beinlänge verwendet nur Hoch-/Runter-Pfeile.
 - Schmalen zehnteiligen Batteriebalken oben zwischen Warnblink- und Lichttaste ergänzen: Rot/Gelb/Grün bis zum empfangenen Füllstand, darüber grau. PM-Prozentwerte passiv auswerten und bei veralteten Daten, Ausschalten oder Verbindungsverlust leeren.

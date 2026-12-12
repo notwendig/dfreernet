@@ -24,17 +24,19 @@ Most of the available evidence comes from one Permobil T5 VS. I need your suppor
 
 Please record passively with a galvanically isolated CAN interface while the wheelchair is stationary. Share only material you are entitled to share, and remove personal data before publication. Start with the hardware details and a description of the available evidence in a [GitHub issue](https://github.com/notwendig/dfreernet/issues); arrange how to exchange raw files before uploading ROM images, personal configurations or complete captures. These files should not be committed to the repository.
 
-## Version 1.5.2
+## Version 2.0.0
 
-Version 1.5.2 updates [R-Net Control, the Linux attendant emulator](qt_attendant/README.md), with a compact CJSM2-style interface, equally sized driving/seating views, configurable hotkeys and seating labels, and saved window geometry. Seating availability and yellow highlights follow the actual configuration and confirmed CAN display transactions. Reconnect to a running system can read the verified CJSM2 EEPROM registration fields.
+Version 2.0.0 brings a complete Qt 3D BGM interface with the editable [FreeCAD chair](cad/bgm-seat/README.md), red motion arrows and a passive battery gauge. The 15 chair solids are embedded in the application; FreeCAD is needed only to edit and regenerate the geometry. A separate [PNG-to-SVG CLI](tools/png-to-svg/README.md) traces editable vector paths with transparency. Configured seat functions, input gates and CAN acknowledgements continue to determine control availability.
 
 **Normal app startup now requests control once in the last confirmed driving/seating mode after verified registration and a complete configuration read.** Return, suspension and failures never trigger automatic retries. Closing the window hides it in the tray; fully exit through the tray context menu. A private enrollment profile is required and is not distributed. **The original BGM must be disconnected from the R-net bus before starting the emulator and remain disconnected throughout its operation.** See the [changelog](CHANGELOG.md) and [validation status](docs/VALIDATION.md) for the tested scope. Galvanic isolation remains required; Raspberry Pi hardware has not been separately validated. The newly discussed ESP32 hardware is not integrated or validated yet.
 
 | BGM: Driving | BGM: Seating |
 | --- | --- |
-| ![R-Net Control: driving](docs/screens/attendant-cjsm2-drive-de.png) | ![R-Net Control: seating](docs/screens/attendant-cjsm2-seating-de.png) |
+| ![R-Net Control: driving](docs/screens/attendant-gui3d-drive.png) | ![R-Net Control: seating](docs/screens/attendant-gui3d-seat.png) |
 
-Current offline views with generic names and independently drawn vector artwork, using the same window size. Screenshots show the German UI.
+Current offline Qt 3D views with generic names and an injected 50% battery sample, using the same window size. The images demonstrate rendering, not physical control. The chair dimensions are illustrative.
+
+[All current seating functions](docs/SEATING-3D.md)
 
 ### Factory support since 1.4.1
 
@@ -66,7 +68,7 @@ Main window with the parameter table and access levels:
 
 ## Quick start
 
-Requires Linux, a C++17 compiler, CMake 3.21+, Ninja, Python 3, zlib development files, Qt 6.10+ Widgets/Sql/DBus/Bluetooth/LinguistTools/3DCore/3DRender/3DExtras and Qt Test for the default test build. The development machine currently uses Qt 6.11.2. For controller access, follow [Connecting a wheelchair to a computer or Raspberry Pi](#connecting-a-wheelchair-to-a-computer-or-raspberry-pi) below.
+Requires Linux, a C++17 compiler, CMake 3.21+, Ninja, Python 3, zlib development files, Qt 6.10+ Widgets/Sql/DBus/Bluetooth/LinguistTools/3DCore/3DRender/3DExtras and Qt Test for the default test build. The development machine currently uses Qt 6.11.3. For controller access, follow [Connecting a wheelchair to a computer or Raspberry Pi](#connecting-a-wheelchair-to-a-computer-or-raspberry-pi) below.
 
 ```bash
 scripts/build.sh

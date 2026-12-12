@@ -1,0 +1,6 @@
+{
+  "solids": 15,
+  "scale_change": "passed",
+  "tilt_and_foot_joints": "passed",
+  "step_roundtrip": "passed"
+}

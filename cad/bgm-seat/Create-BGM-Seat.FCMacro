@@ -1,0 +1,14 @@
+# Run this macro in FreeCAD to regenerate the complete editable chair.
+from pathlib import Path
+import runpy
+import FreeCAD as App
+import FreeCADGui as Gui
+
+here = Path(__file__).resolve().parent
+try:
+    runpy.run_path(str(here / 'create_bgm_seat.py'))
+    runpy.run_path(str(here / 'Render-BGM-Seat.FCMacro'))
+except Exception:
+    import traceback
+    (here / 'output' / 'gui-error.txt').write_text(traceback.format_exc())
+    raise

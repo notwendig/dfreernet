@@ -2,7 +2,7 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Teil von dfreernet 1.5.2. Fenster, Tray und Starter verwenden den Namen **R-Net Steuerung** und ein gemeinsames blaues Joystick-Symbol.
+Teil von dfreernet 2.0.0. Fenster, Tray und Starter verwenden den Namen **R-Net Steuerung** und ein gemeinsames blaues Joystick-Symbol.
 
 Qt-6-/C++17-Anwendung für die hier aufgezeichnete und getestete R-net-Konfiguration: Begleitgerät in Slot 0, Fahrergerät in Slot 1, PM in Slot 3 und Begleitprofil 8. Modus 1 ist Fahren, Modus 2 Sitzverstellung. Gerätebestand, Identitäten und Starttabellen kommen aus einem privaten Profil.
 
@@ -19,7 +19,7 @@ Unterstützte Softkey-Funktionen sind Licht/Blinker links/Blinker rechts/Warnbli
 
 Das Layout bleibt in Designer bearbeitbar. Die Standardgrafik ist eigenständig gezeichnet; die optionale lokale Handbuchgrafik ist unten beschrieben. Vorlage: [Permobil – Assignable buttons and softkeys](https://cdn2.hubspot.net/hubfs/7368006/Academy/Content/PDF/Assignable%20buttons%20Quick%20start.pdf).
 
-[Fahren](../docs/screens/attendant-cjsm2-drive-de.png) · [Sitzverstellung](../docs/screens/attendant-cjsm2-seating-de.png) — Offline-Beispiele mit allgemeinen Namen, keine Hardwareprüfung.
+[Fahren](../docs/screens/attendant-gui3d-drive-de.png) · [Sitzverstellung](../docs/screens/attendant-gui3d-seat-de.png) — Offline-Beispiele mit allgemeinen Namen, keine Hardwareprüfung.
 
 ### Kompaktes Layout, Menü und Hotkeys
 
@@ -42,7 +42,11 @@ Im Fahrmodus steuern ↑/↓ vorwärts/rückwärts und ←/→ links/rechts. Jed
 
 ## Gesamte Bedienoberfläche mit Qt 3D
 
-[Fahransicht](../docs/screens/attendant-gui3d-drive.png) · [Sitzansicht](../docs/screens/attendant-gui3d-seat.png)
+Alle Bewegungspfeile sind rot und haben die Lift-Stärke. Lift und Beinlänge stehen mittig. Kanteln und Fußablagen verwenden 90°-Bögen um die Hinterkante. Der Rückenbogen liegt links aus Sitzperspektive, mit Radius halbe Rückenlänge und 0° hinten / 90° oben im Bereich 0–110°. Engere Streben erhalten einen gemeinsamen mittigen Pfeil im Uhrzeigersinn von −90° nach 180° (bei dieser Winkeldefinition −90° Drehweg). [Alle aktuellen Sitzansichten](../docs/SEATING-3D.de.md).
+
+Der Sitz verwendet jetzt die 15 tatsächlichen Volumenkörper aus dem [bearbeitbaren FreeCAD-Modell](../cad/bgm-seat/README.de.md). Der geprüfte Export `assets/bgm-seat.json` enthält geglättete Flächennetze, lokale Positionen und Gelenkgruppen aus der FCStd-Datei. Er wird als Qt-Ressource eingebettet; FreeCAD ist nur zum erneuten Export erforderlich, nicht beim Start des BGM. Auswahlmasken, graue/gelbe Hervorhebungen, Bewegungspfeile und Eingabesperren bleiben erhalten.
+
+[Fahransicht](../docs/screens/attendant-gui3d-drive-de.png) · [Sitzansicht](../docs/screens/attendant-gui3d-seat-de.png)
 
 Oben zwischen den seitlichen Tasten zeigt ein schmaler zehnteiliger Batteriebalken den Ladezustand im Fahr- und Sitzmodus. Drei rote, vier gelbe und drei grüne Segmente bilden die Skala; Segmente oberhalb des Füllstands sind grau. Der Prozentwert bleibt im Tooltip und für Screenreader verfügbar. Die Anzeige liest ausschließlich den periodischen PM-Frame `1C0C0300` (ein Byte, 0–100 %) des lokal geprüften Powermoduls in Slot 3. Sie sendet keine Batterieabfragen und schätzt keinen Ladezustand aus anderen Messwerten. Nach fünf Sekunden ohne gültigen Wert sowie bei System-Aus oder Verbindungsverlust werden alle Segmente grau statt einen alten Ladezustand anzuzeigen. Im Offlinebetrieb bleibt der Wert ohne eingespeiste Testdaten unbekannt.
 
@@ -67,7 +71,7 @@ scripts/build.sh
 
 Der Import prüft den PDF-Hash und extrahiert vier Originalbilder mit Poppler `pdfimages`. Die Sitzelemente werden mit geglätteten Bézier-Konturen und getrennten Schattierungen vektorisiert. Rücken, Sitz, linke/rechte Fußablage und Richtungspfeile liegen als einzelne SVGs sowie als zusammengesetzte SVG-Ansichten vor; die App zeichnet dieselben Pfade direkt mit Qt und verwendet dafür keine Pixelbilder. Der Import benötigt zusätzlich `potrace` sowie Pillow, NumPy, SciPy und fontTools. Mit `ATTENDANT_ARTWORK_PYTHON` lässt sich der dafür verwendete Python-Interpreter wählen. Grafiken und Herkunftsmanifest liegen unter `build/RELEASE/attendant-seating-artwork/` außerhalb von Git; eine lokale Installation übernimmt dieses optionale Verzeichnis. Diese Referenzbilder bleiben Fremdmaterial außerhalb der Lizenz für den eigenen Code. Ohne die optionalen Bilder steht die eigenständige Vektorgrafik zur Verfügung. `RNET_SEATING_ARTWORK` kann zur Laufzeit auf ein importiertes Verzeichnis zeigen.
 
-Das Linux-BGM setzt graue und gelbe Teile der Vorlage anhand der bestätigten Zeichenmaske zusammen, einschließlich der einzelnen Fußablagen. Die Fußablagen werden als vollständiges, gleich geformtes Paar, parallel nach vorn ausgerichtet aufgebaut; Senkrechte Pfeile für das Auf-/Abklappen erscheinen unter der jeweils hervorgehobenen Ablage. Links/rechts bezieht sich auf die sitzende Person. Beinstützen verwenden die Bewegungssymbole aus Axis 4, Beinlänge zusätzlich den senkrechten Längenpfeil aus Axis 14. Diese Symbole richten sich nach der bestätigten Sitzfunktion; die empfangene Zeichenmaske bestimmt weiterhin die gelb hervorgehobenen Körperteile und die Bewegungsfreigabe. Gedruckte Batteriebalken, englische Beispielnamen und Speicherbeschriftungen werden ausgeblendet. Unter dem Bild steht der tatsächliche konfigurierte Achsenname. ICS-Optionen ohne gespeicherten Namen erscheinen neutral als **Option 1–4**, nicht mit den mechanischen Beispielnamen aus der PDF. Verfügbarkeit und Bewegungsfreigabe bleiben unverändert. Lokal ist die angegebene PDF bereits eingerichtet; die daraus erzeugte Vorschau liegt im privaten Analyseverzeichnis. Die obigen Dokumentationsbilder zeigen die eigenständige Vektorgrafik als Rückfallansicht.
+Das Linux-BGM setzt graue und gelbe Teile der Vorlage anhand der bestätigten Zeichenmaske zusammen, einschließlich der einzelnen Fußablagen. Die Fußablagen werden als vollständiges, gleich geformtes Paar, parallel nach vorn ausgerichtet aufgebaut; Senkrechte Pfeile für das Auf-/Abklappen erscheinen unter der jeweils hervorgehobenen Ablage. Links/rechts bezieht sich auf die sitzende Person. Beinstützen verwenden die Bewegungssymbole aus Axis 4, Beinlänge zusätzlich den senkrechten Längenpfeil aus Axis 14. Diese Symbole richten sich nach der bestätigten Sitzfunktion; die empfangene Zeichenmaske bestimmt weiterhin die gelb hervorgehobenen Körperteile und die Bewegungsfreigabe. Gedruckte Batteriebalken, englische Beispielnamen und Speicherbeschriftungen werden ausgeblendet. Unter dem Bild steht der tatsächliche konfigurierte Achsenname. ICS-Optionen ohne gespeicherten Namen erscheinen neutral als **Option 1–4**, nicht mit den mechanischen Beispielnamen aus der PDF. Verfügbarkeit und Bewegungsfreigabe bleiben unverändert. Lokal ist die angegebene PDF bereits eingerichtet; die daraus erzeugte Vorschau liegt im privaten Analyseverzeichnis. Die Bilder dieses optionalen 2D-Abschnitts zeigen frühere Rückfallansichten; die aktuellen 3D-Bilder sind oben verlinkt.
 
 ## Start ohne Optionen
 

@@ -19,10 +19,9 @@ private:
     QList<Part> parts_;
     unsigned mask_=~0u;
     SeatAxis axis_=SeatAxis::Unknown;
-    void box(const QString &name,const QVector3D &size,const QVector3D &position,unsigned mask,
-             const QString &role={},Qt3DCore::QEntity *parent=nullptr,bool seam=false);
     void arrow(const QString &name,const QVector3D &position,const QVector3D &direction,unsigned mask,const QString &role,float size=0.45f);
-    void tiltArrow(const QVector3D &rearEdge,float seatDepth);
+    void curvedArrow(const QString &name,const QVector3D &centre,float radius,float middleDegrees,
+                     float halfSpanDegrees,unsigned mask,const QString &role,bool zeroBack=false,bool single=false,bool clockwise=false);
 };
 class SeatScene3D final : public QWidget {
     Q_OBJECT

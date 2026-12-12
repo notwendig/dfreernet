@@ -2,9 +2,22 @@
 
 [English](VALIDATION.md) | [Deutsch](VALIDATION.de.md)
 
-Status: 11 December 2026. Application: dfreernet 1.5.2, native Linux / Qt 6 with optional Wine, IR editor and Linux attendant subprojects.
+Status: 12 December 2026. Application: dfreernet 2.0.0, native Linux / Qt 6 with optional Wine, IR editor and Linux attendant subprojects.
 
-## Unreleased BGM interface — 11 December 2026
+## Release 2.0.0 — 12 December 2026
+
+The Release build passes all 33 native CTest targets. The sandbox run passed 31; the D-Bus sleep-inhibitor and local-socket system-timer tests passed when rerun outside the sandbox (1.24 s together). The nine-result Qt 3D model suite covers CAD-source SHA256 matching, normals, highlights, narrower braces and the final red-arrow geometry/directions. The dedicated graphical GUI capture check passes on a graphics-capable platform. Optional private fixtures still skip when absent.
+
+The PNG-to-SVG tool passes seven integration tests, including independent Inkscape rendering of partial transparency, color preservation, Bézier simplification, speckle removal, recursive paths and non-overwriting behavior. FreeCAD validators reopen the 15-solid base chair and the 28-solid variant with 13 red arrow solids; scaling, hinge directions, native feature edits and STEP round trips pass. Chair dimensions are illustrative.
+
+Android 2.0.0 (versionCode 3) passes six JVM tests, `lintDebug` and `assembleDebug` offline with the existing Android Studio JDK/SDK. No APK installation, Bluetooth pairing or physical control test was performed. All four native application binaries report version 2.0.0.
+
+Fresh English/German driving and seating images and the complete function gallery are captured from this build. The battery sample is injected as 50% in the offline test; no charge value is invented in the live application. The pictures use generic names and the project's CAD geometry. No live BGM restart, CAN commands or driving/seating movement was requested for this release. The earlier CAN control-confirmation timeout is not claimed to be fixed.
+
+
+## Qt 3D development baseline — 11 December 2026
+
+The seating view subsequently uses the 15 bodies from the editable FCStd file. An embedded export with 15,780 triangles replaces the procedural cushion geometry. The 3D model test passes CAD-source SHA256 matching, finite coordinates, surface normals, parallel footplates and function highlighting. The shared GUI rendering check and targeted battery, seating-keyboard and layout checks pass; the updated offline seating capture was inspected visually. This change did not access CAN or restart the running BGM app.
 
 The complete main interface renders in a shared Qt 3D scene. Offline driving and seating captures were inspected visually; public images use original 3D geometry, generic names and a battery value of 50% injected by the test. The slim battery bar has ten segments (three red, four yellow, three green); segments above the charge level remain gray. The periodic percentage was observed in the local passive capture. This does not establish battery capacity or remaining range.
 

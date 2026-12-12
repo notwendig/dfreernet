@@ -1,0 +1,35 @@
+# Generate all 16 arrows in red, preserving the original chair source file.
+from pathlib import Path
+import runpy
+import math
+import time
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore
+from pivy import coin
+
+here = Path(__file__).resolve().parent
+try:
+    runpy.run_path(str(here / 'add_movement_arrows.py'))
+    doc = App.activeDocument()
+    view = Gui.activeDocument().activeView()
+    yaw = math.radians(40)
+    z = App.Vector(math.sin(yaw), -math.cos(yaw), 2.38 / 7.67);z.normalize()
+    x = App.Vector(0, 0, 1).cross(z);x.normalize()
+    view.setCameraOrientation(App.Rotation(x, z.cross(x), z, 'ZXY').Q)
+    for _ in range(5):
+        Gui.updateGui();QtCore.QCoreApplication.processEvents();time.sleep(.1)
+    node = view.getCameraNode()
+    centre = App.Vector(-50, 0, 430)
+    position = centre + view.getCameraOrientation().multVec(App.Vector(0, 0, 2000))
+    node.position = (position.x, position.y, position.z)
+    node.focalDistance = 2000.0;node.height = 1400.0
+    node.nearDistance = 10.0;node.farDistance = 10000.0
+    view.redraw()
+    view.saveImage(str(here / 'output/BGM-Sitz-mit-Pfeilen.png'), 1200, 1200, 'White')
+    doc.save()
+    (here / 'output/arrows-gui-check.txt').write_text('Saved with red arrow colors and camera')
+except Exception:
+    import traceback
+    (here / 'output/arrows-gui-error.txt').write_text(traceback.format_exc())
+    raise

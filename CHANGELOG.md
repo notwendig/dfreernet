@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+## 2.0.0 — 2026-12-12
+
+- Use the editable FreeCAD chair as the source for 15 embedded CAD surface meshes. Supply FCStd/STEP files, regeneration macros and geometry/editability checks; FreeCAD is not required at runtime.
+- Standardize all movement arrows in red with lift-sized shafts and heads. Center lift/leg-length hints, use rear-edge quarter circles for tilt/footplates, put the 0–110° backrest arc on the seated person's left with radius half the backrest length, and use one centered clockwise legrest arrow with narrower braces.
+- Add the reusable VTracer PNG-to-SVG CLI with recursive conversion, vector transparency masks, configurable palettes/smoothing/detail, atomic output and independent Inkscape-render checks.
+- Refresh English/German documentation and offline picture galleries. Set native applications and Android to 2.0.0 (Android versionCode 3).
+
 - Render the entire BGM main interface in a shared Qt 3D scene, including the joystick, softkeys and spatial chair. Preserve widget input and screenshots; include Qt 3D dependencies in local builds and CI.
 - Rotate the chair camera by 40°, align the backrest and cushion with an even gap, illustrate tilt around the rear seat edge, and correct movement direction and single arrowheads. Leg length uses only up/down arrows.
 - Add a slim ten-segment battery bar at the top between the hazard and light keys: red/yellow/green up to the received level, gray above it. Read PM percentages passively and clear expired data on timeout, power-off or link loss.

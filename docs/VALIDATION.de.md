@@ -2,9 +2,22 @@
 
 [English](VALIDATION.md) | [Deutsch](VALIDATION.de.md)
 
-Stand: 11. Dezember 2026. Anwendung: dfreernet 1.5.2, natives Linux / Qt 6 mit optionalen Unterprojekten für Wine, IR-Editor und Linux-Begleitsteuerung.
+Stand: 12. Dezember 2026. Anwendung: dfreernet 2.0.0, natives Linux / Qt 6 mit optionalen Unterprojekten für Wine, IR-Editor und Linux-Begleitsteuerung.
 
-## Unveröffentlichte BGM-Oberfläche — 11. Dezember 2026
+## Release 2.0.0 — 12. Dezember 2026
+
+Der Release-Build besteht alle 33 nativen CTest-Ziele. Im Sandbox-Lauf bestanden 31; D-Bus-Schlafsperre und lokaler Socket-Systemtimer bestanden beim Wiederholen außerhalb der Sandbox (zusammen 1,24 s). Die Qt-3D-Modellsuite mit neun bestandenen Ergebnissen prüft unter anderem CAD-SHA256, Normalen, Hervorhebungen, engere Streben und die endgültigen roten Pfeilgeometrien/-richtungen. Die gesonderte grafische GUI-Aufnahmeprüfung besteht auf einer grafikfähigen Plattform. Optionale private Referenzfälle bleiben ohne Fixtures übersprungen.
+
+Das PNG-zu-SVG-Werkzeug besteht sieben Integrationstests, einschließlich unabhängiger Inkscape-Darstellung von Teiltransparenz, Farbtreue, Bézier-Vereinfachung, Artefaktfilter, rekursiven Pfaden und Nichtüberschreiben. Die FreeCAD-Prüfungen öffnen den Basissitz mit 15 Volumenkörpern und die Variante mit 28 Körpern einschließlich 13 roten Pfeilen erneut. Skalierung, Gelenkrichtungen, native Bearbeitung und STEP-Rückimport bestehen. Die Sitzmaße sind illustrativ.
+
+Android 2.0.0 (versionCode 3) besteht sechs JVM-Tests, `lintDebug` und `assembleDebug` offline mit vorhandenem Android-Studio-JDK/SDK. Es erfolgten keine APK-Installation, Bluetooth-Kopplung oder physische Steuerungsprüfung. Alle vier nativen Programmdateien melden Version 2.0.0.
+
+Fahr- und Sitzbilder auf Deutsch/Englisch sowie die gesamte Funktionsgalerie werden frisch aus diesem Build aufgenommen. Das Batteriebeispiel von 50 % wird im Offline-Test eingespeist; die Live-Anwendung erfindet keinen Ladezustand. Die Bilder verwenden allgemeine Namen und die eigene CAD-Geometrie. Für diesen Release wurden weder Live-BGM-Neustart noch CAN-Befehle oder Fahr-/Sitzbewegungen ausgelöst. Die frühere CAN-Steuerungsbestätigungs-Zeitüberschreitung gilt dadurch nicht als behoben.
+
+
+## Qt-3D-Entwicklungsstand — 11. Dezember 2026
+
+Die Sitzansicht verwendet anschließend die 15 Körper aus der editierbaren FCStd-Datei. Ein eingebetteter Export mit 15.780 Dreiecken ersetzt die prozeduralen Polsterkörper. SHA256-Abgleich zur CAD-Quelle, endliche Koordinaten, Flächennormalen, parallele Fußplatten und Funktionshervorhebungen bestehen im 3D-Modelltest. Die gemeinsame GUI-Renderprüfung sowie gezielte Batterie-, Sitz-Tastatur- und Layoutprüfungen bestehen; die aktualisierte Offline-Sitzaufnahme wurde visuell geprüft. Für diese Änderung erfolgten weder CAN-Zugriff noch Neustart der laufenden BGM-App.
 
 Die gesamte Hauptoberfläche wird in einer gemeinsamen Qt-3D-Szene dargestellt. Offline-Aufnahmen der Fahr- und Sitzansicht wurden visuell geprüft; die öffentlichen Bilder verwenden eigene 3D-Geometrie, allgemeine Namen und einen im Test eingespeisten Batteriewert von 50 %. Der schmale Batteriebalken zeigt zehn Segmente (drei rot, vier gelb, drei grün); Segmente über dem Füllstand bleiben grau. Der periodische Prozentwert wurde im lokalen passiven Mitschnitt beobachtet. Dies bestätigt weder Batteriekapazität noch Restreichweite.
 

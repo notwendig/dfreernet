@@ -4,7 +4,7 @@
 
 ## Bauen und starten
 
-Die unterstützte Entwicklungsoberfläche ist eine native Linux-Anwendung mit C++17, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien und Qt ab 6.10 (Widgets, Sql, DBus, Bluetooth, 3DCore, 3DRender, 3DExtras, LinguistTools sowie Test für Tests). Im Betrieb werden keine zusätzlichen Netzwerkdienste benötigt. Auf dem aktuellen Entwicklungsrechner ist Qt 6.11.2 installiert. Die gemeinsame Desktop-Sitzdarstellung benötigt Qt 3D (`qt6-qt3d-devel` unter Fedora), auch für kopflose Builds.
+Die unterstützte Entwicklungsoberfläche ist eine native Linux-Anwendung mit C++17, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien und Qt ab 6.10 (Widgets, Sql, DBus, Bluetooth, 3DCore, 3DRender, 3DExtras, LinguistTools sowie Test für Tests). Im Betrieb werden keine zusätzlichen Netzwerkdienste benötigt. Auf dem aktuellen Entwicklungsrechner ist Qt 6.11.3 installiert. Die gemeinsame Desktop-Sitzdarstellung benötigt Qt 3D (`qt6-qt3d-devel` unter Fedora), auch für kopflose Builds.
 
 ```bash
 scripts/build.sh
@@ -44,7 +44,7 @@ RND-Importe erzeugen neue Datenbankdateien in einer Transaktion mit Rückprüfun
 
 ## Einstellungen und Übersetzung
 
-Anwendungsidentität: `LocalRNet` / `dfreernet`, Version 1.5.2. Qt QSettings speichert Einstellungen am plattformüblichen Ort (unter Linux normalerweise `$XDG_CONFIG_HOME/LocalRNet/dfreernet.conf`). Beim ersten Start unter dem neuen Namen werden Schlüssel aus `LocalRNet` / `R-net Qt` nur übernommen, wenn der neue Speicher leer ist. Der alte Speicher bleibt erhalten. Andere gespeicherte Pfade bleiben bestehen; neue Standardpfade für Anwendungsdaten verwenden den neuen Namen.
+Anwendungsidentität: `LocalRNet` / `dfreernet`, Version 2.0.0. Qt QSettings speichert Einstellungen am plattformüblichen Ort (unter Linux normalerweise `$XDG_CONFIG_HOME/LocalRNet/dfreernet.conf`). Beim ersten Start unter dem neuen Namen werden Schlüssel aus `LocalRNet` / `R-net Qt` nur übernommen, wenn der neue Speicher leer ist. Der alte Speicher bleibt erhalten. Andere gespeicherte Pfade bleiben bestehen; neue Standardpfade für Anwendungsdaten verwenden den neuen Namen.
 
 US-Englisch ist die Quellsprache; Deutsch verwendet eine kompilierte Qt-`.qm`-Ressource. Übersetzungstexte im vorhandenen Kontext `RNet` ergänzen, Platzhalter erhalten, den `.ts`-Katalog aktualisieren und Übersetzungstests ausführen. Qt-Standardwidgets verwenden die installierten deutschen Qt-Übersetzungen.
 
@@ -60,7 +60,7 @@ scripts/test.sh
 unshare --user --map-root-user --net python3 scripts/test_can_heartbeat.py
 ```
 
-Integrationstests nicht auf eine echte CAN-Schnittstelle richten. Standardprüfungen arbeiten offline. Version 1.5.2 registriert 32 Offline-Testziele ohne zusätzliche referenzdatenabhängige Ziele. Weitere Fälle werden bei vorhandenen privaten Referenzdaten aktiviert. Sichtbare Änderungen durch Qt-Screenshots prüfen; die Tests speichern bereits Einstellungs- und Startansichten unter `analysis/`. Physischer Zugriff erfordert einen stillstehenden Rollstuhl und einen ausdrücklich autorisierten Vorgang. Aus einem Auftrag zur Quelltextänderung ergibt sich keine Schreibfreigabe.
+Integrationstests nicht auf eine echte CAN-Schnittstelle richten. Standardprüfungen arbeiten offline. Version 2.0.0 registriert 33 Offline-Testziele ohne zusätzliche referenzdatenabhängige Ziele. Weitere Fälle werden bei vorhandenen privaten Referenzdaten aktiviert. Sichtbare Änderungen durch Qt-Screenshots prüfen; die Tests speichern bereits Einstellungs- und Startansichten unter `analysis/`. Physischer Zugriff erfordert einen stillstehenden Rollstuhl und einen ausdrücklich autorisierten Vorgang. Aus einem Auftrag zur Quelltextänderung ergibt sich keine Schreibfreigabe.
 
 ## Lokale Artefakte und Wiederherstellung
 

@@ -12,17 +12,19 @@ Experimentelle Desktopanwendung zum Lesen von R-Net-Controllerkonfigurationen, B
 
 Linux-Begleitsteuerung: [R-net-BGM-Unterprojekt](qt_attendant/README.de.md). Start ohne Optionen mit `qt_attendant/run.sh` auf `can0`; Anmeldung, Übernahme/Rückgabe, Fahr-/Sitzmodus und separate Speed-Regelung für den getesteten Gerätebestand. Nach dem Modulstart automatisch die Controllerkonfiguration lesen und deren Profil-, Modus- und Sitzachsennamen anzeigen.
 
-## Version 1.5.2
+## Version 2.0.0
 
-Version 1.5.2 aktualisiert [R-Net Steuerung, die Linux-Begleitsteuerung](qt_attendant/README.de.md), mit kompakter CJSM2-Oberfläche, gleich großen Fahr-/Sitzansichten, konfigurierbaren Hotkeys und Sitzbeschriftungen sowie gespeicherter Fenstergeometrie. Sitzfunktionen und gelbe Markierungen folgen der tatsächlichen Konfiguration und bestätigten CAN-Anzeige. Die Wiederaufnahme am laufenden System kann die geprüften CJSM2-EEPROM-Anmeldefelder lesen.
+Version 2.0.0 ergänzt die vollständige BGM-Oberfläche in Qt 3D mit dem bearbeitbaren [FreeCAD-Sitz](cad/bgm-seat/README.de.md), roten Bewegungspfeilen und passiver Batterieanzeige. Die 15 Sitzkörper sind in der Anwendung eingebettet; FreeCAD wird nur zum Bearbeiten und erneuten Export benötigt. Ein separates [PNG-zu-SVG-Werkzeug](tools/png-to-svg/README.md) erzeugt editierbare Vektorpfade mit Transparenz. Konfigurierte Sitzfunktionen, Eingabesperren und CAN-Bestätigungen bestimmen weiterhin die Bedienfreigabe.
 
 **Beim normalen App-Start wird nach bestätigter Anmeldung und vollständigem Konfigurationslesen einmalig die Übernahme im zuletzt bestätigten Fahr-/Sitzmodus angefordert.** Rückgabe, Pause oder Fehler lösen keine automatische Wiederholung aus. Schließen blendet das Fenster in den Tray aus; vollständig beenden lässt sich die App im Tray-Kontextmenü. Ein privates Anmeldeprofil ist erforderlich und wird nicht mitgeliefert. **Das originale BGM muss vor dem Start des Emulators vom R-net-Bus abgeklemmt sein und während des gesamten Emulationsbetriebs abgeklemmt bleiben.** [Änderungsprotokoll](CHANGELOG.de.md) und [Teststand](docs/VALIDATION.de.md) beschreiben den geprüften Umfang. Galvanische Trennung bleibt erforderlich; Raspberry-Pi-Hardware wurde nicht gesondert geprüft. Die neue ESP32-Hardware ist noch nicht integriert oder geprüft.
 
 | BGM: Fahren | BGM: Sitzverstellung |
 | --- | --- |
-| ![R-Net Steuerung: Fahren](docs/screens/attendant-cjsm2-drive-de.png) | ![R-Net Steuerung: Sitzverstellung](docs/screens/attendant-cjsm2-seating-de.png) |
+| ![R-Net Steuerung: Fahren](docs/screens/attendant-gui3d-drive-de.png) | ![R-Net Steuerung: Sitzverstellung](docs/screens/attendant-gui3d-seat-de.png) |
 
-Aktuelle Offline-Ansichten mit allgemeinen Namen und eigener Vektorgrafik; beide Fenster haben dieselbe Größe.
+Aktuelle Offline-Qt-3D-Ansichten mit allgemeinen Namen und einem eingespeisten Batteriebeispiel von 50 %, bei gleicher Fenstergröße. Die Bilder prüfen die Darstellung, keine physische Steuerung. Die Sitzmaße sind illustrativ.
+
+[Alle aktuellen Sitzfunktionen](docs/SEATING-3D.de.md)
 
 ### Factory-Unterstützung seit 1.4.1
 
@@ -55,7 +57,7 @@ Hauptfenster mit Parametertabelle und Berechtigungsstufen:
 
 ## Schnellstart
 
-Benötigt werden Linux, ein C++17-Compiler, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien sowie Qt ab 6.10 mit Widgets/Sql/DBus/Bluetooth/LinguistTools/3DCore/3DRender/3DExtras sowie Qt Test für den Standard-Testbuild. Auf dem Entwicklungsrechner wird Qt 6.11.2 verwendet. Für Controllerzugriffe siehe [Rollstuhl mit PC oder Raspberry Pi verbinden](#rollstuhl-mit-pc-oder-raspberry-pi-verbinden) weiter unten.
+Benötigt werden Linux, ein C++17-Compiler, CMake ab 3.21, Ninja, Python 3, zlib-Entwicklungsdateien sowie Qt ab 6.10 mit Widgets/Sql/DBus/Bluetooth/LinguistTools/3DCore/3DRender/3DExtras sowie Qt Test für den Standard-Testbuild. Auf dem Entwicklungsrechner wird Qt 6.11.3 verwendet. Für Controllerzugriffe siehe [Rollstuhl mit PC oder Raspberry Pi verbinden](#rollstuhl-mit-pc-oder-raspberry-pi-verbinden) weiter unten.
 
 ```bash
 scripts/build.sh

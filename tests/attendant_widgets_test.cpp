@@ -97,17 +97,23 @@ private slots:
     void completeGuiSceneRendersAndRetainsControls(){
         auto *scene=window->findChild<SeatScene3D *>("completeGuiScene3D");
         if(!scene)QSKIP("Run with RNET_GUI3D=1 on a graphics-capable platform");
+        QTranslator previewTranslation;
+        if(qEnvironmentVariable("ATTENDANT_GUI3D_LANGUAGE")=="de_DE") {
+            QVERIFY(previewTranslation.load(QString::fromUtf8(WIDGET_TEST_TRANSLATIONS)));
+            qApp->installTranslator(&previewTranslation);
+        }
         QVERIFY(scene->testAttribute(Qt::WA_TransparentForMouseEvents));
         QTemporaryDir images;QSignalSpy saved(window.get(),&AttendantWindow::screenshotSaved);
         QTest::qWait(1200);
         control->findChild<CanObserver *>()->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("32"));
+        take();QVERIFY(control->attendantControl());control->setAxes(0,0);QTest::qWait(350);
         window->captureScreenshot(images.filePath("drive.png"));
         QTRY_COMPARE_WITH_TIMEOUT(saved.size(),1,5000);QVERIFY(saved.takeFirst().first().toBool());
         const QImage drive(images.filePath("drive.png"));QVERIFY(!drive.isNull());
         QCOMPARE(drive.pixelColor(3,3),QColor("#edf2f7"));
         QCOMPARE(drive.pixelColor(drive.width()-4,drive.height()-4),QColor("#edf2f7"));
         QVERIFY(scene->model()->parent()->findChild<Qt3DCore::QEntity *>("completeGuiSurface"));
-        take();QVERIFY(control->attendantControl());
+        QVERIFY(control->attendantControl());
         QTest::keyClick(window.get(),Qt::Key_M);QCOMPARE(control->modeNumber(),2);
         QTest::qWait(150);
         window->captureScreenshot(images.filePath("seat.png"));

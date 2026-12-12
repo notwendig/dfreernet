@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+python=${PNG_TO_SVG_PYTHON:-"$here/.venv/bin/python"}
+if [[ ! -x "$python" ]]; then
+  echo "Python-Umgebung fehlt. Bitte $here/install.sh ausführen." >&2
+  exit 2
+fi
+exec "$python" "$here/png_to_svg.py" "$@"
