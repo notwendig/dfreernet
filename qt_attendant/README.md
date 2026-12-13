@@ -2,7 +2,7 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-Part of dfreernet 2.0.1. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
+Part of dfreernet 2.0.2. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
 
 Qt 6 / C++17 application for the captured and tested R-net configuration: attendant slot 0, passenger slot 1, PM slot 3 and attendant profile 8. Mode 1 is driving; mode 2 is seating. A private profile supplies device identities, expected peers and startup tables.
 

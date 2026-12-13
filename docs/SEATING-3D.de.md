@@ -1,4 +1,4 @@
-# Sitzansichten in 2.0.0
+# Sitzansichten in 2.0.2
 
 [English](SEATING-3D.md) | [Deutsch](SEATING-3D.de.md)
 

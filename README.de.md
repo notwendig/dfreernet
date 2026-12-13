@@ -12,6 +12,10 @@ Experimentelle Desktopanwendung zum Lesen von R-Net-Controllerkonfigurationen, B
 
 Linux-Begleitsteuerung: [R-net-BGM-Unterprojekt](qt_attendant/README.de.md). Start ohne Optionen mit `qt_attendant/run.sh` auf `can0`; Anmeldung, Übernahme/Rückgabe, Fahr-/Sitzmodus und separate Speed-Regelung für den getesteten Gerätebestand. Nach dem Modulstart automatisch die Controllerkonfiguration lesen und deren Profil-, Modus- und Sitzachsennamen anzeigen.
 
+## Version 2.0.2
+
+Die aktualisierte [3D-Galerie für BGM](docs/SEATING-3D.de.md) zeigt den Beinstützenpfeil mit einer Spitze an beiden Enden.
+
 ## Version 2.0.1
 
 Der Fahr-Joystick in BGM und beiden Fernsteuerungen reagiert nur auf Gesten, die im sichtbaren Kreis beginnen. Ein Druck außerhalb bleibt bis zum Loslassen neutral, auch beim Hineinziehen.

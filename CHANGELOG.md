@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## 2.0.2 — 2026-12-13
+
+- Refresh the BGM 3D seating gallery and package the screenshots referenced by the installed documentation.
+
 ## 2.0.1 — 2026-12-13
 
 - Require mouse and touch gestures to start inside the visible driving joystick circle in BGM and both remotes. A gesture that starts outside stays neutral when dragged inside. Qt mouse events can no longer move or release an active touch gesture.

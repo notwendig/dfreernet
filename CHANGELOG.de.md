@@ -4,6 +4,10 @@
 
 ## Unveröffentlicht
 
+## 2.0.2 — 13. Dezember 2026
+
+- Die BGM-Sitzgalerie aktualisieren und die von der installierten Dokumentation verwendeten Screenshots mitliefern.
+
 ## 2.0.1 — 13. Dezember 2026
 
 - Maus- und Touch-Gesten zum Fahren müssen in BGM und beiden Fernsteuerungen im sichtbaren Joystick-Kreis beginnen. Ein Druck außerhalb bleibt auch beim Hineinziehen neutral. Unter Qt kann die Maus eine aktive Touch-Geste weder bewegen noch beenden.

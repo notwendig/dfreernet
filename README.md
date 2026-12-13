@@ -24,6 +24,10 @@ Most of the available evidence comes from one Permobil T5 VS. I need your suppor
 
 Please record passively with a galvanically isolated CAN interface while the wheelchair is stationary. Share only material you are entitled to share, and remove personal data before publication. Start with the hardware details and a description of the available evidence in a [GitHub issue](https://github.com/notwendig/dfreernet/issues); arrange how to exchange raw files before uploading ROM images, personal configurations or complete captures. These files should not be committed to the repository.
 
+## Version 2.0.2
+
+The updated [BGM 3D gallery](docs/SEATING-3D.md) shows the legrest arrow with a tip at each end.
+
 ## Version 2.0.1
 
 The driving joystick in BGM and both remotes accepts only gestures that start inside the visible circle. An outside press stays neutral until release, even if dragged inside.
