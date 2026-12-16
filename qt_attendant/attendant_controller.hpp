@@ -150,7 +150,6 @@ private:
     bool registrationOnly_=false;
     bool returnFailed_=false, controlFailed_=false;
     bool inputDirty_=false, powerDown_=false, closing_=false, observing_=false;
-    bool observerWasConnected_=false;
     bool closeReturnConfirmed_=false;
     qint64 lastObserverCheck_=0, lastObserverRetry_=0;
     qint64 closeDeadline_=0;
@@ -172,6 +171,7 @@ private:
     QByteArray moduleIdentity_;
     qint64 lastControllerFrame_ = -1;
     void sendFrames(const QStringList &frames);
+    void resetCanSession(bool connectionLost);
     void receiveFrame(quint32 id, const QByteArray &data);
     QElapsedTimer clock_;
     QTimer timer_;

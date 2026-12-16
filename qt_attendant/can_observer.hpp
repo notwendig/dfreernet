@@ -18,6 +18,7 @@ public:
     QString error() const{return error_;}
 signals:
     void changed();
+    void closed(bool wasConnected);
     void firstDataFrame();
     void powerOffRequested();
     void protocolFrame(quint32 id, const QByteArray &data);

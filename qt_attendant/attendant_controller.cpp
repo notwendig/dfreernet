@@ -23,28 +23,8 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
         battery_.receive(id,data,clock_.elapsed());updateBatteryDisplay();
     });
     connect(&observer_, &CanObserver::firstDataFrame, this, &AttendantController::registerOnDataFrame);
-    connect(&observer_, &CanObserver::changed, this, [this] {
-        if (!observer_.connected()) {
-            battery_.reset();batteryPercent_=-1;
-            // open() first closes an old socket, including on the very first
-            // attempt. Only losing a previously connected observer is a fault.
-            if (observing_ && observerWasConnected_) powerDown_ = true;
-            automaticEnable_ = false;
-            enrollment_.reset();
-            resume_.reset();
-            seating_.reset();
-            remoteInputActive_=remoteReturnRequested_=false;
-            configuration_.cancel(false);configurationReady_=configurationAttempted_=configurationFailed_=false;
-            startup_.reset();
-            readiness_.reset();
-            canControl_.reset();
-            engine_.endSession();
-            desired_ = {};
-            transmitter_.close();
-        }
-        observerWasConnected_ = observer_.connected();
-        emit changed();
-    });
+    connect(&observer_, &CanObserver::closed, this, &AttendantController::resetCanSession);
+    connect(&observer_, &CanObserver::changed, this, &AttendantController::changed);
     timer_.setInterval(10);timer_.setTimerType(Qt::PreciseTimer);connect(&timer_,&QTimer::timeout,this,&AttendantController::pulse);timer_.start();
     connect(&configuration_,&ConfigurationRead::changed,this,&AttendantController::changed);
     connect(&configuration_,&ConfigurationRead::namesAvailable,this,[this](const QJsonObject &names,bool fresh){
@@ -60,6 +40,31 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
         sendFrames({identifier+"#"+QString::fromLatin1(data.toHex())});
         if(!transmitter_.connected())configuration_.cancel(false);
     });
+}
+void AttendantController::resetCanSession(bool connectionLost) {
+    // Only an explicit system power-off latches the wait for a new boot.
+    // A lost transport discards ownership and starts verification on fresh traffic.
+    if (connectionLost) automaticStartupPending_ = false;
+    automaticEnable_ = inputDirty_ = false;
+    remoteInputActive_ = remoteReturnRequested_ = false;
+    returnFailed_ = controlFailed_ = false;
+    lastControllerFrame_ = -1;
+    desired_ = {};
+    canControl_.reset();
+    engine_.endSession();
+    enrollment_.reset();
+    resume_.reset();
+    startup_.reset();
+    readiness_.reset();
+    seating_.reset();
+    configurationReady_ = configurationAttempted_ = configurationFailed_ = false;
+    configuration_.cancel(false);
+    if (powerDown_) battery_.powerOff();
+    else battery_.reset();
+    batteryPercent_ = -1;
+    if (transmitter_.connected()) transmitter_.close();
+    if (!powerDown_) detail_.clear();
+    emit changed();
 }
 void AttendantController::configureAutomaticStartup(int mode) {
     startupMode_=mode==2?2:1;
@@ -302,7 +307,12 @@ void AttendantController::stopCanTx(){transmitter_.close();emit changed();}
 void AttendantController::sendFrames(const QStringList &frames){
     if (!txAllowed_ || powerDown_) return;
     for (const auto &frame : frames) {
+        const bool sendingControl=transmitter_.connected() && (canControl_.owned() || canControl_.pending());
         if (!transmitter_.send(frame)) {
+            if (sendingControl && !transmitter_.connected()) {
+                resetCanSession(true);
+                return;
+            }
             enrollment_.fail(transmitter_.error());
             resume_.fail(transmitter_.error());
             canControl_.reset();
@@ -315,7 +325,7 @@ void AttendantController::sendFrames(const QStringList &frames){
 }
 void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
     if (!txAllowed_) return;
-    if (powerDown_ && id != 0x00c) return;
+    if (powerDown_ && (id != 0x00c || !data.isEmpty())) return;
     if (id == 0x00c && data.isEmpty()) powerDown_ = false;
     if (!effective().linked && id != 0) registerOnDataFrame();
     if (id == 0x00c && data.isEmpty()) {
@@ -345,7 +355,7 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
     configuration_.receive(id,data);
     // On a running bus, verify the existing assignment by reads. This path
     // never restarts discovery, initializes peer readiness or transfers tables.
-    if(!closing_ && !enrollment_.started() && resume_.configured() && !resume_.started())
+    if((id==0x00e||id==0x03c30f0f) && !closing_ && !enrollment_.started() && resume_.configured() && !resume_.started())
         resume_.begin(clock_.elapsed());
     const bool wasResumed=resume_.ready();
     const auto resumeFrames=resume_.receive(id,data,clock_.elapsed());
@@ -464,8 +474,12 @@ void AttendantController::pulse(){
             desired_.attendant = desired_.hold = automaticEnable_ = false;
         }
         if (canControl_.expired(now) && canControl_.returning()) returnFailed_ = true;
-        if (canControl_.expired(now) ||
-            (canControl_.owned() && (lastControllerFrame_ < 0 || now - lastControllerFrame_ > 500))) {
+        const bool heartbeatLost=lastControllerFrame_<0||now-lastControllerFrame_>500;
+        if (heartbeatLost && (canControl_.owned() || canControl_.expired(now))) {
+            resetCanSession(true);
+            return;
+        }
+        if (canControl_.expired(now)) {
             controlFailed_ = true;
             stop();
             detail_ = text("CAN control confirmation timed out");
@@ -591,6 +605,7 @@ QString AttendantController::statusText() const{
     if (txAllowed_ && !enrollment_.error().isEmpty()) return text("Module registration failed");
     if (txAllowed_ && !resume_.ready() && startup_.state() == StartupConfig::State::Waiting) {
         if (enrollment_.running()) return text("Module registration in progress");
+        if (resume_.configured() && !enrollment_.started()) return text("Waiting for CAN data");
         if (enrollment_.configured() && !enrollment_.started())
             return text("CAN active; keep the app open and restart the system");
         return enrollment_.configured() ? text("Waiting for system power-on") : text("Module enrollment profile is missing");

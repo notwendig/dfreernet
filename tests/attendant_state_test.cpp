@@ -171,6 +171,18 @@ private slots:
         QCOMPARE(c.statusText(),QStringLiteral("Registered BGM could not be verified"));
         QVERIFY(!c.controlsEnabled());QVERIFY(!c.attendantControl());QVERIFY(!c.canTxConnected());
         QCOMPARE(c.canTxCount(),QString("0"));
+        observer->closed(true); // Simulate SocketCAN disconnect without a wheelchair power event.
+        QCOMPARE(c.statusText(),QStringLiteral("Waiting for CAN data"));
+        observer->firstDataFrame();
+        observer->dataFrame(0x00e,QByteArray::fromHex("0100000000000000"));
+        QCOMPARE(c.statusText(),QStringLiteral("Verifying registered BGM"));
+        QVERIFY(!c.controlsEnabled());QVERIFY(!c.attendantControl());
+        QCOMPARE(c.outputX(),0);QCOMPARE(c.outputY(),0);
+        c.systemPowerOffRequested();
+        observer->closed(true);
+        observer->firstDataFrame();
+        observer->dataFrame(0x00e,QByteArray::fromHex("0100000000000000"));
+        QCOMPARE(c.statusText(),QStringLiteral("Waiting for system power-on"));
         observer->dataFrame(0x00c,{}); // new boot restores the canonical power-on path
         QCOMPARE(c.statusText(),QStringLiteral("Module registration failed"));
         QCOMPARE(c.canTxCount(),QString("0"));

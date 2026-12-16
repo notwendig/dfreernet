@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Verify the existing BGM registration after CAN returns so control can be taken again without restarting the wheelchair.
+
 ## 2.0.2 — 2026-12-13
 
 - Refresh the BGM 3D seating gallery and package the screenshots referenced by the installed documentation.

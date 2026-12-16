@@ -4,6 +4,8 @@
 
 ## Unveröffentlicht
 
+- Nach Wiederkehr der CAN-Verbindung die bestehende BGM-Anmeldung prüfen. Danach lässt sich die Steuerung ohne Rollstuhlneustart erneut übernehmen.
+
 ## 2.0.2 — 13. Dezember 2026
 
 - Die BGM-Sitzgalerie aktualisieren und die von der installierten Dokumentation verwendeten Screenshots mitliefern.

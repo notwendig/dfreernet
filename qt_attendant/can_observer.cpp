@@ -14,11 +14,14 @@
 namespace attendant {
 CanObserver::~CanObserver(){close();}
 void CanObserver::close(){
+    const bool wasConnected = !notifier_.isNull();
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if(notifier_){notifier_->setEnabled(false);notifier_->deleteLater();notifier_=nullptr;}
     if(fd_>=0)::close(fd_);
 #endif
-    fd_=-1;emit changed();
+    fd_=-1;
+    emit closed(wasConnected);
+    emit changed();
 }
 bool CanObserver::open(const QString &name){
     close();receivedData_=false;count_=0;error_.clear();
