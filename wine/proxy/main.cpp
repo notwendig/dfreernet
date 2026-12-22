@@ -1,3 +1,7 @@
+/**
+ * @file main.cpp
+ * @brief Main operations.
+ */
 #include <arpa/inet.h>
 #include <cerrno>
 #include <cstdint>
@@ -17,19 +21,45 @@
 
 namespace {
 
+/**
+ * @brief K base port shared by this implementation.
+ */
 constexpr std::uint16_t kBasePort = 39000;
+/**
+ * @brief K packet size shared by this implementation.
+ */
 constexpr std::size_t kPacketSize = 20;
 
+/**
+ * @brief K hello shared by this implementation.
+ */
 constexpr unsigned char kHello = 1;
+/**
+ * @brief K can tx shared by this implementation.
+ */
 constexpr unsigned char kCanTx = 2;
+/**
+ * @brief K can rx shared by this implementation.
+ */
 constexpr unsigned char kCanRx = 3;
+/**
+ * @brief K hello ack shared by this implementation.
+ */
 constexpr unsigned char kHelloAck = 4;
 
+/**
+ * @brief K marker shared by this implementation.
+ */
 constexpr char kMarker[] = "RNET-CAN-POWEROFF-GATE-V20-STICKY";
 
-std::uint16_t interface_port(const std::string& ifname) {
+/**
+ * @brief Returns the interface port value.
+ * @param ifname Ifname supplied by the caller.
+ * @return The interface port result.
+ */
+std::uint16_t interface_port(const std::string &ifname) {
     if (ifname.rfind("can", 0) == 0 && ifname.size() > 3) {
-        char* end = nullptr;
+        char *end = nullptr;
         const long idx = std::strtol(ifname.c_str() + 3, &end, 10);
         if (end && *end == '\0' && idx >= 0 && idx < 1000) {
             return static_cast<std::uint16_t>(kBasePort + idx);
@@ -38,25 +68,46 @@ std::uint16_t interface_port(const std::string& ifname) {
     return kBasePort;
 }
 
-void put_u32le(unsigned char* p, std::uint32_t v) {
+/**
+ * @brief Performs put u32le for the current operation.
+ * @param p P supplied by the caller.
+ * @param v Value to encode or apply.
+ */
+void put_u32le(unsigned char *p, std::uint32_t v) {
     p[0] = static_cast<unsigned char>(v);
     p[1] = static_cast<unsigned char>(v >> 8);
     p[2] = static_cast<unsigned char>(v >> 16);
     p[3] = static_cast<unsigned char>(v >> 24);
 }
 
-std::uint32_t get_u32le(const unsigned char* p) {
-    return static_cast<std::uint32_t>(p[0]) |
-           (static_cast<std::uint32_t>(p[1]) << 8) |
-           (static_cast<std::uint32_t>(p[2]) << 16) |
-           (static_cast<std::uint32_t>(p[3]) << 24);
+/**
+ * @brief Returns the get u32le value.
+ * @param p P supplied by the caller.
+ * @return The get u32le result.
+ */
+std::uint32_t get_u32le(const unsigned char *p) {
+    return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) |
+           (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);
 }
 
-std::array<unsigned char, kPacketSize>
-make_packet(unsigned char type, std::uint32_t id = 0, unsigned char dlc = 0,
-            const unsigned char* data = nullptr, unsigned char flags = 0) {
+/**
+ * @brief Creates packet.
+ * @param type Type supplied by the caller.
+ * @param id Protocol, parameter or resource identifier.
+ * @param dlc Dlc supplied by the caller.
+ * @param data Input bytes or value data for the operation.
+ * @param flags Protocol or display flags.
+ * @return The make packet result.
+ */
+std::array<unsigned char, kPacketSize> make_packet(unsigned char type, std::uint32_t id = 0,
+                                                   unsigned char dlc = 0,
+                                                   const unsigned char *data = nullptr,
+                                                   unsigned char flags = 0) {
     std::array<unsigned char, kPacketSize> p{};
-    p[0] = 'R'; p[1] = 'N'; p[2] = 'C'; p[3] = '2';
+    p[0] = 'R';
+    p[1] = 'N';
+    p[2] = 'C';
+    p[3] = '2';
     p[4] = type;
     p[5] = dlc;
     p[18] = flags;
@@ -67,23 +118,39 @@ make_packet(unsigned char type, std::uint32_t id = 0, unsigned char dlc = 0,
     return p;
 }
 
-bool valid_packet(const unsigned char* p, std::size_t n) {
-    return n == kPacketSize &&
-           p[0] == 'R' && p[1] == 'N' && p[2] == 'C' && p[3] == '2' && p[5] <= 8 && (p[18] & ~3u) == 0 && p[19] == 0;
+/**
+ * @brief Returns the valid packet value.
+ * @param p P supplied by the caller.
+ * @param n Number of bytes or elements.
+ * @return True when the requested condition holds or the operation succeeds; otherwise false.
+ */
+bool valid_packet(const unsigned char *p, std::size_t n) {
+    return n == kPacketSize && p[0] == 'R' && p[1] == 'N' && p[2] == 'C' && p[3] == '2' &&
+           p[5] <= 8 && (p[18] & ~3u) == 0 && p[19] == 0;
 }
 
-void log_gate(const char* text) {
+/**
+ * @brief Performs log gate for the current operation.
+ * @param text Input or display text.
+ */
+void log_gate(const char *text) {
     std::printf("%s: %s\n", kMarker, text);
     std::fflush(stdout);
 }
 
 } // namespace
 
-int main(int argc, char** argv) {
+/**
+ * @brief Runs this command-line tool or application event loop.
+ * @param argc Number of command-line arguments.
+ * @param argv Command-line argument vector; entries remain owned by the caller.
+ * @return Exit status: zero on success, nonzero on failure.
+ */
+int main(int argc, char **argv) {
     const std::string ifname = argc > 1 ? argv[1] : "can0";
-    const std::uint16_t port =
-        argc > 2 ? static_cast<std::uint16_t>(std::strtoul(argv[2], nullptr, 10))
-                 : interface_port(ifname);
+    const std::uint16_t port = argc > 2
+                                   ? static_cast<std::uint16_t>(std::strtoul(argv[2], nullptr, 10))
+                                   : interface_port(ifname);
 
     const int canfd = ::socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK, CAN_RAW);
     if (canfd < 0) {
@@ -102,7 +169,7 @@ int main(int argc, char** argv) {
     sockaddr_can canaddr{};
     canaddr.can_family = AF_CAN;
     canaddr.can_ifindex = ifr.ifr_ifindex;
-    if (::bind(canfd, reinterpret_cast<sockaddr*>(&canaddr), sizeof(canaddr)) < 0) {
+    if (::bind(canfd, reinterpret_cast<sockaddr *>(&canaddr), sizeof(canaddr)) < 0) {
         std::perror("bind(CAN)");
         ::close(canfd);
         return 1;
@@ -119,17 +186,16 @@ int main(int argc, char** argv) {
     local.sin_family = AF_INET;
     local.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     local.sin_port = htons(port);
-    if (::bind(udpfd, reinterpret_cast<sockaddr*>(&local), sizeof(local)) < 0) {
+    if (::bind(udpfd, reinterpret_cast<sockaddr *>(&local), sizeof(local)) < 0) {
         std::perror("bind(UDP)");
         ::close(udpfd);
         ::close(canfd);
         return 1;
     }
 
-    std::printf("rnet-can-proxy: %s <-> 127.0.0.1:%u\n",
-                ifname.c_str(), static_cast<unsigned>(port));
-    std::printf("%s: ACTIVE; 0x002 RTR -> TX SILENT, 0x00C cannot re-enable\n",
-                kMarker);
+    std::printf("rnet-can-proxy: %s <-> 127.0.0.1:%u\n", ifname.c_str(),
+                static_cast<unsigned>(port));
+    std::printf("%s: ACTIVE; 0x002 RTR -> TX SILENT, 0x00C cannot re-enable\n", kMarker);
     std::fflush(stdout);
 
     sockaddr_in peer{};
@@ -152,7 +218,8 @@ int main(int argc, char** argv) {
     for (;;) {
         const int pr = ::poll(fds, 2, -1);
         if (pr < 0) {
-            if (errno == EINTR) continue;
+            if (errno == EINTR)
+                continue;
             std::perror("poll");
             break;
         }
@@ -163,12 +230,12 @@ int main(int argc, char** argv) {
             can_frame f{};
             const ssize_t n = ::read(canfd, &f, sizeof(f));
             if (n == static_cast<ssize_t>(sizeof(f))) {
-                if (f.can_id & CAN_ERR_FLAG) continue;
+                if (f.can_id & CAN_ERR_FLAG)
+                    continue;
 
                 const bool isEff = (f.can_id & CAN_EFF_FLAG) != 0;
                 const bool isRtr = (f.can_id & CAN_RTR_FLAG) != 0;
-                const std::uint32_t id =
-                    f.can_id & (isEff ? CAN_EFF_MASK : CAN_SFF_MASK);
+                const std::uint32_t id = f.can_id & (isEff ? CAN_EFF_MASK : CAN_SFF_MASK);
 
                 if (!isEff && isRtr && id == 0x002u) {
                     if (!canTxSilent) {
@@ -186,13 +253,12 @@ int main(int argc, char** argv) {
                     }
                 }
 
-
-
                 if (havePeer) {
                     const unsigned char dlc = f.can_dlc > 8 ? 8 : f.can_dlc;
-                    const auto p = make_packet(kCanRx, id, dlc, f.data, (isEff ? 1 : 0) | (isRtr ? 2 : 0));
-                    ::sendto(udpfd, p.data(), p.size(), 0,
-                             reinterpret_cast<sockaddr*>(&peer), peerLen);
+                    const auto p =
+                        make_packet(kCanRx, id, dlc, f.data, (isEff ? 1 : 0) | (isRtr ? 2 : 0));
+                    ::sendto(udpfd, p.data(), p.size(), 0, reinterpret_cast<sockaddr *>(&peer),
+                             peerLen);
                 }
             }
         }
@@ -201,9 +267,8 @@ int main(int argc, char** argv) {
             std::array<unsigned char, kPacketSize> p{};
             sockaddr_in from{};
             socklen_t fromLen = sizeof(from);
-            const ssize_t n =
-                ::recvfrom(udpfd, p.data(), p.size(), MSG_TRUNC,
-                           reinterpret_cast<sockaddr*>(&from), &fromLen);
+            const ssize_t n = ::recvfrom(udpfd, p.data(), p.size(), MSG_TRUNC,
+                                         reinterpret_cast<sockaddr *>(&from), &fromLen);
 
             if (n > 0 && valid_packet(p.data(), static_cast<std::size_t>(n))) {
                 if (p[4] == kHello) {
@@ -211,26 +276,23 @@ int main(int argc, char** argv) {
                     peerLen = fromLen;
                     havePeer = true;
                     const auto ack = make_packet(kHelloAck);
-                    ::sendto(udpfd, ack.data(), ack.size(), 0,
-                             reinterpret_cast<sockaddr*>(&peer), peerLen);
+                    ::sendto(udpfd, ack.data(), ack.size(), 0, reinterpret_cast<sockaddr *>(&peer),
+                             peerLen);
                     continue;
                 }
 
                 if (p[4] == kCanTx && havePeer && from.sin_addr.s_addr == peer.sin_addr.s_addr &&
                     from.sin_port == peer.sin_port) {
-                    const std::uint32_t id =
-                        get_u32le(p.data() + 6);
+                    const std::uint32_t id = get_u32le(p.data() + 6);
                     const unsigned char dlc = p[5] > 8 ? 8 : p[5];
 
                     if (canTxSilent) {
                         if (!dropLogged) {
                             char msg[180]{};
-                            std::snprintf(
-                                msg, sizeof(msg),
-                                "dropping DLL CAN-TX while sticky-silent "
-                                "(first dropped id=0x%08X dlc=%u)",
-                                static_cast<unsigned>(id),
-                                static_cast<unsigned>(dlc));
+                            std::snprintf(msg, sizeof(msg),
+                                          "dropping DLL CAN-TX while sticky-silent "
+                                          "(first dropped id=0x%08X dlc=%u)",
+                                          static_cast<unsigned>(id), static_cast<unsigned>(dlc));
                             log_gate(msg);
                             dropLogged = true;
                         }
@@ -238,9 +300,10 @@ int main(int argc, char** argv) {
                     }
 
                     can_frame f{};
-                    if (id > ((p[18] & 1) ? CAN_EFF_MASK : CAN_SFF_MASK)) continue;
-                    f.can_id = id | ((p[18] & 1) ? CAN_EFF_FLAG : 0) |
-                        ((p[18] & 2) ? CAN_RTR_FLAG : 0);
+                    if (id > ((p[18] & 1) ? CAN_EFF_MASK : CAN_SFF_MASK))
+                        continue;
+                    f.can_id =
+                        id | ((p[18] & 1) ? CAN_EFF_FLAG : 0) | ((p[18] & 2) ? CAN_RTR_FLAG : 0);
                     f.can_dlc = dlc;
                     if (f.can_dlc) {
                         std::memcpy(f.data, p.data() + 10, f.can_dlc);

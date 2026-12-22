@@ -27,7 +27,7 @@ or unsupported values are rejected before opening the transport. The DLL reads
 the variable once during initialization. Restart the Programmer to change the
 profile.
 
-The virtual EEPROM profile in `common/DongleIdentity.hpp` supplies the selected
+The virtual EEPROM profile in `common/DongleIdentity.h` supplies the selected
 level through USB `07/00`, address `0x86`; the corresponding identity CRC is
 calculated and returned at address `0x8B`. The identity is held in the emulated
 DLL's memory and initialized on every start.

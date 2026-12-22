@@ -116,12 +116,12 @@ QPushButton { padding: 5px; font-size: 13px; }</string>
   <customwidget>
    <class>attendant::SeatView</class>
    <extends>QGraphicsView</extends>
-   <header>seat_view.hpp</header>
+   <header>SeatView.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::HotkeyButton</class>
    <extends>QPushButton</extends>
-   <header>hotkey_button.hpp</header>
+   <header>HotkeyButton.h</header>
   </customwidget>
  </customwidgets>
  <resources />

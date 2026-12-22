@@ -11,7 +11,7 @@ These findings describe one local system examined on 2026-11-29. Offsets and int
 | Data | Access or representation | Meaning |
 | --- | --- | --- |
 | CJSM2 EEPROM | POP memory objects, described below | Raw bytes read from the addressed JSM |
-| Controller configuration repository | [`CanRepositoryReader`](../src/can_reader.cpp), `.R-net` files | Versioned files with their own layout headers, sections and checksums |
+| Controller configuration repository | [`CanRepositoryReader`](../src/can/CanRepositoryReader.cpp), `.R-net` files | Versioned files with their own layout headers, sections and checksums |
 | CJSM2 ROM | Separate POP memory class on the CJSM2 | Attempted firmware/resource access; the CJSM2 returned no ROM bytes |
 
 A repository offset is not an EEPROM address or an MCU flash address. For example, the catalog's Bluetooth `Screen Graphic` selection is a one-byte enumeration in repository file `0x00010006`, version 22. Its Mouse 1 value is at payload offset `0x3D` in the examined repository layout. This does **not** locate a picture, or the same parameter, at raw EEPROM address `0x003D`.
@@ -131,7 +131,7 @@ The user identified the second successful read as the state with the BGM enrolle
 
 Before enrollment, the relevant `F060` batch contained slots `0–3`; with BGM it contained slots `0–4`, including BGM at slot 0 and JSM at slot 1. The BGM identity comes from that capture and the private enrollment profile. Its complete eight-byte identity was **not** found verbatim in either EEPROM image; no EEPROM serial-number offset is assigned to it.
 
-The eight bytes at `0x01B6` matched **every** participating module's `1ECsF062` payload within each corresponding startup batch, where `s` is the slot. The second value also matched `announcement_keys` in the private BGM profile. These are shared network announcement bytes, not the BGM serial or a decoded BGM-only configuration. The matching logic can be inspected in [`module_enrollment.cpp`](../qt_attendant/module_enrollment.cpp).
+The eight bytes at `0x01B6` matched **every** participating module's `1ECsF062` payload within each corresponding startup batch, where `s` is the slot. The second value also matched `announcement_keys` in the private BGM profile. These are shared network announcement bytes, not the BGM serial or a decoded BGM-only configuration. The matching logic can be inspected in [`module_enrollment.cpp`](../qt_attendant/ModuleEnrollment.cpp).
 
 The word at `0x01C0` matched the JSM's `1ECsF061` payload at bytes `4–5` in both batches. Calling it a CRC, version counter or checksum would require evidence for that algorithm. The first word at `0x01A8`, the changed fields at `0x00D5`/`0x00DD–0x00DE`, and other raw fields remain unassigned.
 
@@ -158,7 +158,7 @@ The pinned catalog defines graphic **selection**, separately from pixel storage:
 - `Screen Graphic`: one-byte choices `0 = Computer`, `1 = Phone`, `2 = Tablet`. PIDs `2561/2562/2563/3035` map to section offsets `51/52/53/65` in repository `0x00010006`, version 22. With the examined ten-byte header, payload offsets are `61/62/63/75`.
 - `FN_ICON_*`: 171 function-icon parameters, one byte with numeric range `0–255`. The symbol suffix identifies the assignable function, not a demonstrated bitmap index. The current catalog has no verified storage-item mapping for these parameters.
 - ICS Seat Icon Display Order: editor choices Off (`0`) and positions `1–16`. This configures ordering/visibility, not pixel addresses. For example, PIDs `2020/2021` have section offsets `6/7` in repository `0x01025003`, version 2; examined payload offsets are `14/15`.
-- The [seating-selection decoder](../qt_attendant/seating_selection.cpp) consumes logical function selectors `0x20–0x2F` in complete `0x0C180400/401` blocks. These selectors are not established bitmap offsets. Other captures contain different source/slot IDs.
+- The [seating-selection decoder](../qt_attendant/SeatingSelection.cpp) consumes logical function selectors `0x20–0x2F` in complete `0x0C180400/401` blocks. These selectors are not established bitmap offsets. Other captures contain different source/slot IDs.
 
 The [CJSM2 technical manual SK81302-04](https://amylior.com/wp-content/uploads/bsk-pdf-manager/SK81302-04-R-net_CJSM2-manual-1.pdf), pages 58, 76 and 80, describes configurable screen symbols. It does not establish their binary storage format or flash addresses.
 

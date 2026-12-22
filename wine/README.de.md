@@ -27,7 +27,7 @@ oder andere Werte werden vor dem Öffnen des Transports abgewiesen.
 Die DLL liest die Variable einmal beim Initialisieren ein. Eine laufende
 Programmer-Instanz muss zum Wechseln des Profils neu gestartet werden.
 
-Das virtuelle EEPROM-Profil in `common/DongleIdentity.hpp` liefert die gewählte
+Das virtuelle EEPROM-Profil in `common/DongleIdentity.h` liefert die gewählte
 Stufe über USB `07/00`, Adresse `0x86`; die passende Identitäts-CRC wird berechnet
 und über Adresse `0x8B` ausgegeben. Die Kennung liegt im Speicher der simulierten
 DLL und wird bei jedem Start neu initialisiert.

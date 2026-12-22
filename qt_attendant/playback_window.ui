@@ -36,6 +36,6 @@ QPushButton#playPause { background: #245eaa; color: white; }</string></property>
    <item><spacer name="bottomSpace"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>0</width><height>0</height></size></property></spacer></item>
   </layout>
  </widget>
- <customwidgets><customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>joystick_view.hpp</header></customwidget></customwidgets>
+ <customwidgets><customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>JoystickView.h</header></customwidget></customwidgets>
  <resources/><connections/>
 </ui>

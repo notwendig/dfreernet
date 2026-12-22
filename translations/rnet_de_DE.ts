@@ -3,12 +3,6 @@
 <TS version="2.1" language="de_DE" sourcelanguage="en_US">
     <context>
         <name>RNet</name>
-        <message><source>Low battery: %1%</source><translation>Akku niedrig: %1 %</translation></message>
-        <message><source>Trip</source><translation>Trip</translation></message>
-        <message><source>Total</source><translation>Gesamt</translation></message>
-        <message><source>Calibrated CAN speed</source><translation>Kalibrierte CAN-Geschwindigkeit</translation></message>
-        <message><source>Speed restriction indicated by CAN</source><translation>CAN-Hinweis auf Geschwindigkeitsbegrenzung</translation></message>
-        <message><source>No calibrated CAN speed signal available</source><translation>Kein kalibriertes CAN-Signal für die Geschwindigkeit verfügbar</translation></message>
 <message><source>Previous seat function</source><translation>Vorherige Sitzfunktion</translation></message>
 <message><source>Next seat function</source><translation>Nächste Sitzfunktion</translation></message>
 <message><source>Seat up (hold)</source><translation>Sitz hoch (halten)</translation></message>
@@ -54,10 +48,6 @@
     <message><source>BLE advertising failed. Check simultaneous Bluetooth connections or use a separate adapter. Retrying after a Bluetooth device disconnects.</source><translation>BLE-Werbung fehlgeschlagen. Gleichzeitige Bluetooth-Verbindungen prüfen oder separaten Adapter verwenden. Neuer Versuch nach dem Trennen eines Bluetooth-Geräts.</translation></message>
 
     <message><source>BLE remote control active; local return remains available</source><translation>BLE-Fernsteuerung aktiv; lokale Rückgabe bleibt verfügbar</translation></message>
-    <message><source>Enable BLE</source><translation>BLE aktivieren</translation></message>
-    <message><source>Remote: off</source><translation>Fernsteuerung: aus</translation></message>
-    <message><source>Remote: active</source><translation>Fernsteuerung: aktiv</translation></message>
-    <message><source>BLE starting</source><translation>BLE startet</translation></message>
     <message><source>Bluetooth adapter unavailable</source><translation>Bluetooth-Adapter nicht verfügbar</translation></message>
     <message><source>BLE service could not be created</source><translation>BLE-Dienst konnte nicht erstellt werden</translation></message>
     <message><source>BLE remote authenticated</source><translation>BLE-Fernsteuerung authentifiziert</translation></message>
@@ -259,7 +249,8 @@ Berechtigung: %4</translation>
             <translation>Profiltabelle</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="563" />
+            <location filename="../src/qt/Window.cpp" line="1071" />
+            <location filename="../src/qt/Window.cpp" line="1266" />
             <source>
 
 %1 file version(s) preserved as complete raw data, not yet interpreted as individual values.</source>
@@ -268,7 +259,8 @@ Berechtigung: %4</translation>
 %1 Dateiversion(en) vollständig als Rohdaten erhalten, noch nicht als einzelne Werte interpretiert.</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="532" />
+            <location filename="../src/qt/Window.cpp" line="993" />
+            <location filename="../src/qt/Window.cpp" line="1147" />
             <source>
 
 Stored raw value; no unit conversion.
@@ -290,7 +282,7 @@ Stored raw value; </source>
 Gespeicherter Rohwert; </translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1389" />
+            <location filename="../src/qt/Window.cpp" line="3629" />
             <source>
 USB devices:
 </source>
@@ -299,12 +291,12 @@ USB-Geräte:
 </translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="715" />
+            <location filename="../src/qt/Window.cpp" line="1509" />
             <source> | CAN task running</source>
             <translation> | CAN-Aufgabe läuft</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="716" />
+            <location filename="../src/qt/Window.cpp" line="1510" />
             <source> | Controller not connected</source>
             <translation> | Controller nicht geöffnet</translation>
         </message>
@@ -314,67 +306,67 @@ USB-Geräte:
             <translation>%1 Definitionen geprüft – entschlüsselte Datei speichern</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="707" />
+            <location filename="../src/qt/Window.cpp" line="1504" />
             <source>%1 values; %2 unknown versions</source>
             <translation>%1 Werte; %2 unbekannte Versionen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="9" />
+            <location filename="../src/qt/translation_keys.h" line="17" />
             <source>&amp;About R-net</source>
             <translation>&amp;Über R-net</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="212" />
+            <location filename="../src/qt/Window.cpp" line="296" />
             <source>&amp;Analysis</source>
             <translation>&amp;Analyse</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="10" />
+            <location filename="../src/qt/translation_keys.h" line="18" />
             <source>&amp;Arrows</source>
             <translation>&amp;Pfeile</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="11" />
+            <location filename="../src/qt/translation_keys.h" line="19" />
             <source>&amp;Clock ...</source>
             <translation>&amp;Uhr ...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="12" />
+            <location filename="../src/qt/translation_keys.h" line="20" />
             <source>&amp;Close</source>
             <translation>S&amp;chließen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="13" />
+            <location filename="../src/qt/translation_keys.h" line="21" />
             <source>&amp;Collapse Tree</source>
             <translation>Baum &amp;zuklappen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="14" />
+            <location filename="../src/qt/translation_keys.h" line="22" />
             <source>&amp;Controller</source>
             <translation>&amp;Controller</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="15" />
+            <location filename="../src/qt/translation_keys.h" line="23" />
             <source>&amp;Copy Profile...</source>
             <translation>Profil &amp;kopieren...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="16" />
+            <location filename="../src/qt/translation_keys.h" line="24" />
             <source>&amp;Create Presets</source>
             <translation>Vorgaben &amp;erstellen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="17" />
+            <location filename="../src/qt/translation_keys.h" line="25" />
             <source>&amp;Customize...</source>
             <translation>&amp;Anpassen...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="18" />
+            <location filename="../src/qt/translation_keys.h" line="26" />
             <source>&amp;Deselect All Parameters</source>
             <translation>Alle Parameter a&amp;bwählen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="19" />
+            <location filename="../src/qt/translation_keys.h" line="27" />
             <source>&amp;Diagnostics </source>
             <translation>&amp;Diagnose</translation>
         </message>
@@ -393,184 +385,192 @@ USB-Geräte:
 %2</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="20" />
+            <location filename="../qt_iredit/EditorWindow.cpp" line="104" />
+            <location filename="../src/qt/translation_keys.h" line="28" />
             <source>&amp;Edit</source>
             <translation>&amp;Bearbeiten</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="21" />
+            <location filename="../src/qt/translation_keys.h" line="29" />
             <source>&amp;Expand Tree</source>
             <translation>Baum &amp;aufklappen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="22" />
+            <location filename="../qt_iredit/EditorWindow.cpp" line="64" />
+            <location filename="../src/qt/translation_keys.h" line="30" />
             <source>&amp;File</source>
             <translation>&amp;Datei</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="23" />
+            <location filename="../src/qt/translation_keys.h" line="31" />
             <source>&amp;Find</source>
             <translation>&amp;Suchen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="24" />
+            <location filename="../src/qt/translation_keys.h" line="32" />
             <source>&amp;Gyro Status</source>
             <translation>&amp;Gyro-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="25" />
+            <location filename="../src/qt/translation_keys.h" line="33" />
             <source>&amp;Help</source>
             <translation>&amp;Hilfe</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="26" />
+            <location filename="../src/qt/translation_keys.h" line="34" />
             <source>&amp;Help Topics</source>
             <translation>&amp;Hilfethemen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="27" />
+            <location filename="../src/qt/translation_keys.h" line="35" />
             <source>&amp;Intermediate XY</source>
             <translation>&amp;Zwischenwerte XY</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="28" />
+            <location filename="../src/qt/translation_keys.h" line="36" />
             <source>&amp;JSM Status</source>
             <translation>&amp;JSM-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="29" />
+            <location filename="../src/qt/translation_keys.h" line="37" />
             <source>&amp;New</source>
             <translation>&amp;Neu</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="30" />
+            <location filename="../src/qt/translation_keys.h" line="38" />
             <source>&amp;Open...</source>
             <translation>&amp;Öffnen...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="31" />
+            <location filename="../src/qt/translation_keys.h" line="39" />
             <source>&amp;PM Status</source>
             <translation>&amp;PM-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="32" />
+            <location filename="../src/qt/translation_keys.h" line="40" />
             <source>&amp;Protect</source>
             <translation>&amp;Schützen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="33" />
+            <location filename="../src/qt/translation_keys.h" line="41" />
             <source>&amp;Read from Controller</source>
             <translation>Vom Controller &amp;lesen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="34" />
+            <location filename="../src/qt/translation_keys.h" line="42" />
             <source>&amp;Save</source>
             <translation>&amp;Speichern</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="35" />
+            <location filename="../src/qt/translation_keys.h" line="43" />
             <source>&amp;Select All Parameters</source>
             <translation>Alle Parameter &amp;auswählen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="36" />
+            <location filename="../src/qt/translation_keys.h" line="44" />
             <source>&amp;Shadow</source>
             <translation>&amp;Schatten</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="37" />
+            <location filename="../src/qt/translation_keys.h" line="45" />
             <source>&amp;System Tests</source>
             <translation>&amp;Systemtests</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="38" />
+            <location filename="../src/qt/translation_keys.h" line="46" />
             <source>&amp;Toolbar</source>
             <translation>&amp;Werkzeugleiste</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="39" />
+            <location filename="../src/qt/translation_keys.h" line="47" />
             <source>&amp;Toolbars</source>
             <translation>&amp;Werkzeugleisten</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="40" />
+            <location filename="../src/qt/translation_keys.h" line="48" />
             <source>&amp;Tools</source>
             <translation>&amp;Werkzeuge</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="41" />
+            <location filename="../src/qt/translation_keys.h" line="49" />
             <source>&amp;Undo</source>
             <translation>&amp;Rückgängig</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="42" />
+            <location filename="../src/qt/translation_keys.h" line="50" />
             <source>&amp;Unlock</source>
             <translation>&amp;Entsperren</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="43" />
+            <location filename="../src/qt/translation_keys.h" line="51" />
             <source>&amp;View</source>
             <translation>&amp;Ansicht</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="204" />
+            <location filename="../src/qt/Window.cpp" line="225" />
             <source>&amp;Views</source>
             <translation>&amp;Ansichten</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="44" />
+            <location filename="../src/qt/translation_keys.h" line="52" />
             <source>&amp;Write to Controller</source>
             <translation>Auf Controller &amp;schreiben</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1297" />
+            <location filename="../src/qt/Window.cpp" line="2633" />
             <source>: receiving CAN data; no read or write requests sent.</source>
             <translation>: CAN-Daten empfangen; keine Lese- oder Schreibanfragen gesendet.</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1126" />
+            <location filename="../src/qt/Window.cpp" line="2389" />
+            <location filename="../src/qt/Window.cpp" line="2467" />
             <source>A CAN interface and a new backup folder are required</source>
             <translation>CAN-Schnittstelle und neuer Sicherungsordner erforderlich</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1123" />
-            <location filename="../src/qt/window.cpp" line="1151" />
-            <location filename="../src/qt/window.cpp" line="1263" />
+            <location filename="../src/qt/Window.cpp" line="2225" />
+            <location filename="../src/qt/Window.cpp" line="2386" />
+            <location filename="../src/qt/Window.cpp" line="2496" />
+            <location filename="../src/qt/Window.cpp" line="2618" />
+            <location filename="../src/qt/Window.cpp" line="3152" />
+            <location filename="../src/qt/Window.cpp" line="3313" />
+            <location filename="../src/qt/Window.cpp" line="3399" />
+            <location filename="../src/qt/Window.cpp" line="3440" />
             <source>A CAN task is already running</source>
             <translation>Eine CAN-Aufgabe läuft bereits</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="45" />
+            <location filename="../src/qt/translation_keys.h" line="53" />
             <source>ASM/TM S&amp;tatus</source>
             <translation>ASM/TM-S&amp;tatus</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="193" />
+            <location filename="../src/qt/Window.cpp" line="203" />
             <source>Access level applies to local document editing</source>
             <translation>Zugriffsstufe gilt für lokale Dokumentbearbeitung</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1081" />
+            <location filename="../src/qt/Window.cpp" line="2357" />
             <source>All available files in the known catalog will be requested. Programming access may temporarily block driving. The configuration will remain unchanged.</source>
             <translation>Alle verfügbaren Dateien des bekannten Katalogs werden angefordert. Der Programmierzugang kann den Fahrbetrieb vorübergehend blockieren. Die Konfiguration bleibt unverändert.</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="46" />
+            <location filename="../src/qt/translation_keys.h" line="54" />
             <source>C&amp;xSM Persistent Data...</source>
             <translation>Persistente C&amp;xSM-Daten...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="47" />
+            <location filename="../src/qt/translation_keys.h" line="55" />
             <source>C&amp;xSM Status</source>
             <translation>C&amp;xSM-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1220" />
+            <location filename="../src/qt/Window.cpp" line="2580" />
             <source>CAN query failed; see the log in the task area</source>
             <translation>CAN-Abfrage fehlgeschlagen; Protokoll im Aufgabenbereich beachten</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1186" />
+            <location filename="../src/qt/Window.cpp" line="2530" />
             <source>CAN read</source>
             <translation>CAN-Lesen</translation>
         </message>
@@ -580,28 +580,31 @@ USB-Geräte:
             <translation>CAN-Empfang fehlgeschlagen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1405" />
+            <location filename="../src/qt/Window.cpp" line="3649" />
             <source>CAN task running</source>
             <translation>CAN-Aufgabe läuft</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1166" />
+            <location filename="../qt_attendant/AttendantWindow.cpp" line="560" />
+            <location filename="../src/qt/Window.cpp" line="761" />
+            <location filename="../src/qt/Window.cpp" line="2511" />
             <source>Cancel</source>
             <translation>Abbrechen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="316" />
-            <location filename="../src/qt/window.cpp" line="1165" />
+            <location filename="../src/qt/Window.cpp" line="555" />
+            <location filename="../src/qt/Window.cpp" line="760" />
+            <location filename="../src/qt/Window.cpp" line="2510" />
             <source>Cancel / release access</source>
             <translation>Abbrechen / Zugriff freigeben</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1406" />
+            <location filename="../src/qt/Window.cpp" line="3651" />
             <source>Cancellation has been requested. Wait for programming access to be released, then close the window.</source>
             <translation>Abbruch ist angefordert. Bitte warten, bis der Programmierzugang freigegeben ist, und das Fenster dann schließen.</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1255" />
+            <location filename="../src/qt/Window.cpp" line="2609" />
             <source>Cancellation requested; releasing active access…</source>
             <translation>Abbruch angefordert; laufender Zugriff wird freigegeben …</translation>
         </message>
@@ -611,12 +614,13 @@ USB-Geräte:
             <translation>CAN-Schnittstelle kann nicht gebunden werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="31" />
+            <location filename="../src/qt/window.cpp" line="83" />
             <source>Cannot create a new file: </source>
             <translation>Datei kann nicht neu angelegt werden: </translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="104" />
+            <location filename="../src/qt/Window.cpp" line="73" />
+            <location filename="../src/qt/Window.cpp" line="2470" />
             <source>Cannot create the log directory</source>
             <translation>Protokollverzeichnis kann nicht angelegt werden</translation>
         </message>
@@ -626,67 +630,70 @@ USB-Geräte:
             <translation>SocketCAN kann nicht geöffnet werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="48" />
+            <location filename="../src/qt/translation_keys.h" line="56" />
+            <location filename="../src/values.cpp" line="273" />
             <source>Character cannot be stored as Windows-1252</source>
             <translation>Dieses Zeichen kann nicht als Windows-1252 gespeichert werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="49" />
+            <location filename="../src/qt/translation_keys.h" line="57" />
             <source>Clear E&amp;xceptions...</source>
             <translation>Fehler &amp;löschen...</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="42" />
+            <location filename="../src/qt/main.cpp" line="131" />
             <source>Close after the specified milliseconds (UI checks only)</source>
             <translation>Nach Millisekunden schließen (nur zur UI-Prüfung)</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="527" />
+            <location filename="../src/qt/Window.cpp" line="819" />
+            <location filename="../src/qt/Window.cpp" line="988" />
             <source>Common</source>
             <translation>Allgemein</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1225" />
+            <location filename="../src/qt/Window.cpp" line="2585" />
             <source>Complete read confirmation / access release is missing</source>
             <translation>Keine vollständige Lesebestätigung/Freigabe vorhanden</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="50" />
+            <location filename="../src/qt/translation_keys.h" line="58" />
             <source>Confi&amp;gure ...</source>
             <translation>Konfi&amp;gurieren ...</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="577" />
+            <location filename="../src/qt/Window.cpp" line="1296" />
             <source>Configuration backup read from the real CAN bus. All received files are preserved; encrypted document metadata comes from the original default template.</source>
             <translation>Aus echtem CAN gelesene Konfigurationssicherung. Alle empfangenen Dateien bleiben erhalten; die verschlüsselten Dokument-Metadaten stammen aus der Original-Defaultvorlage.</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="51" />
+            <location filename="../src/qt/translation_keys.h" line="59" />
+            <location filename="../src/values.cpp" line="262" />
             <source>Control characters are not allowed</source>
             <translation>Steuerzeichen sind nicht erlaubt</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="224" />
+            <location filename="../src/qt/Window.cpp" line="306" />
             <source>Controller and files</source>
             <translation>Controller und Dateien</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="830" />
+            <location filename="../src/qt/Window.cpp" line="1934" />
             <source>Could not atomically save the working copy</source>
             <translation>Arbeitskopie konnte nicht atomar gespeichert werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="36" />
+            <location filename="../src/qt/window.cpp" line="87" />
             <source>Could not save the complete file</source>
             <translation>Datei konnte nicht vollständig gespeichert werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="910" />
+            <location filename="../src/qt/Window.cpp" line="2025" />
             <source>Could not write the complete CSV file</source>
             <translation>CSV konnte nicht vollständig geschrieben werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="52" />
+            <location filename="../src/qt/translation_keys.h" line="60" />
             <source>CxSM &amp;Application</source>
             <translation>CxSM-&amp;Anwendung</translation>
         </message>
@@ -696,22 +703,24 @@ USB-Geräte:
             <translation>RND-Datei entschlüsseln / prüfen…</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="53" />
+            <location filename="../src/qt/translation_keys.h" line="61" />
             <source>Delete SM CxSM V2</source>
             <translation>SM CxSM V2 löschen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="244" />
+            <location filename="../qt_iredit/EditorWindow.cpp" line="128" />
+            <location filename="../src/qt/SettingsDialog.cpp" line="107" />
+            <location filename="../src/qt/Window.cpp" line="336" />
             <source>Deutsch</source>
             <translation>Deutsch</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="54" />
+            <location filename="../src/qt/translation_keys.h" line="62" />
             <source>Distance ...</source>
             <translation>Entfernung ...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="55" />
+            <location filename="../src/qt/translation_keys.h" line="63" />
             <source>Doc&amp;king aids</source>
             <translation>Andock&amp;hilfen</translation>
         </message>
@@ -721,12 +730,12 @@ USB-Geräte:
             <translation>Dongle: %1 | %2 | %3 sichtbare Einträge%4</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="56" />
+            <location filename="../src/qt/translation_keys.h" line="64" />
             <source>E&amp;xit</source>
             <translation>&amp;Beenden</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="213" />
+            <location filename="../src/qt/Window.cpp" line="297" />
             <source>Edit selected raw value…</source>
             <translation>Ausgewählten Rohwert bearbeiten…</translation>
         </message>
@@ -736,37 +745,41 @@ USB-Geräte:
             <translation>Wert im Dokument bearbeiten</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="270" />
+            <location filename="../src/qt/Window.cpp" line="385" />
             <source>Edit value…</source>
             <translation>Wert bearbeiten…</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="243" />
+            <location filename="../src/qt/SettingsDialog.cpp" line="106" />
+            <location filename="../src/qt/Window.cpp" line="335" />
             <source>English (US)</source>
             <translation>English (US)</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="57" />
+            <location filename="../src/qt/translation_keys.h" line="65" />
+            <location filename="../src/values.cpp" line="219" />
+            <location filename="../src/values.cpp" line="222" />
             <source>Enter an integer</source>
             <translation>Eine ganze Zahl eingeben</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="58" />
+            <location filename="../src/qt/translation_keys.h" line="66" />
+            <location filename="../src/values.cpp" line="225" />
             <source>Enter an integer without units</source>
             <translation>Eine ganze Zahl ohne Einheit eingeben</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="214" />
+            <location filename="../src/qt/Window.cpp" line="298" />
             <source>Export view as CSV…</source>
             <translation>Ansicht als CSV exportieren…</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="916" />
+            <location filename="../src/qt/Window.cpp" line="2035" />
             <source>Export visible rows</source>
             <translation>Sichtbare Zeilen exportieren</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="609" />
+            <location filename="../src/qt/Window.cpp" line="1356" />
             <source>File ID</source>
             <translation>Datei-ID</translation>
         </message>
@@ -776,72 +789,77 @@ USB-Geräte:
             <translation>Ordner für neue Konfigurationssicherung</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="59" />
+            <location filename="../src/qt/translation_keys.h" line="67" />
             <source>I&amp;SM Status</source>
             <translation>I&amp;SM-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="60" />
+            <location filename="../src/qt/translation_keys.h" line="68" />
             <source>IR Configurator...</source>
             <translation>IR-Konfigurator...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="61" />
+            <location filename="../src/qt/translation_keys.h" line="69" />
             <source>ISM &amp;8 Status</source>
             <translation>ISM-&amp;8-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="62" />
+            <location filename="../src/qt/translation_keys.h" line="70" />
+            <location filename="../src/values.cpp" line="230" />
             <source>Integer is out of range</source>
             <translation>Die ganze Zahl liegt außerhalb des zulässigen Bereichs</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1266" />
+            <location filename="../src/qt/Window.cpp" line="2620" />
             <source>Invalid CAN interface / duration</source>
             <translation>Ungültige CAN-Schnittstelle/Zeit</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="63" />
+            <location filename="../src/document/RnetDocument.cpp" line="25" />
+            <location filename="../src/qt/translation_keys.h" line="71" />
             <source>Invalid R-net document header CRC</source>
             <translation>Ungültige CRC-Prüfsumme im R-net-Dateikopf</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="727" />
+            <location filename="../src/qt/Window.cpp" line="1784" />
             <source>Invalid access level</source>
             <translation>Ungültige Zugriffsstufe</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="98" />
+            <location filename="../src/qt/main.cpp" line="160" />
             <source>Invalid close timeout</source>
             <translation>Ungültige Schließzeit</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="64" />
+            <location filename="../src/qt/translation_keys.h" line="72" />
             <source>J&amp;oystick Status</source>
             <translation>J&amp;oystick-Status</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="238" />
+            <location filename="../qt_iredit/EditorWindow.cpp" line="126" />
+            <location filename="../src/qt/SettingsDialog.cpp" line="109" />
+            <location filename="../src/qt/Window.cpp" line="330" />
             <source>Language</source>
             <translation>Sprache</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1360" />
+            <location filename="../src/qt/CanFrameTable.cpp" line="92" />
+            <location filename="../src/qt/Window.cpp" line="3595" />
             <source>Latest payload</source>
             <translation>Letzte Nutzdaten</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1399" />
+            <location filename="../src/qt/Window.cpp" line="3638" />
             <source>Linux CAN devices</source>
             <translation>Linux-CAN-Geräte</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="65" />
+            <location filename="../src/qt/translation_keys.h" line="73" />
             <source>Lo&amp;ad layout ...</source>
             <translation>Layout &amp;laden ...</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="32" />
+            <location filename="../src/qt/main.cpp" line="124" />
             <source>Log directory</source>
             <translation>Protokollverzeichnis</translation>
         </message>
@@ -869,48 +887,51 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Native R-net-Rekonstruktion mit Qt 6 für Linux</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="51" />
+            <location filename="../src/qt/main.cpp" line="138" />
             <source>New folder for the configuration read</source>
             <translation>Neuer Ordner für gelesene Konfiguration</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="512" />
+            <location filename="../src/qt/Window.cpp" line="971" />
+            <location filename="../src/qt/Window.cpp" line="1067" />
+            <location filename="../src/qt/Window.cpp" line="1262" />
             <source>No configuration has been read. Read the controller or open an R-net file.</source>
             <translation>Noch keine Konfiguration gelesen. Controller lesen oder eine R-net-Datei öffnen.</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="711" />
+            <location filename="../src/qt/Window.cpp" line="1507" />
             <source>No configuration read</source>
             <translation>Keine Konfiguration gelesen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1231" />
+            <location filename="../src/qt/Window.cpp" line="2588" />
             <source>No configuration received</source>
             <translation>Keine Konfiguration empfangen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="799" />
+            <location filename="../src/qt/Window.cpp" line="1902" />
             <source>No document is open</source>
             <translation>Kein Dokument geöffnet</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="738" />
+            <location filename="../src/qt/Window.cpp" line="1816" />
             <source>No editable value selected</source>
             <translation>Kein bearbeitbarer Wert ausgewählt</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="66" />
+            <location filename="../src/document/RnetDocument.cpp" line="31" />
+            <location filename="../src/qt/translation_keys.h" line="74" />
             <source>Only R-net document version 3 is currently supported</source>
             <translation>Derzeit wird nur R-net-Dokumentversion 3 unterstützt</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="29" />
-            <location filename="../src/qt/window.cpp" line="868" />
+            <location filename="../src/qt/Window.cpp" line="1979" />
+            <location filename="../src/qt/main.cpp" line="122" />
             <source>Open R-net document</source>
             <translation>R-net-Dokument öffnen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="68" />
+            <location filename="../src/qt/translation_keys.h" line="75" />
             <source>Open Se&amp;quence File...</source>
             <translation>Se&amp;quenzdatei öffnen...</translation>
         </message>
@@ -930,34 +951,37 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Originaltext</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="69" />
+            <location filename="../src/qt/translation_keys.h" line="76" />
             <source>P&amp;rint...</source>
             <translation>&amp;Drucken...</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="486" />
+            <location filename="../src/qt/Window.cpp" line="909" />
             <source>Parameter (catalog)</source>
             <translation>Parameter (Katalog)</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="485" />
-            <location filename="../src/qt/window.cpp" line="506" />
-            <location filename="../src/qt/window.cpp" line="548" />
+            <location filename="../src/qt/TableModel.h" line="70" />
+            <location filename="../src/qt/Window.cpp" line="908" />
+            <location filename="../src/qt/Window.cpp" line="952" />
+            <location filename="../src/qt/Window.cpp" line="1042" />
+            <location filename="../src/qt/Window.cpp" line="1237" />
             <source>Parameter ID</source>
             <translation>Parameter-ID</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="436" />
+            <location filename="../src/qt/Window.cpp" line="778" />
             <source>Parameter catalog</source>
             <translation>Parameterkatalog</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="494" />
+            <location filename="../src/qt/Window.cpp" line="921" />
             <source>Parameter definitions from the original RND. The catalog does not contain values read from the controller.</source>
             <translation>Parameterdefinitionen aus der Original-RND. Die Katalogansicht enthält keine ausgelesenen Controllerwerte.</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="70" />
+            <location filename="../src/qt/translation_keys.h" line="77" />
+            <location filename="../src/values.cpp" line="297" />
             <source>Parameter exceeds selected Dongle access level</source>
             <translation>Die ausgewählte Dongle-Zugriffsstufe reicht für diesen Parameter nicht aus</translation>
         </message>
@@ -967,23 +991,29 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Bereits eingerichtete CAN-Schnittstelle:</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="71" />
+            <location filename="../src/qt/translation_keys.h" line="78" />
             <source>Print S&amp;etup...</source>
             <translation>Drucker ein&amp;richten...</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="525" />
+            <location filename="../qt_attendant/AttendantWindow.cpp" line="425" />
+            <location filename="../qt_attendant/AttendantWindow.cpp" line="438" />
+            <location filename="../qt_bgm_remote/RemoteWindow.cpp" line="107" />
+            <location filename="../src/qt/Window.cpp" line="818" />
+            <location filename="../src/qt/Window.cpp" line="987" />
             <source>Profile %1</source>
             <translation>Profil %1</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="508" />
-            <location filename="../src/qt/window.cpp" line="551" />
+            <location filename="../src/qt/TableModel.cpp" line="173" />
+            <location filename="../src/qt/TableModel.h" line="70" />
+            <location filename="../src/qt/Window.cpp" line="955" />
+            <location filename="../src/qt/Window.cpp" line="1045" />
             <source>Profile / element</source>
             <translation>Profil / Element</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="72" />
+            <location filename="../src/qt/translation_keys.h" line="79" />
             <source>R&amp;eset to Presets</source>
             <translation>Auf Vorgaben &amp;zurücksetzen</translation>
         </message>
@@ -993,17 +1023,17 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>R-net konnte nicht starten</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="884" />
+            <location filename="../src/qt/Window.cpp" line="1996" />
             <source>R-net documents (*.R-net *.r-net)</source>
             <translation>R-net-Dokumente (*.R-net *.r-net)</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="870" />
+            <location filename="../src/qt/Window.cpp" line="1981" />
             <source>R-net documents (*.R-net *.r-net);;All files (*)</source>
             <translation>R-net-Dokumente (*.R-net *.r-net);;Alle Dateien (*)</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1354" />
+            <location filename="../src/qt/Window.cpp" line="3590" />
             <source>Raw CAN data; no parameter interpretation. This receive path sends no CAN data.</source>
             <translation>CAN-Rohdaten; keine Parameterinterpretation. Dieser Empfangspfad sendet keine CAN-Daten.</translation>
         </message>
@@ -1013,73 +1043,74 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Rohdaten (*.bin)</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="84" />
+            <location filename="../src/qt/main.cpp" line="205" />
             <source>Read controller</source>
             <translation>Controller lesen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="228" />
+            <location filename="../src/qt/Window.cpp" line="320" />
             <source>Read controller…</source>
             <translation>Controller lesen…</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="229" />
+            <location filename="../src/qt/Window.cpp" line="321" />
             <source>Read file…</source>
             <translation>Datei lesen…</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="199" />
+            <location filename="../src/qt/Window.cpp" line="207" />
             <source>Read identifiers (C8/C9)…</source>
             <translation>Kennungen abfragen (C8/C9)…</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1093" />
+            <location filename="../src/qt/Window.cpp" line="2369" />
             <source>Read only</source>
             <translation>Nur lesen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="205" />
+            <location filename="../src/qt/Window.cpp" line="226" />
             <source>Read parameter values</source>
             <translation>Gelesene Parameterwerte</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="435" />
+            <location filename="../src/qt/Window.cpp" line="777" />
             <source>Read parameters</source>
             <translation>Gelesene Parameter</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="507" />
+            <location filename="../src/qt/Window.cpp" line="953" />
             <source>Read raw value</source>
             <translation>Gelesener Rohwert</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="47" />
+            <location filename="../src/qt/main.cpp" line="135" />
             <source>Read the controller over SocketCAN (read only)</source>
             <translation>Controller über SocketCAN nur lesen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1244" />
+            <location filename="../src/qt/Window.cpp" line="2595" />
             <source>Reading completed. Raw data, manifest, and CAN log: </source>
             <translation>Lesen abgeschlossen. Rohdaten, Manifest und CAN-Protokoll: </translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="75" />
+            <location filename="../src/qt/main.cpp" line="197" />
             <source>Reading the controller requires confirmed stationary operation and a new backup folder</source>
             <translation>Controllerlesen benötigt bestätigten Stillstand und einen neuen Sicherungsordner</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="73" />
+            <location filename="../src/qt/translation_keys.h" line="80" />
             <source>Recent File</source>
             <translation>Zuletzt verwendete Datei</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="74" />
+            <location filename="../src/qt/translation_keys.h" line="81" />
+            <location filename="../src/values.cpp" line="48" />
             <source>Repository content checksum failed</source>
             <translation>Die Prüfsumme des Repository-Inhalts ist fehlerhaft</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="598" />
-            <location filename="../src/qt/window.cpp" line="610" />
+            <location filename="../src/qt/Window.cpp" line="1345" />
+            <location filename="../src/qt/Window.cpp" line="1357" />
             <source>Repository file</source>
             <translation>Repository-Datei</translation>
         </message>
@@ -1089,120 +1120,123 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Repository:</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1078" />
+            <location filename="../src/qt/Window.cpp" line="2354" />
             <source>Request and read configuration only</source>
             <translation>Konfiguration nur anfordern und lesen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="197" />
+            <location filename="../src/qt/Window.cpp" line="206" />
             <source>Request and read configuration…</source>
             <translation>Konfiguration anfordern und lesen…</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="636" />
+            <location filename="../src/qt/Window.cpp" line="1389" />
             <source>Resource ID</source>
             <translation>Ressourcen-ID</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="75" />
+            <location filename="../src/qt/translation_keys.h" line="82" />
             <source>S&amp;how Checkboxes</source>
             <translation>&amp;Kontrollkästchen anzeigen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="76" />
+            <location filename="../src/qt/translation_keys.h" line="83" />
             <source>Sa&amp;ve layout ...</source>
             <translation>Layout &amp;speichern ...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="77" />
+            <location filename="../src/qt/translation_keys.h" line="84" />
             <source>Save &amp;As...</source>
             <translation>Speichern &amp;unter...</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="37" />
+            <location filename="../src/qt/main.cpp" line="127" />
             <source>Save a screenshot of the open window</source>
             <translation>Bildschirmbild des geöffneten Fensters speichern</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="841" />
+            <location filename="../src/qt/Window.cpp" line="1948" />
             <source>Save changed parameters to a working copy?</source>
             <translation>Geänderte Parameter in einer Arbeitskopie speichern?</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="231" />
+            <location filename="../src/qt/Window.cpp" line="323" />
             <source>Save file</source>
             <translation>Datei speichern</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="267" />
+            <location filename="../src/qt/Window.cpp" line="364" />
             <source>Search parameters by name, ID, or raw value</source>
             <translation>Parameter nach Name, ID oder Rohwert suchen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="497" />
+            <location filename="../src/qt/Window.cpp" line="924" />
             <source>Select a parameter to read its original help text.</source>
             <translation>Parameter auswählen, um den Original-Hilfetext zu lesen.</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="78" />
+            <location filename="../src/qt/translation_keys.h" line="85" />
             <source>Sen&amp;d...</source>
             <translation>&amp;Senden...</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="79" />
+            <location filename="../src/qt/translation_keys.h" line="86" />
             <source>Set Controller &amp;Personality</source>
             <translation>Controller-&amp;Persönlichkeit setzen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="203" />
+            <location filename="../src/qt/Window.cpp" line="209" />
             <source>Show USB CAN devices</source>
             <translation>USB-CAN-Geräte anzeigen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="209" />
+            <location filename="../src/qt/Window.cpp" line="291" />
             <source>Show details</source>
             <translation>Details anzeigen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1382" />
+            <location filename="../src/qt/Window.cpp" line="3623" />
             <source>SocketCAN interfaces:
 </source>
             <translation>SocketCAN-Schnittstellen:
 </translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1367" />
+            <location filename="../src/qt/Window.cpp" line="3607" />
             <source>SocketCAN: received %1 data frames and %2 IDs. No CAN data sent.</source>
             <translation>SocketCAN: %1 Datenframes, %2 IDs empfangen. Keine CAN-Daten gesendet.</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="55" />
+            <location filename="../src/qt/main.cpp" line="144" />
             <source>Stationary operation and no need for driving explicitly confirmed</source>
             <translation>Stillstand und entbehrlicher Fahrbetrieb ausdrücklich bestätigt</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1119" />
+            <location filename="../src/qt/Window.cpp" line="2384" />
             <source>Stationary operation must be confirmed before reading</source>
             <translation>Stillstand muss vor dem Lesen bestätigt werden</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="421" />
-            <location filename="../src/qt/window.cpp" line="1300" />
+            <location filename="../src/qt/Window.cpp" line="758" />
+            <location filename="../src/qt/Window.cpp" line="2635" />
             <source>Stop capture</source>
             <translation>Mitschnitt beenden</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="550" />
+            <location filename="../src/qt/TableModel.cpp" line="169" />
+            <location filename="../src/qt/TableModel.h" line="70" />
+            <location filename="../src/qt/Window.cpp" line="1043" />
+            <location filename="../src/qt/Window.cpp" line="1239" />
             <source>Stored raw value</source>
             <translation>Gespeicherter Rohwert</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="581" />
+            <location filename="../src/qt/Window.cpp" line="1300" />
             <source>Stored raw values from an R-net document. Edits affect the local file. Unknown file versions are preserved unchanged.</source>
             <translation>Gespeicherte Rohwerte eines R-net-Dokuments. Bearbeitung betrifft die lokale Datei. Unbekannte Dateiversionen bleiben unverändert erhalten.</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="80" />
+            <location filename="../src/qt/translation_keys.h" line="87" />
             <source>System &amp;Logs</source>
             <translation>System&amp;protokolle</translation>
         </message>
@@ -1267,7 +1301,7 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Keine Fehlerbeschreibung verfügbar</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="81" />
+            <location filename="../src/qt/translation_keys.h" line="88" />
             <source>System &amp;Timers</source>
             <translation>System&amp;zähler</translation>
         </message>
@@ -1348,32 +1382,33 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Zähler nicht verfügbar</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1214" />
+            <location filename="../src/qt/Window.cpp" line="2575" />
             <source>Task ended. Raw data already read remains in the backup folder.</source>
             <translation>Aufgabe beendet. Bereits gelesene Rohdaten bleiben im Sicherungsordner.</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="82" />
+            <location filename="../src/qt/translation_keys.h" line="89" />
+            <location filename="../src/values.cpp" line="259" />
             <source>Text is too long for this parameter</source>
             <translation>Der Text ist für diesen Parameter zu lang</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="802" />
+            <location filename="../src/qt/Window.cpp" line="1905" />
             <source>The .R-net file extension is required</source>
             <translation>Dateiendung .R-net erforderlich</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="895" />
+            <location filename="../src/qt/Window.cpp" line="2011" />
             <source>The CSV destination already exists or is not writable</source>
             <translation>CSV-Zieldatei existiert oder ist nicht schreibbar</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="823" />
+            <location filename="../src/qt/Window.cpp" line="1927" />
             <source>The file was changed externally. Save it under a new name.</source>
             <translation>Datei wurde extern geändert. Bitte unter neuem Namen speichern.</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1154" />
+            <location filename="../src/qt/Window.cpp" line="2499" />
             <source>The native CAN read tool is missing</source>
             <translation>Natives CAN-Lesewerkzeug fehlt</translation>
         </message>
@@ -1383,73 +1418,80 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>Original-Defaultvorlage fehlt</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1087" />
+            <location filename="../src/qt/Window.cpp" line="3089" />
             <source>The wheelchair is stationary; driving is not needed</source>
             <translation>Rollstuhl steht still; Fahrbetrieb wird nicht benötigt</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="83" />
+            <location filename="../src/qt/translation_keys.h" line="90" />
+            <location filename="../src/values.cpp" line="216" />
             <source>This numeric conversion is not yet supported for editing</source>
             <translation>Diese Zahlenumrechnung wird bei der Bearbeitung noch nicht unterstützt</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="85" />
+            <location filename="../src/qt/translation_keys.h" line="91" />
+            <location filename="../src/values.cpp" line="257" />
             <source>This text type is not yet supported for editing</source>
             <translation>Dieser Texttyp wird bei der Bearbeitung noch nicht unterstützt</translation>
         </message>
         <message>
-            <location filename="../src/qt/main.cpp" line="60" />
+            <location filename="../src/qt/main.cpp" line="147" />
             <source>UI language (en_US or de_DE)</source>
             <translation>Oberflächensprache (en_US oder de_DE)</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="603" />
+            <location filename="../src/qt/Window.cpp" line="1350" />
             <source>Unchanged repository record; payloads and unknown versions are preserved when saving.</source>
             <translation>Unveränderter Repository-Datensatz; Nutzdaten und unbekannte Versionen werden beim Speichern erhalten.</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="272" />
+            <location filename="../src/qt/Window.cpp" line="388" />
             <source>Undo</source>
             <translation>Rückgängig</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="1277" />
+            <location filename="../src/internal/can_socket/SocketCanReadTransport.cpp" line="79" />
             <source>Unknown CAN interface</source>
             <translation>Unbekannte CAN-Schnittstelle</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="840" />
+            <location filename="../src/qt/Window.cpp" line="1947" />
             <source>Unsaved changes</source>
             <translation>Nicht gespeicherte Änderungen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="87" />
+            <location filename="../src/document/RnetDocument.cpp" line="43" />
+            <location filename="../src/qt/translation_keys.h" line="92" />
             <source>Unsupported R-net metadata block size</source>
             <translation>Nicht unterstützte Größe des R-net-Metadatenblocks</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="88" />
+            <location filename="../src/document/RnetDocument.cpp" line="34" />
+            <location filename="../src/qt/translation_keys.h" line="93" />
             <source>Unsupported R-net repository version</source>
             <translation>Nicht unterstützte R-net-Repository-Version</translation>
         </message>
         <message>
-            <location filename="../src/qt/i18n.cpp" line="26" />
+            <location filename="../src/qt/AppSettings.cpp" line="126" />
+            <location filename="../src/qt/Languages.cpp" line="40" />
             <source>Unsupported language</source>
             <translation>Nicht unterstützte Sprache</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="89" />
+            <location filename="../src/qt/translation_keys.h" line="94" />
+            <location filename="../src/values.cpp" line="241" />
             <source>Value does not match the parameter step</source>
             <translation>Der Wert entspricht nicht der Schrittweite</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="90" />
+            <location filename="../src/qt/translation_keys.h" line="95" />
+            <location filename="../src/values.cpp" line="252" />
             <source>Value exceeds storage width</source>
             <translation>Der Wert überschreitet die Speicherbreite</translation>
         </message>
         <message>
-            <location filename="../src/qt/i18n.cpp" line="56" />
-            <location filename="../src/qt/translation_keys.hpp" line="91" />
+            <location filename="../src/qt/Languages.cpp" line="71" />
+            <location filename="../src/qt/translation_keys.h" line="96" />
             <source>Value must be between %1 and %2</source>
             <translation>Der Wert muss zwischen %1 und %2 liegen</translation>
         </message>
@@ -1459,12 +1501,12 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>RND prüfen</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="882" />
+            <location filename="../src/qt/Window.cpp" line="1995" />
             <source>Write configuration to a new file</source>
             <translation>Konfiguration als neue Datei schreiben</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="230" />
+            <location filename="../src/qt/Window.cpp" line="322" />
             <source>Write file as…</source>
             <translation>Datei schreiben unter…</translation>
         </message>
@@ -1479,27 +1521,31 @@ Rekonstruktion weiterhin unvollständig: weitere Dateiversionen, Parameterumrech
             <translation>maximal %1 Zeichen</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="5" />
+            <location filename="../src/access.h" line="23" />
+            <location filename="../src/qt/translation_keys.h" line="13" />
             <source>Therapist</source>
             <translation>Therapeut</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="6" />
+            <location filename="../src/access.h" line="25" />
+            <location filename="../src/qt/translation_keys.h" line="14" />
             <source>Dealer</source>
             <translation>Händler</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="7" />
+            <location filename="../src/access.h" line="27" />
+            <location filename="../src/qt/translation_keys.h" line="15" />
             <source>OEM</source>
             <translation>OEM</translation>
         </message>
         <message>
-            <location filename="../src/qt/translation_keys.hpp" line="8" />
+            <location filename="../src/access.h" line="29" />
+            <location filename="../src/qt/translation_keys.h" line="16" />
             <source>Factory</source>
             <translation>Werk</translation>
         </message>
         <message>
-            <location filename="../src/qt/window.cpp" line="879" />
+            <location filename="../src/qt/Window.cpp" line="1993" />
             <source>-WorkingCopy.R-net</source>
             <translation>-Arbeitskopie.R-net</translation>
         </message>
@@ -3309,16 +3355,4 @@ Hold %2 s: %3</source><translation>Kurz drücken: %1
     <message><source>Battery: %1%</source><translation>Batterie: %1%</translation></message>
     <message><source>Waiting for battery data</source><translation>Warte auf Batteriedaten</translation></message>
 </context>
-<context>
-<name>RNet</name>
-<message><source>Find rnetbridge and enter its connection key</source><translation>rnetbridge suchen und den Verbindungsschlüssel eingeben</translation></message>
-<message><source>No rnetbridge found; check its power and BLE service</source><translation>Keine rnetbridge gefunden; Stromversorgung und BLE prüfen</translation></message>
-<message><source>Select rnetbridge and connect</source><translation>rnetbridge auswählen und verbinden</translation></message>
-<message><source>Enter the 32 hexadecimal characters configured on rnetbridge</source><translation>Die auf der rnetbridge eingestellten 32 Hex-Zeichen eingeben</translation></message>
-<message><source>Pair this device with rnetbridge in Bluetooth settings, then reconnect</source><translation>Dieses Gerät in den Bluetooth-Einstellungen mit rnetbridge koppeln und erneut verbinden</translation></message>
-<message><source>Enter the rnetbridge pairing passkey from its USB console</source><translation>Den Kopplungscode aus der USB-Konsole der rnetbridge eingeben</translation></message>
-<message><source>This BGM requires the rnetbridge BLE backend</source><translation>Diese BGM benötigt die rnetbridge als BLE-Gegenstelle</translation></message>
-<message><source>rnetbridge connection key (32 hex characters)</source><translation>rnetbridge-Verbindungsschlüssel (32 Hex-Zeichen)</translation></message>
-</context>
-<context><name>RNet</name><message><source>Default Bluetooth adapter</source><translation>Standard-Bluetooth-Adapter</translation></message><message><source>Bluetooth adapter</source><translation>Bluetooth-Adapter</translation></message></context>
 </TS>

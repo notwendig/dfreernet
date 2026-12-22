@@ -20,8 +20,6 @@ Native Laufzeitressourcen werden aus geprüften Projektdateien unter `resources/
 
 ## Quelltextübersicht
 
-[PlantUML-Diagramme](diagrams/README.md) (bearbeitbare Quelldateien und SVGs zu Architektur, Steuergeräteprogrammierung, BGM und BLE).
-
 | Ort | Aufgabe |
 | --- | --- |
 | `src/qt/` | Widgets, Übersetzungen, Einstellungen, typisierte Editoren, Icons, Startwarnung, passiver Heartbeat |
@@ -99,7 +97,7 @@ Beim Rücklesen nach dem Commit gilt weiterhin die 30-Sekunden-Bereitschaftsfris
 
 Die Schreibzielauswahl verwendet `find_repository_target`: Status und vollständige betroffene Ausgangsdateien in den unterstützten Knoten 2 und 3 lesen und genau einen Treffer mit identischer Version und identischen Bytes verlangen. Anfängliches Schweigen oder die beobachtete ODI-80-Ablehnung `0x20` überspringt diesen Kandidaten; belegte Sitzung, unbekannte Ablehnung, Übertragungsfehler und mehrdeutige Treffer brechen ab. Während der Suche erfolgt kein Download. Der ermittelte Knoten steht in `target-node.txt` und `TARGET_VERIFIED`, wird an den dateibegrenzten Schreibtransport und Schreiber übergeben und durch den bisherigen Vergleich unter gehaltenem Zugriff erneut geprüft. Die Oberfläche verlangt zusammenpassende Ziel-/Freigabe-/Abschlussknoten und Dateianzahl. Flexible Adressen belegen keine Kompatibilität mit beliebigen Modulen oder Firmware; fehlgeschlagenes Schreiben wird nicht automatisch wiederholt. Der alte PID68-Einzelhelfer verwendet weiter Knoten 2.
 
-`ConfigurationRead` startet den nativen Konfigurationsleser erst nach bestätigter BGM-Bereitschaft oder geprüfter Wiederaufnahme. `rnet_config_read --stdio AUSGABEVERZEICHNIS read` öffnet weder CAN-Socket noch Schnittstellen-Sperre: Das Kind sendet `TX ID#HEX` und empfängt `RX ID#HEX` über Pipes. Beide Transportwege verwenden `repository_read_policy.hpp`; der BGM-Elternprozess prüft jede Anfrage erneut und verwendet seinen vorhandenen Sender. Parameter-Downloads, Power- und Joystickbefehle passieren diese Prüfung nicht. Die Bedienung bleibt bis zum vollständigen Abschluss samt bestätigter Repository-Freigabe gesperrt. Normales Beenden erlaubt begrenztes Aufräumen ausschließlich mit Freigabeframes; Power-down, Verbindungsverlust und neuer Boot verwerfen ausstehende Anfragen sofort. Lesefehler führen nicht zu einer Wiederholung im selben Startzyklus.
+`ConfigurationRead` startet den nativen Konfigurationsleser erst nach bestätigter BGM-Bereitschaft oder geprüfter Wiederaufnahme. `rnet_config_read --stdio AUSGABEVERZEICHNIS read` öffnet weder CAN-Socket noch Schnittstellen-Sperre: Das Kind sendet `TX ID#HEX` und empfängt `RX ID#HEX` über Pipes. Beide Transportwege verwenden `repository_read_policy.h`; der BGM-Elternprozess prüft jede Anfrage erneut und verwendet seinen vorhandenen Sender. Parameter-Downloads, Power- und Joystickbefehle passieren diese Prüfung nicht. Die Bedienung bleibt bis zum vollständigen Abschluss samt bestätigter Repository-Freigabe gesperrt. Normales Beenden erlaubt begrenztes Aufräumen ausschließlich mit Freigabeframes; Power-down, Verbindungsverlust und neuer Boot verwerfen ausstehende Anfragen sofort. Lesefehler führen nicht zu einer Wiederholung im selben Startzyklus.
 
 `configuration_labels.cpp` liest die Katalogfelder `MODE_NAME` (Gruppe 0, nullbasiertes Element), `PROFILE_NAME` (Gruppe 1, nullbasiertes Profil) und `AXIS_NAME` (Gruppe 0, Element entspricht Auswahlcode `0x20 + Element`). Knoten 2 hat Vorrang; mehrdeutige andere Quellen führen zum Fehler. Konfigurierte Texte bleiben bis auf normalisierte Leerzeichen erhalten; fehlende Namen verwenden übersetzte Ersatztexte. `ConfiguredNames` validiert alle Tabellen zusammen. Profil-/Modusnamen werden bei Bedarf gekürzt; vollständig maskierte Tooltips zeigen den ganzen Text. Namen bestimmen keine Protokollnummern oder abgeleitete Sitzgeometrie. Private Sicherungen und Namenscache liegen unter Qt AppLocalDataLocation, zugeordnet über SHA256 des vollständigen Anmeldeprofils. Zwischengespeicherte Namen geben keine Steuerung frei; jeder Startzyklus verlangt erneutes Einlesen. Hauptbuild und Paket legen den Leser neben die BGM-Programmdatei; eigenständige Builds benötigen ihn zusätzlich. Rein lokale Extraktion ohne CAN: `rnet_config_read --labels EINGABE.R-net AUSGABE.json` (nur neue Ausgabedatei).
 
@@ -133,14 +131,7 @@ Im bestätigten Sitzmodus 2 ersetzt `seat_panel.ui` mit dem hochgestuften `SeatP
 
 ## BGM-BLE und eigenständiges Android
 
-`qt_bgm_remote/` enthält den gemeinsamen Qt-BLE-Client und die gemeinsame
-BGM-Oberfläche für Linux und Android. `qt_attendant` startet diesen Client;
-`android_bgm_remote/build-qt.sh` baut dieselbe Quelle für Android. Die rnetbridge
-ist die einzige BLE-Gegenstelle und führt Registrierung, CAN-Handshakes,
-Eingabe-Watchdog und CAN-Auswertung aus. Der WLAN/can0-Gateway wird später
-vollständig durch direkten CAN ersetzt. Siehe [Architektur](BGM-ARCHITECTURE.de.md)
-und [Protokoll](BGM-BLE-PROTOCOL.md). Die frühere Qt-CAN-Anwendung bleibt als
-nicht installiertes `qt_attendant_can_legacy` für Diagnose und Regressionstests.
+`qt_attendant/ble_protocol.*` und `ble_bridge.*` enthalten Protokoll und Eingabehoheit unabhängig von Funkhardware; `ble_server.*` stellt den optionalen Qt-Bluetooth-Peripheral bereit. `qt_bgm_remote/` ist ein Linux-Entwicklungsclient. Das native Android-Projekt hat eine eigene Gradle-Wurzel unter `android_bgm_remote/` und gehört nicht zum CMake-Build. Diesen Ordner direkt in Android Studio öffnen und dort `./gradlew testDebugUnitTest lintDebug assembleDebug` ausführen. Linux benötigt zusätzlich Qt Bluetooth (`qt6-qtconnectivity-devel` unter Fedora). Siehe [Android-Einrichtung](../android_bgm_remote/README.de.md) und [Protokoll](BGM-BLE-PROTOCOL.md). CTest prüft Protokoll, Bridge und Desktop-Demo ohne Funk und ohne Live-CAN.
 
 ## CJSM2-EEPROM-Analyse
 

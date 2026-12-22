@@ -1,4 +1,4 @@
-# Generate 13 red arrow solids with 14 flat tips, preserving the original chair source file.
+# Generate all 16 arrows in red, preserving the original chair source file.
 from pathlib import Path
 import runpy
 import math

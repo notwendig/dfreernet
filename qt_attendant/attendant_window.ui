@@ -30,8 +30,6 @@ QFrame#controlFrame { background: #182431; border: 1px solid #334758; border-rad
 QFrame#displayFrame { background: #101b27; border: 1px solid #334758; border-radius: 10px; }
 QLabel#profileDisplayLabel { color: #f5faff; font-size: 14px; font-weight: bold; }
 QLabel#modeDisplayLabel { color: #88cbea; font-size: 14px; }
-QLabel#tripTelemetryLabel, QLabel#totalTelemetryLabel { color: #bad1e2; font-size: 11px; }
-QLabel#speedTelemetryLabel { color: #eefaff; font-size: 12px; font-weight: bold; }
 QPushButton { background: #e3edf7; color: #18304d; border: 1px solid #c8d8e6; border-radius: 9px; padding: 4px; font-size: 13px; }
 QPushButton:hover { background: #d0e5f4; }
 QPushButton:pressed { background: #b0d5ee; }
@@ -86,12 +84,6 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
       </widget>
      </item>
      <item>
-      <widget class="QLabel" name="speedRestrictionLabel">
-       <property name="visible"><bool>false</bool></property>
-       <property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property>
-      </widget>
-     </item>
-     <item>
       <widget class="QLabel" name="canLabel">
        <property name="text">
         <string notr="true">can0</string>
@@ -133,20 +125,20 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="bleLayout">
-     <item>
-      <widget class="QCheckBox" name="enableBleCheck">
-       <property name="text"><string notr="true">Enable BLE</string></property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLabel" name="bleStatusLabel">
-       <property name="text"><string notr="true">Remote: off</string></property>
-       <property name="textFormat"><enum>Qt::TextFormat::PlainText</enum></property>
-       <property name="wordWrap"><bool>true</bool></property>
-      </widget>
-     </item>
-    </layout>
+    <widget class="QLabel" name="bleStatusLabel">
+     <property name="visible">
+      <bool>false</bool>
+     </property>
+     <property name="text">
+      <string notr="true" />
+     </property>
+     <property name="textFormat">
+      <enum>Qt::TextFormat::PlainText</enum>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QFrame" name="controlFrame">
@@ -279,56 +271,13 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
              <property name="currentIndex">
               <number>0</number>
              </property>
-             <widget class="QWidget" name="drivePage">
-              <layout class="QVBoxLayout" name="driveLayout">
-               <property name="spacing"><number>0</number></property>
-               <property name="leftMargin"><number>0</number></property>
-               <property name="topMargin"><number>0</number></property>
-               <property name="rightMargin"><number>0</number></property>
-               <property name="bottomMargin"><number>2</number></property>
-               <item>
-                <widget class="attendant::JoystickView" name="joystickPad">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-                   <horstretch>1</horstretch>
-                   <verstretch>1</verstretch>
-                  </sizepolicy>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <layout class="QHBoxLayout" name="driveTelemetryLayout" stretch="1,1,1">
-                 <property name="spacing"><number>2</number></property>
-                 <item>
-                  <widget class="QLabel" name="tripTelemetryLabel">
-                   <property name="sizePolicy">
-                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy>
-                   </property>
-                   <property name="alignment"><set>Qt::AlignCenter</set></property>
-                   <property name="textFormat"><enum>Qt::PlainText</enum></property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QLabel" name="speedTelemetryLabel">
-                   <property name="sizePolicy">
-                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy>
-                   </property>
-                   <property name="alignment"><set>Qt::AlignCenter</set></property>
-                   <property name="textFormat"><enum>Qt::PlainText</enum></property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QLabel" name="totalTelemetryLabel">
-                   <property name="sizePolicy">
-                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy>
-                   </property>
-                   <property name="alignment"><set>Qt::AlignCenter</set></property>
-                   <property name="textFormat"><enum>Qt::PlainText</enum></property>
-                  </widget>
-                 </item>
-                </layout>
-               </item>
-              </layout>
+             <widget class="attendant::JoystickView" name="joystickPad">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                <horstretch>1</horstretch>
+                <verstretch>1</verstretch>
+               </sizepolicy>
+              </property>
              </widget>
              <widget class="attendant::SeatPanel" name="seatPanel" native="true">
               <property name="sizePolicy">
@@ -404,9 +353,12 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
          <widget class="attendant::HotkeyButton" name="speedDownButton">
           <property name="minimumSize">
            <size>
-            <width>44</width>
+            <width>30</width>
             <height>32</height>
            </size>
+          </property>
+          <property name="text">
+           <string notr="true">−</string>
           </property>
          </widget>
         </item>
@@ -427,9 +379,12 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
          <widget class="attendant::HotkeyButton" name="speedUpButton">
           <property name="minimumSize">
            <size>
-            <width>44</width>
+            <width>30</width>
             <height>32</height>
            </size>
+          </property>
+          <property name="text">
+           <string notr="true">+</string>
           </property>
          </widget>
         </item>
@@ -512,28 +467,28 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
   <customwidget>
    <class>attendant::BatteryGauge</class>
    <extends>QWidget</extends>
-   <header>battery_gauge.hpp</header>
+   <header>BatteryGauge.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::JoystickView</class>
    <extends>QGraphicsView</extends>
-   <header>joystick_view.hpp</header>
+   <header>JoystickView.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::SeatPanel</class>
    <extends>QWidget</extends>
-   <header>seat_panel.hpp</header>
+   <header>SeatPanel.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>attendant::CjsmSoftkey</class>
    <extends>QPushButton</extends>
-   <header>cjsm_softkey.hpp</header>
+   <header>CjsmSoftkey.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::HotkeyButton</class>
    <extends>QPushButton</extends>
-   <header>hotkey_button.hpp</header>
+   <header>HotkeyButton.h</header>
   </customwidget>
  </customwidgets>
  <tabstops>

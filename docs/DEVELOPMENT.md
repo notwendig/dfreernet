@@ -20,8 +20,6 @@ Native runtime resources are embedded from checked project files in `resources/`
 
 ## Source map
 
-[PlantUML diagrams](diagrams/README.md) (editable sources and SVGs for the architecture, repository controller, BGM and BLE).
-
 | Location | Responsibility |
 | --- | --- |
 | `src/qt/` | Widgets, translations, settings, typed editors, icons, startup notice, passive heartbeat |
@@ -100,7 +98,7 @@ Post-commit readback retains the 30-second readiness deadline. A different clien
 
 Controller-write target selection uses `find_repository_target`: read status and complete affected baseline files on supported nodes 2 and 3, and require exactly one byte-for-byte/version match. Initial silence or the observed ODI-80 rejection `0x20` skips that candidate; busy state, unknown rejections, transfer errors and ambiguous matches abort. No download occurs during discovery. The chosen node is recorded in `target-node.txt` and `TARGET_VERIFIED`, passed to the file-bounded write capability and writer, and checked again through the existing comparison under ownership. The UI requires matching target/release/completion node and file count. Address flexibility does not establish compatibility with arbitrary modules or firmware; no failed write is retried automatically. The legacy PID68 helper still uses node 2.
 
-`ConfigurationRead` starts a fresh native configuration read only after confirmed BGM readiness or registered reconnect. `rnet_config_read --stdio OUTPUTDIR read` opens no CAN socket or interface lease: the child emits `TX ID#HEX` and receives `RX ID#HEX` over pipes. Both transports share `repository_read_policy.hpp`; the BGM parent checks each request again and uses its existing sender. Parameter downloads, power and joystick commands cannot pass this policy. Controls stay disabled until successful completion and verified repository release. Normal close permits bounded release-only cleanup; power-down, interface loss and a new boot discard pending requests immediately. Read failure does not retry within the same startup epoch.
+`ConfigurationRead` starts a fresh native configuration read only after confirmed BGM readiness or registered reconnect. `rnet_config_read --stdio OUTPUTDIR read` opens no CAN socket or interface lease: the child emits `TX ID#HEX` and receives `RX ID#HEX` over pipes. Both transports share `repository_read_policy.h`; the BGM parent checks each request again and uses its existing sender. Parameter downloads, power and joystick commands cannot pass this policy. Controls stay disabled until successful completion and verified repository release. Normal close permits bounded release-only cleanup; power-down, interface loss and a new boot discard pending requests immediately. Read failure does not retry within the same startup epoch.
 
 `configuration_labels.cpp` extracts catalog `MODE_NAME` (group 0, zero-based element), `PROFILE_NAME` (group 1, zero-based profile) and `AXIS_NAME` (group 0, element mapped to selector `0x20 + element`). Node 2 is preferred; ambiguous other sources fail. Configured wording is preserved apart from whitespace normalization, with translated fallbacks for missing labels. `ConfiguredNames` validates maps atomically; profile/mode labels are elided with full escaped tooltips. Names never determine protocol IDs or inferred physical geometry. Private snapshots and the names cache live below Qt AppLocalDataLocation, keyed by the complete enrollment-profile SHA256. Cached names do not unlock control; every startup epoch requires a fresh read. The root build/package places the helper alongside BGM; standalone builds require it separately. Local extraction without CAN is available through `rnet_config_read --labels INPUT.R-net OUTPUT.json` (new output file only).
 
@@ -132,13 +130,7 @@ Seating mode (confirmed mode 2) replaces the joystick with `seat_panel.ui`, a pr
 
 ## BGM BLE and standalone Android
 
-`qt_bgm_remote/` contains the shared Qt BLE client and BGM view for Linux and
-Android. `qt_attendant` launches this client; `android_bgm_remote/build-qt.sh`
-builds the same source for Android. rnetbridge is the sole BLE peer and owns
-registration, CAN handshakes, input watchdog and CAN decoding. Direct CAN replaces
-the entire Wi-Fi/can0 gateway in the final installation. See [architecture](BGM-ARCHITECTURE.md)
-and [protocol](BGM-BLE-PROTOCOL.md). The previous Qt CAN application remains as
-non-installed `qt_attendant_can_legacy` for diagnostics and regression tests.
+`qt_attendant/ble_protocol.*` and `ble_bridge.*` implement the radio-independent protocol and input-lease handling; `ble_server.*` supplies the optional Qt Bluetooth peripheral. `qt_bgm_remote/` is a Linux Qt development client. The native Android client is a standalone Gradle root, `android_bgm_remote/`, excluded from CMake. Open that directory directly in Android Studio and run `./gradlew testDebugUnitTest lintDebug assembleDebug` there. The Linux build additionally requires Qt Bluetooth (`qt6-qtconnectivity-devel` on Fedora). See [Android setup](../android_bgm_remote/README.md) and [protocol](BGM-BLE-PROTOCOL.md). CTest covers protocol/bridge and desktop demo controls without opening a radio or live CAN interface.
 
 ## CJSM2 EEPROM analysis
 

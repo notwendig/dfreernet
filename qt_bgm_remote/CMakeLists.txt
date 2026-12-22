@@ -5,46 +5,66 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   include(CTest)
 endif()
-find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Bluetooth LinguistTools 3DCore 3DRender 3DExtras)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Bluetooth LinguistTools)
 qt_policy(SET QTP0002 NEW)
 set(ATTENDANT_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../qt_attendant")
-include("${ATTENDANT_SHARED}/bgm_ui.cmake")
-add_library(bgm_remote_runtime STATIC remote_client.cpp "${ATTENDANT_SHARED}/ble_protocol.cpp")
+include("${ATTENDANT_SHARED}/seat_scene_3d.cmake")
+add_library(bgm_remote_runtime STATIC
+    "${ATTENDANT_SHARED}/ble/Command.cpp"
+    "${ATTENDANT_SHARED}/ble/Status.cpp"
+    "${ATTENDANT_SHARED}/ble/Session.cpp"
+    "${ATTENDANT_SHARED}/ble/Reassembly.cpp"
+    RemoteClient.cpp
+    "${ATTENDANT_SHARED}/ble_protocol.cpp"
+)
 set_target_properties(bgm_remote_runtime PROPERTIES AUTOMOC ON)
 target_include_directories(bgm_remote_runtime PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${ATTENDANT_SHARED}")
-target_link_libraries(bgm_remote_runtime PUBLIC Qt6::Core Qt6::Bluetooth)
+target_link_libraries(bgm_remote_runtime PUBLIC
+    Qt6::Core
+    Qt6::Bluetooth
+)
 target_compile_options(bgm_remote_runtime PRIVATE -Wall -Wextra -Wpedantic)
-add_library(bgm_remote_widgets STATIC remote_window.cpp remote_ui_controller.cpp)
+qt6_wrap_ui(REMOTE_UI remote_window.ui "${ATTENDANT_SHARED}/seat_panel.ui")
+add_library(bgm_remote_widgets STATIC
+    "${ATTENDANT_SHARED}/hotkey_hint.cpp"
+    "${ATTENDANT_SHARED}/HotkeyLabel.cpp"
+    RemoteWindow.cpp
+    "${ATTENDANT_SHARED}/JoystickView.cpp"
+    "${ATTENDANT_SHARED}/SeatPanel.cpp"
+    "${ATTENDANT_SHARED}/HotkeyButton.cpp"
+    "${ATTENDANT_SHARED}/SeatView.cpp"
+    "${ATTENDANT_SHARED}/SeatingSelection.cpp"
+    "${ATTENDANT_SHARED}/SeatingNavigation.cpp"
+    ${REMOTE_UI}
+)
 set_target_properties(bgm_remote_widgets PROPERTIES AUTOMOC ON)
-target_link_libraries(bgm_remote_widgets PUBLIC bgm_remote_runtime attendant_ui)
+target_include_directories(bgm_remote_widgets PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_link_libraries(bgm_remote_widgets PUBLIC
+    bgm_remote_runtime
+    attendant_seat3d
+    Qt6::Widgets
+)
 target_compile_options(bgm_remote_widgets PRIVATE -Wall -Wextra -Wpedantic)
-qt_add_executable(bgm_remote main.cpp)
+qt_add_executable(bgm_remote main.cpp "${ATTENDANT_SHARED}/app_icon.cpp")
 target_link_libraries(bgm_remote PRIVATE bgm_remote_widgets)
 qt_add_translation(REMOTE_QM "${CMAKE_CURRENT_SOURCE_DIR}/../translations/rnet_de_DE.ts")
 qt_add_resources(bgm_remote remote_translations PREFIX /i18n BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${REMOTE_QM})
 if(ANDROID)
-  set_target_properties(bgm_remote PROPERTIES
-    QT_ANDROID_APP_NAME "R-Net BGM"
-    QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
-    QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-    QT_ANDROID_VERSION_CODE 6
-    QT_ANDROID_MIN_SDK_VERSION 28
-    QT_ANDROID_TARGET_SDK_VERSION 35)
+  message(FATAL_ERROR "Android uses the standalone Gradle project ../android_bgm_remote")
 endif()
 set_target_properties(bgm_remote PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
-if(NOT ANDROID)
-  # Canonical Linux BGM uses exactly the Android BLE client and shared view.
-  qt_add_executable(qt_attendant main.cpp)
-  target_link_libraries(qt_attendant PRIVATE bgm_remote_widgets)
-  qt_add_resources(qt_attendant bgm_client_translations PREFIX /i18n BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${REMOTE_QM})
-  set_target_properties(qt_attendant PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
-  install(TARGETS bgm_remote qt_attendant RUNTIME DESTINATION bin)
-endif()
-if(BUILD_TESTING AND NOT ANDROID)
+install(TARGETS bgm_remote RUNTIME DESTINATION bin)
+if(BUILD_TESTING)
   find_package(Qt6 REQUIRED COMPONENTS Test)
-  add_executable(bgm_remote_ui_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/bgm_remote_ui_test.cpp")
+  add_executable(bgm_remote_ui_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/bgm_remote_ui_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/bgm_remote_ui_test/RemoteUiTest.cpp"
+  )
   set_target_properties(bgm_remote_ui_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(bgm_remote_ui_test PRIVATE bgm_remote_widgets Qt6::Test)
+  target_link_libraries(bgm_remote_ui_test PRIVATE
+      bgm_remote_widgets
+      Qt6::Test
+  )
   add_test(NAME bgm_remote_ui COMMAND bgm_remote_ui_test)
   set_tests_properties(bgm_remote_ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 20)
 endif()

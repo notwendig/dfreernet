@@ -1,7 +1,7 @@
 # dfreernet
 
-[BGM architecture: Android/Linux connect only to rnetbridge over BLE](docs/BGM-ARCHITECTURE.md).
 
+[C++ structure and API checks](docs/CPP-STRUCTURE.md).
 
 [English](README.md) | [Deutsch](README.de.md)
 
@@ -230,4 +230,4 @@ Independent experimental software; not an official Permobil or controller-manufa
 
 The independently authored code is licensed under GPL-3.0-only within the stated [scope](SCOPE.md). Embedded data were derived once from locally verified reference resources; see [resource provenance](resources/PROVENANCE.md). Runtime independence does not establish redistribution rights for these data. Original software, catalogs, documents, captures and binaries are not licensed for redistribution by this project. The product and company names identify compatibility context only; no endorsement is implied.
 
-The [Android Qt BGM](android_bgm_remote/README.md) uses the same Qt Widgets and 3D seat as the Linux BGM. Its shared interface connects through the [Linux BGM BLE server](qt_attendant/README.md#optional-ble-remote-control). Android builds use CMake, Qt Android and the NDK.
+The optional [Linux BGM BLE server](qt_attendant/README.md#optional-ble-remote-control) has a separate, native [Android Studio app](android_bgm_remote/README.md) for remote BGM operation. Android uses Kotlin/Gradle and needs no Qt or NDK.

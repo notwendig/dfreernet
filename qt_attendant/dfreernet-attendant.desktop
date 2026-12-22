@@ -2,8 +2,8 @@
 Type=Application
 Name=R-Net Control
 Name[de]=R-Net Steuerung
-Comment=R-net BGM over Bluetooth LE via rnetbridge
-Comment[de]=R-net-BGM über Bluetooth LE zur rnetbridge
+Comment=Linux R-net attendant control on can0
+Comment[de]=Linux-Begleitsteuerung für R-net über can0
 Exec=qt_attendant
 Icon=dfreernet-attendant
 Terminal=false

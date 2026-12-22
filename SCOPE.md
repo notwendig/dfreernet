@@ -13,7 +13,7 @@ copyright holder has the right to grant it.
 The grant **does not cover** the bundled catalog and other reference material
 derived from third parties. In particular, it does not cover
 `resources/dfreernet.sqlite3`, its embedded parameter, menu, text, template
-and reference blobs, `src/qt/translation_keys.hpp`, the translated catalog in
+and reference blobs, `src/qt/translation_keys.h`, the translated catalog in
 `translations/`, original software, original RND files, captured controller
 configurations, or other third-party material. The repository's documentation
 and project-specific data are not included in this code license unless stated

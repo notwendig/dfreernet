@@ -1,7 +1,7 @@
 # dfreernet
 
-[BGM-Architektur: Android/Linux ausschließlich per BLE zur rnetbridge](docs/BGM-ARCHITECTURE.de.md).
 
+[C++-Struktur und API-Prüfung](docs/CPP-STRUCTURE.de.md).
 
 [English](README.md) | [Deutsch](README.de.md)
 
@@ -219,4 +219,4 @@ Unabhängige experimentelle Software; kein offizielles Werkzeug von Permobil ode
 
 Der eigenständig erstellte Code steht im beschriebenen [Geltungsbereich](SCOPE.de.md) unter GPL-3.0-only. Die eingebetteten Daten wurden einmalig aus lokal geprüften Referenzressourcen abgeleitet; siehe [Datenherkunft](resources/PROVENANCE.de.md). Laufzeitunabhängigkeit begründet keine Weitergaberechte an diesen Daten. Dieses Projekt erteilt keine Weitergaberechte an Originalsoftware, Katalogen, Dokumenten, Mitschnitten oder Binärdateien. Produkt- und Firmennamen dienen der Beschreibung des Kompatibilitätskontexts; eine Unterstützung durch deren Inhaber wird nicht behauptet.
 
-Die [Android-Qt-BGM](android_bgm_remote/README.de.md) verwendet dieselben Qt-Widgets und das gleiche 3D-Sitzmodell wie die Linux-BGM. Beide Apps kommunizieren ausschließlich bidirektional per BLE mit der [rnetbridge](docs/BGM-ARCHITECTURE.de.md). Registrierung und CAN-Steuerung laufen auf dem ESP32; der aktuelle WLAN/can0-Gateway wird im Endausbau durch direkten CAN ersetzt. Android baut über CMake mit Qt Android und NDK.
+Für den optionalen [Linux-BGM-BLE-Server](qt_attendant/README.de.md#optionale-ble-fernsteuerung) gibt es eine getrennte native [Android-Studio-App](android_bgm_remote/README.de.md). Android verwendet Kotlin/Gradle und benötigt weder Qt noch NDK.
