@@ -26,7 +26,7 @@ private:
     QElapsedTimer clock_;
     QTimer timer_;
     quint32 generation_=1;
-    qint64 lastAxes_=-1;
+    qint64 lastAxes_=-1,lastMetadataSent_=-2000;
     bool connected_=false,returnRequested_=false;
     QByteArray signature_,metadata_,challenge_;
     void update();

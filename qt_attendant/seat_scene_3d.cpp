@@ -6,7 +6,6 @@
 #include <Qt3DExtras/Qt3DWindow>
 #include <Qt3DExtras/QPhongMaterial>
 #include <Qt3DExtras/QCylinderMesh>
-#include <Qt3DExtras/QConeMesh>
 #include <Qt3DExtras/QPlaneMesh>
 #include <Qt3DExtras/QTextureMaterial>
 #include <Qt3DRender/QPaintedTextureImage>
@@ -119,9 +118,9 @@ Qt3DRender::QGeometryRenderer *triangleMesh(QEntity *entity,const QVector<float>
     auto *mesh=new Qt3DRender::QGeometryRenderer(entity);mesh->setGeometry(geometry);
     mesh->setPrimitiveType(Qt3DRender::QGeometryRenderer::Triangles);mesh->setVertexCount(vertices.size()/6);return mesh;
 }
-Qt3DRender::QGeometryRenderer *curvedArrowHead(QEntity *entity,float length) {
+Qt3DRender::QGeometryRenderer *flatArrowHead(QEntity *entity) {
     // One triangular prism gives each arrow a single, unambiguous tip.
-    const float thickness=arrowShaftRadius,width=arrowHeadRadius;
+    const float thickness=arrowShaftRadius,width=arrowHeadRadius,length=arrowHeadLength;
     const QVector3D points[]={{thickness,length/2,0},{thickness,-length/2,width},{thickness,-length/2,-width},
                              {-thickness,length/2,0},{-thickness,-length/2,width},{-thickness,-length/2,-width}};
     const int faces[][3]={{0,1,2},{3,5,4},{0,3,4},{0,4,1},{1,4,5},{1,5,2},{2,5,3},{2,3,0}};
@@ -158,9 +157,9 @@ void SeatModel3D::arrow(const QString &name,const QVector3D &position,const QVec
         shaft->addComponent(cylinder);transform(shaft,{0,sign*size*0.25f,0});
         auto *shaftColor=material(shaft,arrowRed);shaftColor->setAmbient(arrowRed.darker(150));shaftColor->setSpecular(Qt::black);
         if(!color)color=shaftColor;
-        auto *tip=new QEntity(entity);auto *cone=new Qt3DExtras::QConeMesh(tip);
-        cone->setBottomRadius(arrowHeadRadius);cone->setTopRadius(0);cone->setLength(arrowHeadLength);cone->setRings(2);cone->setSlices(16);
-        tip->addComponent(cone);auto *pose=transform(tip,QVector3D(0,sign*(size*.30f+arrowHeadLength/2),0));
+        auto *tip=new QEntity(entity);tip->setObjectName(sign>0?"straightTipPositive":"straightTipNegative");
+        tip->addComponent(flatArrowHead(tip));
+        auto *pose=transform(tip,QVector3D(0,sign*(size*.30f+arrowHeadLength/2),0));
         if(sign<0)pose->setRotationX(180);
         auto *tipColor=material(tip,arrowRed);tipColor->setAmbient(arrowRed.darker(150));tipColor->setSpecular(Qt::black);
     }
@@ -184,20 +183,20 @@ void SeatModel3D::curvedArrow(const QString &name,const QVector3D &centre,float 
     const float middle=middleDegrees*float(M_PI)/180;
     const auto point=[radius](float angle){return QVector3D(0,radius*std::sin(angle),radius*std::cos(angle));};
     Qt3DExtras::QPhongMaterial *color=nullptr;
-    const auto addShaft=[&](float start,float end,int segments) {
+    const auto addShaft=[&](Qt3DCore::QEntity *parent,float start,float end,int segments) {
         for(int i=0;i<segments;++i) {
             const auto from=point(start+(end-start)*i/segments),to=point(start+(end-start)*(i+1)/segments);
-            auto *shaft=new QEntity(entity);auto *mesh=new Qt3DExtras::QCylinderMesh(shaft);
+            auto *shaft=new QEntity(parent);auto *mesh=new Qt3DExtras::QCylinderMesh(shaft);
             mesh->setRadius(shaftRadius);mesh->setLength((to-from).length()+.004f);mesh->setRings(2);mesh->setSlices(12);shaft->addComponent(mesh);
             auto *pose=transform(shaft,(from+to)/2);pose->setRotation(QQuaternion::rotationTo({0,1,0},(to-from).normalized()));
             auto *surface=material(shaft,arrowRed);surface->setAmbient(arrowRed.darker(150));surface->setSpecular(Qt::black);
             if(!color)color=surface;
         }
     };
-    const auto addTip=[&](float angle,int travelSign,int sign) {
+    const auto addTip=[&](Qt3DCore::QEntity *parent,float angle,int travelSign,int sign) {
         const QVector3D direction=travelSign*QVector3D(0,std::cos(angle),-std::sin(angle));
-        auto *tip=new QEntity(entity);tip->setObjectName(sign>0?"curvedTipPositive":"curvedTipNegative");
-        tip->setProperty("motionDirection",direction);tip->addComponent(curvedArrowHead(tip,tipLength));
+        auto *tip=new QEntity(parent);tip->setObjectName(sign>0?"curvedTipPositive":"curvedTipNegative");
+        tip->setProperty("motionDirection",direction);tip->addComponent(flatArrowHead(tip));
         auto *pose=transform(tip,point(angle)-direction*tipLength/2);pose->setRotation(QQuaternion::rotationTo({0,1,0},direction));
         auto *surface=material(tip,arrowRed);surface->setAmbient(arrowRed.darker(150));surface->setSpecular(Qt::black);
     };
@@ -206,14 +205,18 @@ void SeatModel3D::curvedArrow(const QString &name,const QVector3D &centre,float 
     if(continuousClockwise) {
         const float start=middle-halfSpanDegrees*radians;
         const float end=start+sweepDegrees*radians;
-        addShaft(start-tipAngle,end+tipAngle,64);
-        addTip(start,1,-1);
-        addTip(end,-1,1);
+        const float midpoint=(start+end)/2;
+        auto *down=new QEntity(entity);
+        down->setObjectName("legrestDownArrowHalf");
+        addShaft(down,start-tipAngle,midpoint,32);
+        addShaft(entity,midpoint,end+tipAngle,32);
+        addTip(down,start,1,-1);
+        addTip(entity,end,-1,1);
     } else {
         for(int sign:{-1,1}) {
             const float end=middle+sign*halfSpanDegrees*radians;
-            addShaft(middle+sign*7*radians,end-sign*tipAngle,16);
-            addTip(end,sign,sign);
+            addShaft(entity,middle+sign*7*radians,end-sign*tipAngle,16);
+            addTip(entity,end,sign,sign);
         }
     }
     parts_.append({entity,color,mask,role,arrowRed,arrowRed});
@@ -291,10 +294,11 @@ SeatModel3D::SeatModel3D(Qt3DCore::QNode *parent):QEntity(parent) {
                 front-rear,45,45,2,{});
     setDisplay(0,SeatAxis::Unknown);
 }
-void SeatModel3D::setDisplay(unsigned mask,SeatAxis axis) {
+void SeatModel3D::setDisplay(unsigned mask,SeatAxis axis,bool legrestDownVisible) {
     if(mask>63)mask=0;
-    if(mask==mask_&&axis==axis_)return;
-    mask_=mask;axis_=axis;
+    if(mask==mask_&&axis==axis_&&legrestDownVisible==legrestDownVisible_)return;
+    mask_=mask;axis_=axis;legrestDownVisible_=legrestDownVisible;
+    if(auto *down=findChild<QEntity *>("legrestDownArrowHalf"))down->setEnabled(axis!=SeatAxis::Legrest||legrestDownVisible);
     for(const auto &part:parts_) {
         const bool selected=bool(mask&part.mask)&&roleVisible(part.role,mask,axis);
         if(part.entity->objectName().endsWith("Arrow"))part.entity->setEnabled(selected);
@@ -364,7 +368,7 @@ void SeatScene3D::setGuiSurface(const QImage &image,const QRect &seatRect) {
         window_->camera()->lens()->setPerspectiveProjection(36,float(seatRect.width())/qMax(1,seatRect.height()),.1f,100);
     }
 }
-void SeatScene3D::setDisplay(unsigned mask,SeatAxis axis){model_->setDisplay(mask,axis);}
+void SeatScene3D::setDisplay(unsigned mask,SeatAxis axis,bool legrestDownVisible){model_->setDisplay(mask,axis,legrestDownVisible);}
 void SeatScene3D::resizeEvent(QResizeEvent *event) {
     QWidget::resizeEvent(event);
     if(!guiMode_)window_->camera()->lens()->setPerspectiveProjection(36,float(width())/qMax(1,height()),.1f,100);

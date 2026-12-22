@@ -1,0 +1,44 @@
+@startuml
+title dfreernet — BGM CAN feedback and 3D rendering
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+participant "CAN observer" as Observer
+participant "AttendantController" as BGM
+participant "SeatingSelection" as Selection
+participant "DrivingTelemetry" as Telemetry
+participant "AttendantWindow / SeatPanel" as UI
+participant "SeatScene3D / SeatModel3D" as View
+Observer -> BGM : 0C180400#0202
+BGM -> Selection : begin display transaction
+Observer -> BGM : 0C180401#selector / primitives
+BGM -> Selection : collect drawing
+Observer -> BGM : 0C180400#0201
+BGM -> Selection : complete transaction
+Selection --> BGM : selected axis, revision, picture mask
+BGM --> UI : changed()
+UI -> View : setDisplay(mask, axis, direction)
+group Legrest end-stop update
+  Observer -> BGM : 0C180401#390100 / #390101
+  BGM -> Selection : stage direction visibility
+  Observer -> BGM : 0C180400#0201
+  BGM -> Selection : confirm direction update
+  BGM --> UI : changed()
+  UI -> View : hide / show downward arrow half
+end
+group Observed speed restriction candidate
+  Observer -> BGM : 0C140400#82 then 14300301#29
+  BGM -> Telemetry : correlate pair
+  BGM --> UI : show orange turtle in header
+  Observer -> BGM : status change / 14300301#64
+  BGM -> Telemetry : clear indicator
+  BGM --> UI : hide icon
+end
+note over Telemetry,UI
+Periodic status expires after three seconds.
+Speed-restriction interpretation is provisional.
+end note
+@enduml

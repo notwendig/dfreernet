@@ -54,6 +54,7 @@ unsigned seatAxisCode(SeatAxis axis) {
 bool SeatingSelection::receive(quint32 id,const QByteArray &data,qint64 now) {
     const auto before=axis_;
     if(collecting_&&now>deadline_)reset();
+    if(pendingLegrestDown_&&now>legrestUpdateDeadline_)pendingLegrestDown_.reset();
     if(id==0x0c180400 && data==QByteArray::fromHex("0202")) {
         reset();collecting_=true;deadline_=now+1000;
     } else if(id==0x0c180401 && collecting_ && data.size()==3 && data[1]==1 && (data[2]==0||data[2]==1)) {
@@ -64,10 +65,22 @@ bool SeatingSelection::receive(quint32 id,const QByteArray &data,qint64 now) {
             const auto next=seatAxisFromCode(code);
             if(haveSelector_ && next!=pending_){reset();return before!=axis_;}
             pending_=next;haveSelector_=true;
-        } else if(data[2]==1)drawing_.insert(code);else drawing_.remove(code);
+        } else {
+            if(code==0x39)legrestDownVisible_=data[2]==1;
+            if(data[2]==1)drawing_.insert(code);else drawing_.remove(code);
+        }
     } else if(id==0x0c180400 && data==QByteArray::fromHex("0201") && collecting_) {
         axis_=haveSelector_?pending_:SeatAxis::Unknown;collecting_=false;
         if(axis_!=SeatAxis::Unknown){pictureMask_=picture(drawing_);++revision_;}
+    } else if(!collecting_&&axis_==SeatAxis::Legrest) {
+        // The legrest Y− icon can change in a standalone drawing update.
+        if(id==0x0c180401 && data.size()==3 && data[0]==0x39 && data[1]==1 && (data[2]==0||data[2]==1)) {
+            pendingLegrestDown_=data[2]==1;
+            legrestUpdateDeadline_=now+1000;
+        } else if(id==0x0c180400 && data==QByteArray::fromHex("0201") && pendingLegrestDown_) {
+            legrestDownVisible_=*pendingLegrestDown_;
+            pendingLegrestDown_.reset();
+        }
     }
     return before!=axis_;
 }

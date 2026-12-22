@@ -7,6 +7,8 @@
 #include <QTouchEvent>
 #include <QApplication>
 #include <QKeyEvent>
+#include <QLineF>
+#include <QPainterPath>
 #include <cmath>
 
 namespace attendant {
@@ -108,6 +110,52 @@ void JoystickView::setDisplayAxes(double x,double y) {
     const auto length=std::hypot(x,y);
     if(length>100){x*=100/length;y*=100/length;}
     knob_->setPos(x,-y);
+}
+void JoystickView::setSpeedIndicator(std::optional<double> kmh) {
+    if(showSpeedIndicator_&&speedIndicatorKmh_==kmh)return;
+    showSpeedIndicator_=true;
+    speedIndicatorKmh_=kmh;
+    viewport()->update();
+}
+void JoystickView::drawForeground(QPainter *painter,const QRectF &) {
+    if(!showSpeedIndicator_)return;
+    constexpr qreal radius=joystickRadius+13;
+    constexpr int maxKmh=13;
+    const QRectF ring(-radius,-radius,2*radius,2*radius);
+    // log(1 + v) keeps 0 on the scale while giving low speeds more room.
+    const auto speedSpan=[](double kmh) {
+        return 180*std::log1p(qBound(0.0,kmh,double(maxKmh)))/std::log1p(maxKmh);
+    };
+    const auto drawArc=[&](qreal span,const QColor &color) {
+        QPainterPath arc;
+        arc.arcMoveTo(ring,180);
+        arc.arcTo(ring,180,-span);
+        painter->setPen(QPen(color,8,Qt::SolidLine,Qt::RoundCap));
+        painter->drawPath(arc);
+    };
+    painter->save();
+    drawArc(180,dark_?QColor("#30475a"):QColor("#c7d5e8"));
+    if(speedIndicatorKmh_&&*speedIndicatorKmh_>0)
+        drawArc(speedSpan(*speedIndicatorKmh_),dark_?QColor("#52c8ff"):QColor("#245eaa"));
+    auto labelFont=painter->font();
+    labelFont.setPixelSize(17);
+    painter->setFont(labelFont);
+    painter->setPen(QPen(dark_?QColor("#bad1e2"):QColor("#24445e"),1.5));
+    const auto drawScaleLabel=[&](const QPointF &centre,int kmh) {
+        painter->drawText(QRectF(centre.x()-14,centre.y()-12,28,24),
+                          Qt::AlignCenter,QString::number(kmh));
+    };
+    drawScaleLabel({-radius,21},0);
+    drawScaleLabel({radius,21},maxKmh);
+    for (const int kmh : {1,3,6}) {
+        const auto angle=180-speedSpan(kmh);
+        const auto tick=QLineF::fromPolar(radius+4,angle).p2();
+        const auto inner=QLineF::fromPolar(radius-5,angle).p2();
+        painter->drawLine(inner,tick);
+        const auto label=QLineF::fromPolar(radius-29,angle).p2();
+        drawScaleLabel(label,kmh);
+    }
+    painter->restore();
 }
 void JoystickView::refreshColors() {
     disk_->setBrush(QColor(dark_?"#142b3a":isEnabled()?"#edf3fc":"#f1f3f6"));

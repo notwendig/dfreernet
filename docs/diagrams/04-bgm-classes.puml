@@ -1,0 +1,74 @@
+@startuml
+title dfreernet — BGM runtime and display classes
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+hide empty members
+package "GUI" {
+  class AttendantWindow
+  class SeatPanel
+  class SeatingNavigation
+  class SeatView
+  class SeatScene3D
+  class SeatModel3D
+}
+package "Controller" {
+  class AttendantController
+  class AttendantState
+  class CanControl
+}
+package "CAN transport" {
+  class CanObserver
+  class CanTransmitter
+}
+package "Configuration and registration" {
+  class ConfigurationRead
+  class ConfiguredNames
+  class ModuleEnrollment
+  class RegisteredResume
+  class StartupConfig
+  class StartupReady
+}
+package "Display feedback" {
+  class BatteryStatus
+  class DrivingTelemetry
+  class SeatingSelection
+}
+package "BLE" {
+  class BleBridge
+  class BleServer
+}
+AttendantWindow --> AttendantController : requests / refresh
+AttendantWindow *-- SeatPanel
+SeatPanel *-- SeatingNavigation
+SeatPanel *-- SeatView
+AttendantWindow --> SeatScene3D : shared GUI
+SeatView --> SeatScene3D : embedded alternative
+SeatScene3D *-- SeatModel3D
+AttendantController *-- AttendantState
+AttendantController *-- CanControl
+AttendantController *-- CanObserver
+AttendantController *-- CanTransmitter
+AttendantController *-- ConfigurationRead
+AttendantController *-- ConfiguredNames
+AttendantController *-- ModuleEnrollment
+AttendantController *-- RegisteredResume
+AttendantController *-- StartupConfig
+AttendantController *-- StartupReady
+AttendantController *-- BatteryStatus
+AttendantController *-- DrivingTelemetry
+AttendantController *-- SeatingSelection
+CanObserver -[hidden]down-> CanTransmitter
+ConfigurationRead -[hidden]down-> ConfiguredNames
+ConfiguredNames -[hidden]down-> ModuleEnrollment
+ModuleEnrollment -[hidden]down-> RegisteredResume
+RegisteredResume -[hidden]down-> StartupConfig
+StartupConfig -[hidden]down-> StartupReady
+BatteryStatus -[hidden]down-> DrivingTelemetry
+DrivingTelemetry -[hidden]down-> SeatingSelection
+BleServer *-- BleBridge
+BleBridge --> AttendantController : typed remote requests
+@enduml

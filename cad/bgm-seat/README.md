@@ -29,7 +29,7 @@ flatpak run org.freecad.FreeCAD "$PWD/cad/bgm-seat/output/BGM-Sitz-mit-Pfeilen.F
 
 The spreadsheet starts with `UnitScale = 250 mm` per BGM scene unit, giving a 425 mm seat width. Width, depth, thickness, cushion gap and hinge angles can be edited. The chair coordinate system is X toward the seated person's left, −Y forward and Z upward. Changing scale updates dependent dimensions. Fillet radii, component placements and visibility remain editable in the native feature tree.
 
-All motion arrows are red and use the lift arrow's shaft/head radii. Each direction has exactly one tip. Groups can be hidden individually.
+All motion arrows are red and use the same round shaft thickness and flat triangular tips as the BGM view. Straight shafts are cylinders and curved shafts are torus segments. Each tip is an editable wedge. The joined solids are organized in groups that can be hidden individually.
 
 | Function | Final geometry |
 |---|---|
@@ -38,7 +38,7 @@ All motion arrows are red and use the lift arrow's shaft/head radii. Each direct
 | Tilt | Large 90° arc above the seat; center at its rear edge, radius equal to seat depth |
 | Each footplate | Centered 90° folding arc from its front edge toward the rear; center at the rear edge |
 | Backrest | On the seated person's left; center on the extended lower backrest axis; radius half the backrest length; 0° backward, 90° upward, range 0–110° |
-| Legrests | Exactly one centered arrow, clockwise from −90° to 180°, radius half the visible telescoping-brace length |
+| Legrests | One centered short arc with a tip at each end, from −90° to 180°, radius half the visible telescoping-brace length |
 
 With the angle convention 0° backward and 90° upward, the clockwise legrest path from −90° to 180° has a signed sweep of −90°. `StartDegrees`, `EndDegrees`, `SweepDegrees`, `ArcCentre`, `SingleDirection` and `RotationDirection` record the construction in the native arrow object. `BraceSpacing = 140 mm` brings the braces closer together; `FootSpacing = 215 mm` retains the footplate spacing. These are illustrative defaults.
 

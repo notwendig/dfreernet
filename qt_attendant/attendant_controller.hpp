@@ -1,5 +1,6 @@
 #pragma once
 #include "attendant_state.hpp"
+#include "bgm_ui_controller.hpp"
 
 #include "can_observer.hpp"
 #include "can_transmitter.hpp"
@@ -12,12 +13,13 @@
 #include "configured_names.hpp"
 #include "configuration_read.hpp"
 #include "battery_status.hpp"
+#include "driving_telemetry.hpp"
 #include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
 #include <QString>
 namespace attendant {
-class AttendantController : public QObject {
+class AttendantController : public BgmUiController {
     Q_OBJECT
     Q_PROPERTY(QString benchSerial READ benchSerial NOTIFY changed)
     Q_PROPERTY(QString statusText READ statusText NOTIFY changed)
@@ -60,6 +62,7 @@ public:
     bool releaseRemoteInput();
     void setRemoteAxes(double x,double y);
     void setRemoteSpeed(int percent);
+    bool invokeRemoteButtonFunction(int function);
     bool controlSuspended() const{return controlSuspended_;}
     bool canResumeControl() const{return !closing_&&(!controlSuspended_||suspendReturnConfirmed_)&&(!txAllowed_||(!canControl_.pending()&&!canControl_.owned()));}
     bool suspensionComplete() const{return controlSuspended_&&suspendReturnConfirmed_;}
@@ -79,6 +82,7 @@ public:
     bool invokeButtonFunction(int function);
     void stepSpeed(int direction);
     unsigned seatPictureMask() const;
+    bool legrestDownVisible() const {return !txAllowed_||!names_.ics()||seating_.legrestDownVisible();}
     bool setConfiguredNames(const QJsonObject &names);
     void configureAutomaticStartup(int mode);
     void configureStartupRead(const QString &helper,const QString &cache,const QString &fingerprint);
@@ -88,6 +92,13 @@ public:
     int outputY() const{return effective().y;}
     int inputLimit() const{return desired_.limit;}
     int batteryPercent() const{return batteryPercent_;}
+    int batteryFlashBars() const{return names_.batteryFlashBars();}
+    bool batteryAlarm() const{return names_.batteryAlarm();}
+    rnet::qt::RnetDistanceValue drivingDistance() const { return drivingTelemetry_.current(clock_.elapsed()); }
+    std::optional<double> drivingSpeed(double kmhPerCount) const {
+        return drivingTelemetry_.speedKmh(clock_.elapsed(),kmhPerCount);
+    }
+    bool speedRestricted() const { return drivingTelemetry_.speedRestricted(clock_.elapsed()); }
     QString canInterface() const{return interface_;}
     void setCanInterface(const QString &name);
     bool canConnected() const{return observer_.connected();}
@@ -122,9 +133,7 @@ public:
     void systemPowerOffRequested();
     Q_INVOKABLE void shutdown();
 signals:
-    void changed();
     void languageRequested(QString language);
-    void closeReady();
 private:
     QString interface_="can0",detail_;
     bool active_=true;
@@ -134,6 +143,7 @@ private:
     void updateBatteryDisplay();
     BatteryStatus battery_;
     int batteryPercent_=-1;
+    DrivingTelemetry drivingTelemetry_;
     bool automaticStartupPending_=false;
     int startupMode_=1;
     bool controlSuspended_=false;

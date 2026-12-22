@@ -123,6 +123,25 @@ private slots:
         QVERIFY(send(bridge,sequence,ble::Operation::Axes,100,0));QCOMPARE(controller.outputX(),0);
         QCOMPARE(controller.canTxCount(),QString("0"));
     }
+    void configuredRemoteButtonsAndSharedDisplayMetadata(){
+        AttendantController controller;controller.registerOnDataFrame();
+        BleBridge bridge(&controller,key_);quint32 sequence=0;
+        challenge_=bridge.connected();QVERIFY(bridge.authenticate(ble::authenticationTag(key_,challenge_)));
+        const auto metadata=QJsonDocument::fromJson(bridge.metadata()).object();
+        QVERIFY(metadata.value("remote_functions").toBool());
+        QVERIFY(metadata.value("softkeys").isObject());QVERIFY(metadata.value("telemetry").isObject());
+        QVERIFY(!controller.invokeRemoteButtonFunction(59));
+        QVERIFY(send(bridge,sequence,ble::Operation::Take));
+        QVERIFY(controller.invokeRemoteButtonFunction(59));
+        QVERIFY(!controller.invokeRemoteButtonFunction(255));
+        const int before=controller.modeNumber();
+        QVERIFY(send(bridge,sequence,ble::Operation::ButtonFunction,0,0,14));
+        QCOMPARE(controller.modeNumber(),2);QVERIFY(before!=controller.modeNumber());
+        const ble::Command button{ble::Operation::ButtonFunction,1,1,1,0,0,59};
+        const auto decoded=ble::decodeCommand(ble::encode(button));QVERIFY(decoded);QCOMPARE(decoded->speed,59);
+        QVERIFY(send(bridge,sequence,ble::Operation::Return));
+        QVERIFY(!controller.invokeRemoteButtonFunction(59));
+    }
     void remoteTimeoutAndDisconnectReturnWithoutLocalTimerKeepingItAlive(){
         AttendantController controller;controller.registerOnDataFrame();BleBridge bridge(&controller,key_);quint32 sequence=0;
         challenge_=bridge.connected();QVERIFY(bridge.authenticate(ble::authenticationTag(key_,challenge_)));

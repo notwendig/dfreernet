@@ -1,10 +1,12 @@
 #include "cjsm_softkey.hpp"
+#include "speed_symbol.hpp"
 #include <QPainter>
 #include <QPainterPath>
 #include <QEvent>
 namespace attendant {
 namespace {
-void symbol(QPainter &p,int code,QRectF rect) {
+void symbol(QPainter &p,int code,QRectF rect,bool enabled) {
+    if(code==21||code==22){drawSpeedSymbol(p,rect,code==21,enabled);return;}
     p.save();p.translate(rect.center());p.scale(rect.width()/32,rect.height()/32);
     p.setPen(QPen(p.pen().color(),2,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));p.setBrush(Qt::NoBrush);
     if(code==60||code==61) {
@@ -16,7 +18,6 @@ void symbol(QPainter &p,int code,QRectF rect) {
         for(int y:{-8,0,8})p.drawLine(4,y,13,y+2);}
     else if(code==64) {p.drawEllipse(QPointF(),7,7);p.drawEllipse(QPointF(),2,2);
         for(int n=0;n<8;++n){p.rotate(45);p.drawLine(0,-9,0,-12);}}
-    else if(code==21||code==22) {p.drawEllipse(QPointF(),12,12);p.drawLine(-6,0,6,0);if(code==21)p.drawLine(0,-6,0,6);}
     else if(code==11||code==12) {if(code==12)p.scale(-1,1);p.drawLine(-11,0,11,0);p.drawLine(4,-7,11,0);p.drawLine(4,7,11,0);}
     else {p.setFont(QFont(p.font().family(),code>=13&&code<=20?11:9,QFont::Bold));
         p.drawText(QRectF(-18,-14,36,28),Qt::AlignCenter,code==255?QStringLiteral("—"):code>=13&&code<=20?QString("M%1").arg(code-12):QString::number(code));}
@@ -55,8 +56,8 @@ void CjsmSoftkey::paintEvent(QPaintEvent *) {
     const qreal top=(height()-(hint_.isEmpty()?0:16)-(paired?icon+gap+small:icon))/2;
     const auto first=QRectF(left,top,icon,icon);
     const auto second=QRectF(left+(icon-small)/2,top+icon+gap,small,small);
-    p.setPen(isEnabled()?QColor("#f5faff"):QColor("#7c8b9b"));symbol(p,first_,first);
-    if(second_!=255&&second_!=first_){p.setPen(timed_?QColor("#ffdf6f"):QColor("#96b3c7"));symbol(p,second_,second);}
+    p.setPen(isEnabled()?QColor("#f5faff"):QColor("#7c8b9b"));symbol(p,first_,first,isEnabled());
+    if(paired){p.setPen(timed_?QColor("#ffdf6f"):QColor("#96b3c7"));symbol(p,second_,second,isEnabled());}
     if(!hint_.isEmpty()) {
         p.setFont(keyFont);p.setPen(QColor("#88cbea"));
         p.drawText(rect().adjusted(7,height()-19,-7,-5),Qt::AlignCenter,

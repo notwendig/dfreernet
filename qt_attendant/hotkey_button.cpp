@@ -22,18 +22,27 @@ bool HotkeyButton::event(QEvent *event) {
 }
 void HotkeyButton::paintEvent(QPaintEvent *event) {
     if(hint_.isEmpty()){QPushButton::paintEvent(event);return;}
-    QStylePainter painter(this);QStyleOptionButton option;initStyleOption(&option);option.text.clear();
+    QStylePainter painter(this);QStyleOptionButton option;initStyleOption(&option);option.text.clear();option.icon=QIcon();
     painter.drawControl(QStyle::CE_PushButton,option);
     auto area=rect().adjusted(4,2,-4,-2);
     if(isDown())area.translate(style()->pixelMetric(QStyle::PM_ButtonShiftHorizontal),style()->pixelMetric(QStyle::PM_ButtonShiftVertical));
     painter.setPen(option.palette.color(isEnabled()?QPalette::Active:QPalette::Disabled,QPalette::ButtonText));
-    const auto label=hotkeyLabel(text(),hint_);
+    const auto label=text().isEmpty()?HotkeyLabel{hint_,0,int(hint_.size())}:hotkeyLabel(text(),hint_);
     QFont font=this->font();QTextLayout layout(label.text,font);
     QTextCharFormat underlined;underlined.setFontUnderline(label.text==text());
     underlined.setForeground(QColor("#88cbea"));underlined.setFontWeight(QFont::Bold);
     QTextLayout::FormatRange range;range.start=label.underlineStart;range.length=label.underlineLength;range.format=underlined;
     layout.setFormats({range});QTextOption textOption;textOption.setWrapMode(QTextOption::NoWrap);layout.setTextOption(textOption);
-    layout.beginLayout();auto line=layout.createLine();line.setLineWidth(area.width());layout.endLayout();
+    layout.beginLayout();auto line=layout.createLine();line.setLineWidth(area.width());
+    if(!icon().isNull()) {
+        const QSize size=iconSize().boundedTo(area.size());
+        const int groupWidth=qMin(area.width(),size.width()+2+qRound(line.naturalTextWidth()));
+        const int left=area.left()+(area.width()-groupWidth)/2;
+        const QRect symbol(left,area.top()+(area.height()-size.height())/2,size.width(),size.height());
+        icon().paint(&painter,symbol,Qt::AlignCenter,isEnabled()?QIcon::Normal:QIcon::Disabled);
+        area.setLeft(symbol.right()+3);
+    }
+    line.setLineWidth(area.width());layout.endLayout();
     // Fit captions within the compact controls without clipping their text.
     if(line.naturalTextWidth()>area.width()) {
         const qreal factor=area.width()/line.naturalTextWidth();painter.save();

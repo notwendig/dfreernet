@@ -6,6 +6,11 @@
 
 - Nach Wiederkehr der CAN-Verbindung die bestehende BGM-Anmeldung prüfen. Danach lässt sich die Steuerung ohne Rollstuhlneustart erneut übernehmen.
 
+- Den BGM-Batteriebalken an der eingestellten Warnschwelle blinken lassen. Bei aktiviertem Akku-Alarm ertönt zu Beginn der Warnung ein lokaler Systemton.
+- Eine logarithmische Tachoskalierung von 0 bis 13 km/h ergänzen und Trip und Gesamtstrecke aus CAN-Meldungen anzeigen. Der km/h-Wert stammt direkt aus dem lokal kalibrierten CAN-Signal.
+
+- Einheitliche runde Schäfte und flache Dreiecksspitzen für alle Bewegungspfeile in BGM und FreeCAD verwenden. Der mittige Beinstützenbogen hat in beiden Modellen zwei Spitzen.
+
 ## 2.0.2 — 13. Dezember 2026
 
 - Die BGM-Sitzgalerie aktualisieren und die von der installierten Dokumentation verwendeten Screenshots mitliefern.

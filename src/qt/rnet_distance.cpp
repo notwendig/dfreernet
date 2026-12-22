@@ -3,7 +3,11 @@
 namespace rnet::qt {
 RnetDistanceValue decodeRnetDistanceFrame(quint32 canId,const QByteArray &payload){
   if((canId&(CAN_EFF_FLAG|CAN_RTR_FLAG|CAN_ERR_FLAG))!=CAN_EFF_FLAG||
-     (canId&CAN_EFF_MASK)!=rnetDistanceBroadcastId||payload.size()!=8)return {};
+     (canId&CAN_EFF_MASK)!=rnetDistanceBroadcastId)return {};
+  return decodeRnetDistancePayload(payload);
+}
+RnetDistanceValue decodeRnetDistancePayload(const QByteArray &payload){
+  if(payload.size()!=8)return {};
   auto word=[&](int offset){
     quint32 value=0;
     for(int i=0;i<4;++i)value|=quint32(quint8(payload.at(offset+i)))<<(i*8);

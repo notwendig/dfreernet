@@ -1,0 +1,57 @@
+@startuml
+title dfreernet — Parameter editor and document model
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+hide empty members
+class Window
+class TableModel
+class Filter
+class RnetDocument {
+  +read(bytes)
+  +write()
+  +files
+}
+class RepositoryFile {
+  +id
+  +version
+  +data
+}
+class RepositoryLayout {
+  +read(data)
+  +offset(group, instance, section)
+}
+class RepositorySection
+class ParameterCatalog
+class ParameterDefinition
+class StorageMap
+class DocumentValue
+class "values.cpp" as Values <<module>> {
+  +read_values()
+  +encode_parameter_value()
+  +edit_value()
+  +controller_write_plan()
+}
+class "Embedded SQLite catalog" as Database <<database>>
+Window *-- RnetDocument
+Window *-- ParameterCatalog
+Window --> TableModel
+Window --> Filter
+Filter --> TableModel : proxy model
+Window *-- DocumentValue : mapped values
+Window ..> TableModel : populate rows
+RnetDocument *-- "0..*" RepositoryFile
+RepositoryLayout *-- RepositorySection
+RepositoryLayout ..> RepositoryFile : interprets payload
+ParameterCatalog --> Database : load
+ParameterCatalog *-- ParameterDefinition
+ParameterCatalog *-- StorageMap
+Window ..> Values : validated edits
+Values ..> RnetDocument
+Values ..> ParameterCatalog
+Values ..> RepositoryLayout
+Values ..> DocumentValue
+@enduml

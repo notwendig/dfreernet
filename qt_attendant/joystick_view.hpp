@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QHash>
 #include <QKeySequence>
+#include <optional>
 
 class QGraphicsEllipseItem;
 namespace attendant {
@@ -14,10 +15,12 @@ public:
     void setInputActive(bool active);
     void setDisplayAxes(double x,double y);
     void setDarkTheme(bool dark);
+    void setSpeedIndicator(std::optional<double> kmh);
     void setCursorHotkeys(const QList<QKeySequence> &keys,bool enabled=true);
 signals:
     void inputRequested(double x,double y);
 protected:
+    void drawForeground(QPainter *painter,const QRectF &rect) override;
     bool eventFilter(QObject *target,QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void changeEvent(QEvent *event) override;
@@ -30,6 +33,8 @@ private:
     QTimer heartbeat_;
     bool inputActive_=false,armed_=false,dark_=false;
     int touchId_=-1;
+    bool showSpeedIndicator_=false;
+    std::optional<double> speedIndicatorKmh_;
     QPointF axes_;
     QList<QKeySequence> cursorHotkeys_;
     QHash<int,int> cursorActions_;

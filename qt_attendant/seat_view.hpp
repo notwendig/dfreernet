@@ -12,6 +12,8 @@ class SeatView final : public QGraphicsView {
 public:
     explicit SeatView(QWidget *parent=nullptr);
     void setDisplay(unsigned mask,SeatAxis axis=SeatAxis::Unknown);
+    void setLegrestDownVisible(bool visible);
+    bool legrestDownVisible() const {return legrestDownVisible_;}
     bool loadReferenceArtwork(const QString &directory={});
     bool referenceArtworkLoaded() const {return !reference_.isEmpty();}
     void useSharedScene();
@@ -26,6 +28,7 @@ private:
     QList<ReferencePart> reference_;
     unsigned display_=0;
     SeatAxis axis_=SeatAxis::Unknown;
+    bool legrestDownVisible_=true;
     SeatScene3D *scene3d_=nullptr;
 };
 }

@@ -1,0 +1,65 @@
+@startuml
+title dfreernet — System architecture
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+left to right direction
+actor "Operator" as operator
+node "Linux host" {
+  package "Native applications" {
+    [dfreernet\nQt parameter editor] as editor
+    [qt_attendant\nBGM / R-Net control] as bgm
+    [qt_iredit\nLocal infrared editor] as ir
+    [bgm_remote\nQt BLE development client] as remote
+  }
+  package "Native helpers" {
+    [rnet_config_read] as reader
+    [rnet_program_controller] as writer
+    [rnet_serial_query] as serial
+    [rnet_core] as core
+  }
+  database "Embedded SQLite\nparameter catalog" as db
+  artifact ".R-net files" as files
+  artifact "RnIR3 / Pronto files" as irfiles
+  package "Optional Wine tools" {
+    [OEM Programmer / IRConfigurator] as oem
+    [ftd2xx.dll] as dll
+    [dfreernet-wine-can-proxy] as proxy
+  }
+  interface "SocketCAN" as can
+}
+node "Android device" {
+  [android_bgm_remote] as android
+}
+node "R-net wheelchair" {
+  [R-net CAN bus] as bus
+  [Power module / CJSM2 / seating system] as devices
+}
+operator --> editor
+operator --> bgm
+editor --> files : open / save
+editor --> core
+editor --> reader : QProcess
+editor --> writer : QProcess
+editor --> serial : QProcess
+editor --> can : monitor / requests
+reader --> core
+writer --> core
+core --> db
+reader --> can : native CLI
+writer --> can
+serial --> can
+bgm --> reader : read-only stdio
+bgm --> can : receive / send
+remote <--> bgm : BLE
+android <--> bgm : BLE
+ir --> irfiles
+oem --> dll
+dll <--> proxy : UDP loopback
+proxy <--> can
+can <--> bus : isolated CAN adapter
+bus <--> devices
+@enduml

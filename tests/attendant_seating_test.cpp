@@ -11,6 +11,44 @@ class SeatingTest : public QObject {
         selection.receive(0x0c180400,QByteArray::fromHex("0201"),now+60);
     }
 private slots:
+    void legrestDirectionUpdatesKeepTheSelectionAndPicture() {
+        SeatingSelection selection;
+        auto receive=[&](quint32 id,const char *hex,qint64 now) {
+            return selection.receive(id,QByteArray::fromHex(hex),now);
+        };
+        receive(0x0c180400,"0202",0);
+        receive(0x0c180401,"230101",20);
+        receive(0x0c180401,"300101",40);
+        receive(0x0c180401,"3A0101",60);
+        receive(0x0c180401,"390101",80);
+        QVERIFY(receive(0x0c180400,"0201",100));
+        QVERIFY(selection.legrestDownVisible());
+        const auto revision=selection.revision();
+
+        QVERIFY(!receive(0x0c180401,"390100",120));
+        QVERIFY(selection.legrestDownVisible());
+        QVERIFY(!receive(0x0c180400,"0201",160));
+        QVERIFY(!selection.legrestDownVisible());
+        QCOMPARE(selection.axis(),SeatAxis::Legrest);
+        QCOMPARE(selection.pictureMask(),24u);
+        QCOMPARE(selection.revision(),revision);
+
+        receive(0x0c180401,"390101",180);
+        receive(0x0c180400,"0201",220);
+        QVERIFY(selection.legrestDownVisible());
+        receive(0x0c180401,"390100",240);
+        receive(0x0c180400,"0201",1300);
+        QVERIFY(selection.legrestDownVisible());
+
+        receive(0x0c180401,"390100",1400);
+        receive(0x0c180400,"0201",1420);
+        QVERIFY(!selection.legrestDownVisible());
+        QCOMPARE(selection.pictureMask(),24u);
+        select(selection,0x2d,1500);
+        receive(0x0c180401,"390100",1580);
+        receive(0x0c180400,"0201",1620);
+        QVERIFY(selection.legrestDownVisible());
+    }
     void selectionSurvivesCapturedReceiverDebounceAtEveryTimerPhase(){
         // Replay the observed receiver requirement, independently of the UI
         // timer: deflection must persist for 175 ms, then the drawing follows.

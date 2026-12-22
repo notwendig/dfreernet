@@ -2,7 +2,6 @@
 #include <Qt3DCore/QTransform>
 #include <Qt3DExtras/QPhongMaterial>
 #include <Qt3DExtras/QCylinderMesh>
-#include <Qt3DExtras/QConeMesh>
 #include <Qt3DRender/QGeometryRenderer>
 #include <Qt3DCore/QGeometry>
 #include <Qt3DCore/QAttribute>
@@ -51,16 +50,26 @@ private slots:
         SeatModel3D model;
         const auto lift=model.findChild<Qt3DCore::QEntity *>("liftArrow");
         const auto radius=lift->findChild<Qt3DExtras::QCylinderMesh *>()->radius();
-        const auto headRadius=lift->findChild<Qt3DExtras::QConeMesh *>()->bottomRadius();
-        int arrows=0;
+        const auto tipGeometry=[](Qt3DCore::QEntity *tip) {
+            return tip->componentsOfType<Qt3DRender::QGeometryRenderer>().first()
+                ->geometry()->attributes().first()->buffer()->data();
+        };
+        const auto reference=tipGeometry(lift->findChild<Qt3DCore::QEntity *>("straightTipPositive"));
+        QCOMPARE(reference.size(),24*6*int(sizeof(float))); // Eight triangles form the flat prism.
+        int arrows=0,tips=0;
         for(auto *entity:model.findChildren<Qt3DCore::QEntity *>()) {
             if(!entity->objectName().endsWith("Arrow"))continue;
             ++arrows;
             for(auto *shaft:entity->findChildren<Qt3DExtras::QCylinderMesh *>())QCOMPARE(shaft->radius(),radius);
-            for(auto *tip:entity->findChildren<Qt3DExtras::QConeMesh *>())QCOMPARE(tip->bottomRadius(),headRadius);
+            for(auto *tip:entity->findChildren<Qt3DCore::QEntity *>()) {
+                if(!tip->objectName().contains("Tip"))continue;
+                QCOMPARE(tipGeometry(tip),reference);
+                ++tips;
+            }
             for(auto *material:entity->findChildren<Qt3DExtras::QPhongMaterial *>())QCOMPARE(material->diffuse(),QColor("#e60808"));
         }
         QCOMPARE(arrows,7);
+        QCOMPARE(tips,14);
         auto *back=model.findChild<Qt3DCore::QEntity *>("reclineArrow");
         QVERIFY(back->property("curved").toBool());
         QCOMPARE(back->property("arcSpanDegrees").toFloat(),110.f);
@@ -161,6 +170,15 @@ private slots:
         QVERIFY(!entity("legrestArrow")->isEnabled());QVERIFY(!entity("legLengthArrow")->isEnabled());
         model.setDisplay(24,SeatAxis::Legrest);
         QVERIFY(entity("legrestArrow")->isEnabled());
+        auto *down=entity("legrestDownArrowHalf");
+        QVERIFY(down);
+        QVERIFY(down->isEnabled());
+        model.setDisplay(24,SeatAxis::Legrest,false);
+        QVERIFY(!down->isEnabled());
+        QVERIFY(entity("legrestArrow")->isEnabled());
+        QVERIFY(entity("curvedTipPositive")->isEnabled());
+        model.setDisplay(24,SeatAxis::Legrest,true);
+        QVERIFY(down->isEnabled());
         QVERIFY(!entity("leftFootArrow")->isEnabled());QVERIFY(!entity("legLengthArrow")->isEnabled());
         QCOMPARE(color("leftLegSupport"),QColor("#edf431"));QCOMPARE(color("leftLegExtension"),QColor("#edf431"));
         model.setDisplay(24,SeatAxis::LegLength);QVERIFY(entity("legLengthArrow")->isEnabled());

@@ -1,5 +1,12 @@
 # R-Net Steuerung für Linux
 
+Die aktive Linux-BGM ist jetzt ein reiner BLE-Client der rnetbridge und verwendet dieselbe Quelle wie Android. [Aktuelle Architektur und Bedienung](../docs/BGM-ARCHITECTURE.de.md).
+
+## Frühere CAN-Implementierung: nur Diagnose und Regressionstests
+
+Die folgenden technischen Hinweise beziehen sich auf `qt_attendant_can_legacy`, nicht auf die aktive BGM.
+
+
 [English](README.md) | [Deutsch](README.de.md)
 
 Teil von dfreernet 2.0.2. Fenster, Tray und Starter verwenden den Namen **R-Net Steuerung** und ein gemeinsames blaues Joystick-Symbol.
@@ -13,7 +20,7 @@ Die Oberfläche verwendet **Qt Widgets und Qt Designer**. Das Fensterlayout läs
 
 Das Linux-BGM verwendet ein dunkles Display mit vier blauen seitlichen Softkeys: **1/2 links**, **3/4 rechts**. Das obere Symbol bezeichnet die Kurzfunktion, das kleinere untere die Haltefunktion. Loslassen vor der konfigurierten Haltezeit fordert die Kurzfunktion an; Halten fordert einmalig die Zweitfunktion an und unterdrückt die Kurzfunktion. Laufende Statusaktualisierungen starten die Haltezeit nicht neu. Fokusverlust, Ausblenden, gesperrte Bedienung, Moduswechsel und geänderte Belegungen brechen den Tastendruck ab.
 
-Das frische Einlesen beim Start liefert die vier Kurz-/Haltebelegungen des aktuellen Modus, Haltezeit, Tastensperren und Speed-Schrittweite. In der lokalen Konfiguration stehen 1,5 Sekunden; die Oberfläche liest diesen Wert aus der Datei. Fehlende Belegungen bleiben frei. Demobelegungen gelten ausschließlich für die Offline-Simulation. **MODE** verwendet weiterhin den bestätigten Wechsel Fahren/Sitzverstellung bei festem Profil 8. **−/+** ändern den Speed-Grenzwert getrennt bis einschließlich 0/100 %; die mittlere Speed-Taste behält ihren bisherigen Umlauf. Der Joystick erreicht weiterhin ±100 unabhängig vom Speed-Grenzwert. Im Sitzmodus bleiben die tatsächliche konfigurierte Auswahl, gelbe Zeichenbefehle, Pfeiltasten und Cursortasten erhalten.
+Das frische Einlesen beim Start liefert die vier Kurz-/Haltebelegungen des aktuellen Modus, Haltezeit, Tastensperren und Speed-Schrittweite. In der lokalen Konfiguration stehen 1,5 Sekunden; die Oberfläche liest diesen Wert aus der Datei. Fehlende Belegungen bleiben frei. Demobelegungen gelten ausschließlich für die Offline-Simulation. **MODE** verwendet weiterhin den bestätigten Wechsel Fahren/Sitzverstellung bei festem Profil 8. Die **orangerote Schildkröte** senkt den Speed-Grenzwert, der **grüne Hase** erhöht ihn, jeweils im Bereich von 0 bis 100 %; die mittlere Speed-Taste behält ihren bisherigen Umlauf. Der Joystick erreicht weiterhin ±100 unabhängig vom Speed-Grenzwert. Im Sitzmodus bleiben die tatsächliche konfigurierte Auswahl, gelbe Zeichenbefehle, Pfeiltasten und Cursortasten erhalten.
 
 Unterstützte Softkey-Funktionen sind Licht/Blinker links/Blinker rechts/Warnblinker, Modus auf/ab beziehungsweise direkt Modus 1/2 sowie Speed auf/ab. Lichttasten senden nur bei bestätigter BGM-Übernahme Umschaltanforderungen; die Anzeige behauptet keinen bestätigten Lampenzustand. Einstellungen öffnet das lokale Menü mit Reitern; der Reiter Softkeys zeigt die Controller-Belegungen schreibgeschützt. Andere konfigurierte Funktionen, darunter weitere Modi, direkte/gehaltene Aktuatorbefehle, Hupe, IR und Bluetooth, behalten ihre Namen/Symbole, stehen aber nicht zur Ausführung bereit; eine nicht unterstützte Haltefunktion löst niemals ersatzweise die Kurzfunktion aus. Es gibt keinen neuen allgemeinen Sender für beliebige Funktionscodes ; die automatische Übernahme beim normalen App-Start ist unten beschrieben. Die globalen Belegungen physischer CJSM2-Tasten werden durch die gesonderten BGM-Tasten MODE/Speed nicht emuliert.
 
@@ -38,6 +45,10 @@ Standard: **F1–F4** für die vier Softkeys (kurz/halten), **M** nächster Modu
 
 Maus- und Touchsteuerung starten nur innerhalb des sichtbaren Joystick-Kreises. Ein Druck außerhalb bleibt neutral, auch wenn der gedrückte Zeiger anschließend in den Kreis gezogen wird. Erst Loslassen und ein neuer Druck im Kreis starten eine neue Betätigung. Eine im Kreis gestartete Betätigung bleibt beim Ziehen radial auf 100 % begrenzt.
 
+Der Tacho hat eine logarithmische Skala von 0 bis 13 km/h mit mehr Platz für niedrige Geschwindigkeiten. Trip und Gesamtstrecke stammen aus aktuellen CAN-Meldungen (`0x1C300204` oder `0x1C300304`) und werden in Kilometern angezeigt. Halbkreis und km/h-Feld verwenden den CAN-Frame `0x140C0301`, wenn in der lokalen BGM-Einstellung `bgm/canSpeedKmhPerCount` der bestätigte Faktor in km/h pro Rohwertschritt steht. Das vorzeichenbehaftete 16-Bit-Feld wird in Little-Endian gelesen und als Betrag angezeigt. Ohne Kalibrierung oder nach einer Sekunde ohne gültige Meldung erscheint ein Strich. Auch fehlende oder alte Streckenwerte erscheinen als Strich.
+
+Eine orange Schildkröte in der BGM-Kopfzeile zeigt die vermutete Geschwindigkeitsbegrenzung aus den Beinstützen-Mitschnitten an. Die Anzeige benötigt das aufgezeichnete Paar `0C140400#82` und `14300301#29`. Sie erlischt bei einem Statuswechsel, bei `14300301#64` oder nach drei Sekunden ohne passenden periodischen Status.
+
 ### Fahren mit den Cursortasten
 
 Im Fahrmodus steuern ↑/↓ vorwärts/rückwärts und ←/→ links/rechts. Jede Richtung beginnt mit 10 % Joystick-Auslenkung und steigt beim Halten über fünf Sekunden gleichmäßig auf 100 %. Vorwärts/rückwärts und Lenken lassen sich kombinieren; die Auslenkung bleibt kreisförmig auf 100 % begrenzt. Die eingestellte Fahrgeschwindigkeit bleibt unverändert. Loslassen beendet die jeweilige Richtung sofort; ein neuer Tastendruck beginnt wieder langsam. Gegensätzliche Tasten neutralisieren die Eingabe, bis alle Richtungstasten losgelassen wurden. Esc, Fokusverlust, Ausblenden und Moduswechsel neutralisieren ebenfalls. Die im Menü konfigurierten Sitz-Richtungstasten gelten im Fahrmodus für die entsprechenden Fahrtrichtungen; deaktivierte Hotkeys, Dialoge und Eingabefelder bleiben ausgenommen.
@@ -51,6 +62,8 @@ Der Sitz verwendet jetzt die 15 tatsächlichen Volumenkörper aus dem [bearbeitb
 [Fahransicht](../docs/screens/attendant-gui3d-drive-de.png) · [Sitzansicht](../docs/screens/attendant-gui3d-seat-de.png)
 
 Oben zwischen den seitlichen Tasten zeigt ein schmaler zehnteiliger Batteriebalken den Ladezustand im Fahr- und Sitzmodus. Drei rote, vier gelbe und drei grüne Segmente bilden die Skala; Segmente oberhalb des Füllstands sind grau. Der Prozentwert bleibt im Tooltip und für Screenreader verfügbar. Die Anzeige liest ausschließlich den periodischen PM-Frame `1C0C0300` (ein Byte, 0–100 %) des lokal geprüften Powermoduls in Slot 3. Sie sendet keine Batterieabfragen und schätzt keinen Ladezustand aus anderen Messwerten. Nach fünf Sekunden ohne gültigen Wert sowie bei System-Aus oder Verbindungsverlust werden alle Segmente grau statt einen alten Ladezustand anzuzeigen. Im Offlinebetrieb bleibt der Wert ohne eingespeiste Testdaten unbekannt.
+
+BGM übernimmt **Low Battery Flash Level** (Parameter 73, Anzahl leuchtender Balken) aus der Controller-Konfiguration. Bei aktivem **Low Battery Alarm** (1055) gibt BGM zu Beginn der Warnung einmal den Systemton aus. Rahmen und leuchtende Segmente blinken langsam, bis der Ladezustand über die Schwelle steigt oder der Messwert verfällt.
 
 Im Desktopbetrieb rendert eine gemeinsame Qt-3D-Szene die gesamte Hauptoberfläche: Statusanzeigen, Softkeys, Joystick, Sitzsteuerung und Tasten. Die vorhandenen Widgets liefern eine transparente GUI-Textur; der Sitz wird im ausgesparten Anzeigebereich als räumliches Modell gerendert. Maus, Tastatur, Fokus und Haltegesten laufen weiterhin über die ursprünglichen Bedienelemente. Änderungen und Fenstergrößen werden automatisch übernommen; `--screenshot` erfasst beide Renderdurchgänge.
 
@@ -88,7 +101,7 @@ qt_attendant/run.sh
 Oder nach dem Bauen:
 
 ```sh
-build/RELEASE/qt_attendant
+build/RELEASE/qt_attendant_can_legacy
 ```
 
 Die Anwendung **vor dem Einschalten des Rollstuhls** öffnen. Standard ist Steuerungsbetrieb auf `can0`. `run.sh` richtet vor dem App-Start **can0 und can1 mit 125.000 Bit/s** ein und schaltet beide auf UP. Bereits mit dieser Bitrate aktive Adapter bleiben unverändert. Beim direkten Start der Binärdatei müssen die Schnittstellen bereits eingerichtet sein. Anschluss und galvanische Trennung beschreibt die [Verbindungsanleitung](../README.de.md).
@@ -276,7 +289,9 @@ Die Aufnahme bleibt im ignorierten Verzeichnis `build/attendant-captures/`. Sie 
 
 ## Optionale BLE-Fernsteuerung
 
-`qt_attendant/run.sh --ble` startet den authentifizierten BLE-Dienst. Ohne diese Option bleibt BLE ausgeschaltet. `qt_attendant/run.sh --ble-print-key` zeigt den privaten Verbindungsschlüssel und beendet sich vor CAN-/Bluetooth-Zugriff. Auch das Tray bietet **BLE-Verbindungsschlüssel anzeigen**. Mit `--ble-key-file DATEI` wird eine eigene Schlüsseldatei gewählt; bei Start und Anzeige dieselbe Datei verwenden. Die optionale Autostart-Installation unterstützt `--ble`.
+Mit **BLE aktivieren** im BGM-Hauptfenster lässt sich der authentifizierte BLE-Dienst in der laufenden Sitzung ein- und ausschalten. Daneben erscheinen Sichtbarkeit, Authentifizierung, aktive Fernsteuerung und Fehler. Beim Ausschalten wird die Verbindung getrennt und bei aktiver Fernsteuerung die Rückgabe angefordert. `qt_attendant/run.sh --ble` aktiviert BLE bereits beim Start. `qt_attendant/run.sh --ble-print-key` zeigt den privaten Verbindungsschlüssel und beendet sich vor CAN-/Bluetooth-Zugriff. Auch das Tray bietet **BLE-Verbindungsschlüssel anzeigen**. Mit `--ble-key-file DATEI` wird eine eigene Schlüsseldatei gewählt; bei Start und Anzeige dieselbe Datei verwenden. Die optionale Autostart-Installation unterstützt `--ble`.
+
+Mit `--ble-adapter ADRESSE` kann BGM einen bestimmten lokalen Bluetooth-Adapter auswählen. Die gespeicherte Qt-Einstellung `ble/adapter` verwendet dieselbe MAC-Adresse. Ohne Vorgabe gilt die Qt-Standardauswahl.
 
 Die **native Android-Studio-App ist ein getrenntes Kotlin-/Gradle-Projekt** unter [`android_bgm_remote/`](../android_bgm_remote/README.de.md), ohne Qt-/NDK-Abhängigkeit. [`qt_bgm_remote/`](../qt_bgm_remote/README.md) enthält einen separaten Linux-Entwicklungsclient. Der Linux-Server benötigt Qt Bluetooth, BlueZ, einen Peripheral-fähigen Adapter und eine authentifizierte Kopplung per Zahlenvergleich/Passkey über den Desktop-Agenten.
 

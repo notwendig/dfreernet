@@ -7,11 +7,16 @@
 #include <QSettings>
 #include <QFile>
 #include <cmath>
+#include <QLoggingCategory>
 namespace attendant {
+Q_LOGGING_CATEGORY(bgmBleLog,"dfreernet.bgm.ble")
 namespace {QString text(const char *s){return QCoreApplication::translate("RNet",s);}}
 RemoteClient::RemoteClient(QObject *parent):QObject(parent) {
+#ifndef Q_OS_ANDROID
+    adapter_=QBluetoothAddress(QSettings().value("ble/adapter").toString());
+#endif
     clock_.start();timer_.setInterval(50);timer_.setTimerType(Qt::PreciseTimer);connect(&timer_,&QTimer::timeout,this,&RemoteClient::tick);timer_.start();
-    message_=text("Find the Linux BGM and enter its connection key");
+    message_=text("Find rnetbridge and enter its connection key");
 }
 RemoteClient::~RemoteClient(){disconnectDevice();}
 QStringList RemoteClient::deviceNames() const {QStringList result;for(const auto &device:devices_)result+=device.name()+" · "+device.address().toString();return result;}
@@ -24,11 +29,21 @@ void RemoteClient::scan(){
     if(qApp->checkPermission(permission)!=Qt::PermissionStatus::Granted){fail(text("Allow Nearby devices in Android settings"));return;}
     startScan();
 }
+void RemoteClient::setAdapter(const QBluetoothAddress &adapter) {
+#ifndef Q_OS_ANDROID
+    if(adapter==adapter_)return;
+    disconnectDevice();adapter_=adapter;devices_.clear();emit devicesChanged();
+    QSettings().setValue("ble/adapter",adapter.toString());
+#else
+    Q_UNUSED(adapter);
+#endif
+}
 void RemoteClient::startScan(){
     disconnectDevice();devices_.clear();emit devicesChanged();
     if(scanner_){scanner_->stop();scanner_->deleteLater();}
-    scanner_=new QBluetoothDeviceDiscoveryAgent(this);scanner_->setLowEnergyDiscoveryTimeout(10000);
+    scanner_=adapter_.isNull()?new QBluetoothDeviceDiscoveryAgent(this):new QBluetoothDeviceDiscoveryAgent(adapter_,this);scanner_->setLowEnergyDiscoveryTimeout(10000);
     auto device=[this](const QBluetoothDeviceInfo &info){
+        if(info.name()!=QStringLiteral("rnetbridge"))return;
         if(!info.serviceUuids().contains(QBluetoothUuid(QString::fromLatin1(ble::serviceUuid))))return;
         for(auto &existing:devices_)if(existing.address()==info.address()){existing=info;emit devicesChanged();return;}
         devices_+=info;emit devicesChanged();
@@ -36,31 +51,31 @@ void RemoteClient::startScan(){
     connect(scanner_,&QBluetoothDeviceDiscoveryAgent::deviceDiscovered,this,device);
     connect(scanner_,&QBluetoothDeviceDiscoveryAgent::deviceUpdated,this,[device](const QBluetoothDeviceInfo &info,QBluetoothDeviceInfo::Fields){device(info);});
     connect(scanner_,&QBluetoothDeviceDiscoveryAgent::errorOccurred,this,[this](QBluetoothDeviceDiscoveryAgent::Error){fail(scanner_->errorString());});
-    connect(scanner_,&QBluetoothDeviceDiscoveryAgent::finished,this,[this]{message_=devices_.isEmpty()?text("No BGM found; enable BLE on Linux"):text("Select a BGM and connect");emit changed();});
+    connect(scanner_,&QBluetoothDeviceDiscoveryAgent::finished,this,[this]{message_=devices_.isEmpty()?text("No rnetbridge found; check its power and BLE service"):text("Select rnetbridge and connect");emit changed();});
     message_=text("Searching for BGM…");emit changed();scanner_->start(QBluetoothDeviceDiscoveryAgent::LowEnergyMethod);
 }
 void RemoteClient::connectDevice(int index,const QString &key){
     if(index<0||index>=devices_.size())return;
     const auto cleaned=key.trimmed();static const QRegularExpression syntax("^[0-9a-fA-F]{32}$");
-    if(!syntax.match(cleaned).hasMatch()){fail(text("Enter the 32 hexadecimal characters shown on Linux"));return;}
+    if(!syntax.match(cleaned).hasMatch()){fail(text("Enter the 32 hexadecimal characters configured on rnetbridge"));return;}
     const auto device=devices_[index];disconnectDevice();key_=QByteArray::fromHex(cleaned.toLatin1());
     const auto attempt=attempt_;
     QSettings saved;saved.setValue("ble/key",QString::fromLatin1(key_.toHex()));saved.sync();
     QFile::setPermissions(saved.fileName(),QFileDevice::ReadOwner|QFileDevice::WriteOwner);
     if(scanner_)scanner_->stop();
     // Pairing creates the encrypted BLE link required by the Linux GATT service.
-    auto *local=new QBluetoothLocalDevice(this);
+    auto *local=adapter_.isNull()?new QBluetoothLocalDevice(this):new QBluetoothLocalDevice(adapter_,this);
     if(local->pairingStatus(device.address())!=QBluetoothLocalDevice::Unpaired){local->deleteLater();startConnection(device);return;}
     connect(local,&QBluetoothLocalDevice::pairingFinished,this,[this,local,device,attempt](QBluetoothAddress address,QBluetoothLocalDevice::Pairing pairing){
         if(address!=device.address())return;
         if(attempt!=attempt_){local->deleteLater();return;}
         local->deleteLater();if(pairing==QBluetoothLocalDevice::Unpaired)fail(text("Pairing was not completed"));else startConnection(device);
     });
-    connect(local,&QBluetoothLocalDevice::errorOccurred,this,[this,local,attempt](QBluetoothLocalDevice::Error){local->deleteLater();if(attempt==attempt_)fail(text("Pair the phone with Linux in Bluetooth settings, then reconnect"));});
-    message_=text("Confirm Bluetooth pairing on Android and Linux");emit changed();local->requestPairing(device.address(),QBluetoothLocalDevice::Paired);
+    connect(local,&QBluetoothLocalDevice::errorOccurred,this,[this,local,attempt](QBluetoothLocalDevice::Error){local->deleteLater();if(attempt==attempt_)fail(text("Pair this device with rnetbridge in Bluetooth settings, then reconnect"));});
+    message_=text("Enter the rnetbridge pairing passkey from its USB console");emit changed();local->requestPairing(device.address(),QBluetoothLocalDevice::Paired);
 }
 void RemoteClient::startConnection(const QBluetoothDeviceInfo &device){
-    controller_=QLowEnergyController::createCentral(device,this);
+    controller_=adapter_.isNull()?QLowEnergyController::createCentral(device,this):QLowEnergyController::createCentral(device,adapter_,this);
     const auto current=controller_;const auto attempt=attempt_;
     connect(controller_,&QLowEnergyController::connected,this,[this,current,attempt]{if(!current||current!=controller_||attempt!=attempt_)return;message_=text("Discovering BGM service…");emit changed();controller_->discoverServices();});
     connect(controller_,&QLowEnergyController::discoveryFinished,this,[this,current,attempt]{if(current&&current==controller_&&attempt==attempt_)discover();});
@@ -113,6 +128,7 @@ void RemoteClient::receive(const QLowEnergyCharacteristic &characteristic,const 
     } else if(uuid==QBluetoothUuid(QString::fromLatin1(ble::statusUuid))) {
         const auto state=ble::decodeStatus(data);if(!state){fail(text("Invalid BGM status"));return;}
         const bool reset=!haveStatus_||state->generation!=state_.generation;
+        if(!haveStatus_||state->flags!=state_.flags||state->generation!=state_.generation)qCDebug(bgmBleLog)<<"BGM status flags:"<<state->flags<<"generation:"<<state->generation<<"ack:"<<state->ack;
         state_=*state;haveStatus_=true;lastStatus_=clock_.elapsed();
         if(reset)x_=y_=0;
         emit changed();
@@ -121,18 +137,21 @@ void RemoteClient::receive(const QLowEnergyCharacteristic &characteristic,const 
         const auto object=QJsonDocument::fromJson(*complete).object();
         for(const auto *field:{"profile","mode","axis","status","detail"})
             if(!object.value(field).isString()||object.value(field).toString().size()>300){fail(text("Invalid BGM display names"));return;}
-        names_=object;emit changed();
+        if(object.value("backend").toString()!=QStringLiteral("rnetbridge")){fail(text("This BGM requires the rnetbridge BLE backend"));return;}
+        backendVerified_=true;
+        names_=object;lastMetadata_=clock_.elapsed();emit changed();
     }
 }
 void RemoteClient::disconnectDevice(){
     ++attempt_;
+    backendVerified_=false;
     demo_=false;
     if(controller_){controller_->disconnect(this);if(service_)service_->disconnect(this);controller_->disconnectFromDevice();controller_->deleteLater();controller_=nullptr;service_=nullptr;}
     verified_=haveStatus_=false;sequence_=0;proofRetries_=0;x_=y_=0;challenge_.clear();names_={};reassembly_.reset();state_={};
     emit changed();
 }
-void RemoteClient::fail(const QString &message){disconnectDevice();message_=message;emit changed();}
-void RemoteClient::setForeground(bool active){foreground_=active;if(!active&&!demo_){if(ready())send(ble::Operation::Return);disconnectDevice();message_=text("App inactive; return requested");emit changed();}}
+void RemoteClient::fail(const QString &message){qCWarning(bgmBleLog).noquote()<<"BLE session ended:"<<message;disconnectDevice();message_=message;emit changed();}
+void RemoteClient::setForeground(bool active){if(active!=foreground_)qCDebug(bgmBleLog)<<"Foreground:"<<active;foreground_=active;if(!active&&!demo_){if(ready())send(ble::Operation::Return);disconnectDevice();message_=text("App inactive; return requested");emit changed();}}
 void RemoteClient::setAxes(double x,double y){
     if(!std::isfinite(x)||!std::isfinite(y)){x_=y_=0;return;}
     const auto length=std::hypot(x,y);if(length>100){x*=100/length;y*=100/length;}
@@ -162,6 +181,7 @@ void RemoteClient::action(ble::Operation operation,int speed){
         }
         ++state_.generation;state_.x=state_.y=x_=y_=0;emit changed();return;
     }
+    if(operation!=ble::Operation::Metadata)qCDebug(bgmBleLog)<<"Operator action:"<<int(operation)<<"flags:"<<state_.flags;
     send(operation,0,0,speed);
 }
 void RemoteClient::tick(){

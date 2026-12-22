@@ -1,0 +1,6 @@
+#pragma once
+#include <cstdlib>
+#define CONFIG_RNETBRIDGE_TRANSPORT_DTLS 1
+#define CONFIG_RNETBRIDGE_GATEWAY_KEY std::getenv("RNETBRIDGE_TEST_KEY")
+#define CONFIG_RNETBRIDGE_GATEWAY_HOST "127.0.0.1"
+#define CONFIG_RNETBRIDGE_DTLS_PORT std::atoi(std::getenv("RNETBRIDGE_TEST_PORT"))

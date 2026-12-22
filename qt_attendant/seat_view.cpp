@@ -67,7 +67,7 @@ SeatView::SeatView(QWidget *parent):QGraphicsView(parent) {
 void SeatView::setDisplay(unsigned mask,SeatAxis axis) {
     if(mask>63)mask=0;
     display_=mask;axis_=axis;
-    if(scene3d_)scene3d_->setDisplay(mask,axis);
+    if(scene3d_)scene3d_->setDisplay(mask,axis,legrestDownVisible_);
     for(const auto &part:parts_) {
         const bool selected=part.mask&mask;
         part.item->setData(1,selected);
@@ -82,6 +82,11 @@ void SeatView::setDisplay(unsigned mask,SeatAxis axis) {
         part.item->setBrush(selected?part.yellow:part.gray);
         part.item->setVisible(!part.arrow||(selected&&motion));part.item->setData(1,selected);
     }
+}
+void SeatView::setLegrestDownVisible(bool visible) {
+    if(visible==legrestDownVisible_)return;
+    legrestDownVisible_=visible;
+    if(scene3d_)scene3d_->setDisplay(display_,axis_,visible);
 }
 bool SeatView::loadReferenceArtwork(const QString &directory) {
     if(referenceArtworkLoaded())return true;

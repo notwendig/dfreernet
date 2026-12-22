@@ -6,6 +6,11 @@
 
 - Verify the existing BGM registration after CAN returns so control can be taken again without restarting the wheelchair.
 
+- Use the controller battery warning threshold for the BGM gauge and play one local beep when the configured low battery alarm becomes active.
+- Add a logarithmic 0–13 km/h speedometer scale and show Trip and Total from CAN distance broadcasts. Read speed directly from the calibrated local CAN signal.
+
+- Use matching round shafts and flat triangular tips for all BGM and FreeCAD movement arrows. Show the centered legrest arc with a tip at each end in both models.
+
 ## 2.0.2 — 2026-12-13
 
 - Refresh the BGM 3D seating gallery and package the screenshots referenced by the installed documentation.

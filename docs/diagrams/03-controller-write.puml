@@ -1,0 +1,54 @@
+@startuml
+title dfreernet — Verified controller repository write
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+|Qt programmer / helper|
+start
+:Validate access level and mapped edits;
+:Build changed-file plan;
+:Find exactly one matching repository\n(node 2 or 3);
+if (Unique baseline match?) then (yes)
+else (no)
+  :Abort before transfer;
+  stop
+endif
+|Repository writer|
+:Acquire and re-read affected file;
+if (Baseline and attributes match?) then (yes)
+else (no)
+  :Abort and release owned repository;
+  stop
+endif
+:Persist required backup;
+if (Payload changed?) then (yes)
+  :Allocate staging buffer;
+  :Download acknowledged segments;
+  :Check payload and identity CRC;
+  if (Staging valid?) then (yes)
+    :Send commit once;
+  else (no)
+    :Release owned repository;
+    :Report failure;
+    stop
+  endif
+else (no)
+endif
+:Release ownership;
+:Wait for repository readiness\n(up to 30 seconds);
+:Read back entire file;
+note right
+After a commit was sent, lost acknowledgement
+or cancellation still requires verification.
+A known acquire race may retry the unstarted read.
+end note
+if (File matches and release confirmed?) then (yes)
+  :Report verified result;
+else (no)
+  :Report unverified result;
+endif
+stop
+@enduml

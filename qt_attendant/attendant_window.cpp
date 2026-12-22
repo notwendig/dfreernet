@@ -1,15 +1,17 @@
 #include "attendant_window.hpp"
 #include "hotkey_hint.hpp"
-#include "attendant_controller.hpp"
+#include "bgm_ui_controller.hpp"
 #include "ui_attendant_window.h"
 #include "ui_preferences_dialog.h"
 #include "seat_view.hpp"
 #include "seat_scene_3d.hpp"
+#include "speed_symbol.hpp"
 #include <Qt3DRender/QRenderCapture>
 #include <QPainter>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QScopedValueRollback>
+#include <QSignalBlocker>
 #include <QLayout>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -25,10 +27,23 @@
 #include <QScrollArea>
 #include <QSet>
 #include <QLineEdit>
+#include <QLocale>
+#include <QJsonArray>
 
 namespace attendant {
 namespace {
 QString text(const char *value){return QCoreApplication::translate("RNet",value);}
+QIcon speedIcon(bool faster) {
+    QIcon icon;
+    for(int ratio:{1,2})for(auto mode:{QIcon::Normal,QIcon::Disabled}) {
+        QPixmap image(24*ratio,24*ratio);image.setDevicePixelRatio(ratio);image.fill(Qt::transparent);
+        QPainter painter(&image);
+        drawSpeedSymbol(painter,QRectF(0,0,24,24),faster,mode==QIcon::Normal);
+        painter.end();
+        icon.addPixmap(image,mode);
+    }
+    return icon;
+}
 const char *const actionNames[]={
     QT_TRANSLATE_NOOP("RNet","Softkey 1"),QT_TRANSLATE_NOOP("RNet","Softkey 2"),
     QT_TRANSLATE_NOOP("RNet","Softkey 3"),QT_TRANSLATE_NOOP("RNet","Softkey 4"),
@@ -70,24 +85,35 @@ QString functionName(int code,const QJsonObject &labels) {
     }
 }
 }
-AttendantWindow::AttendantWindow(AttendantController *controller,QWidget *parent)
+AttendantWindow::AttendantWindow(BgmUiController *controller,QWidget *parent)
     :QWidget(parent),ui_(std::make_unique<Ui::AttendantWindow>()),controller_(controller) {
     ui_->setupUi(this);
+    connect(ui_->enableBleCheck,&QCheckBox::toggled,this,&AttendantWindow::bleEnabledRequested);
+    ui_->speedUpButton->setIcon(speedIcon(true));
+    ui_->speedDownButton->setIcon(speedIcon(false));
+    for(auto *button:{ui_->speedUpButton,ui_->speedDownButton})button->setIconSize(QSize(22,22));
+    ui_->speedRestrictionLabel->setPixmap(speedIcon(false).pixmap(QSize(28,28),devicePixelRatioF()));
+    ui_->speedRestrictionLabel->setFixedSize(28,28);
+    auto restrictionSizePolicy=ui_->speedRestrictionLabel->sizePolicy();
+    restrictionSizePolicy.setRetainSizeWhenHidden(true);
+    ui_->speedRestrictionLabel->setSizePolicy(restrictionSizePolicy);
     for(auto *label:{ui_->profileDisplayLabel,ui_->modeDisplayLabel}) {
         label->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);label->setMinimumHeight(26);
     }
     ui_->joystickPad->setDarkTheme(true);
+    connect(ui_->batteryGauge,&BatteryGauge::alarmRequested,this,[]{QApplication::beep();});
     ui_->seatPanel->loadReferenceArtwork();
     ui_->seatPanel->setStyleSheet("QLabel#seatNameLabel { color: #f5faff; font-weight: bold; } QPushButton { font-size: 12px; padding: 5px; }");
-    connect(controller_,&AttendantController::changed,this,&AttendantWindow::refresh);
-    connect(controller_,&AttendantController::closeReady,this,&QWidget::close);
+    connect(controller_,&BgmUiController::inputResetRequested,this,&AttendantWindow::cancelLocalInput);
+    connect(controller_,&BgmUiController::changed,this,&AttendantWindow::refresh);
+    connect(controller_,&BgmUiController::closeReady,this,&QWidget::close);
     connect(ui_->joystickPad,&JoystickView::inputRequested,this,[this](double x,double y){if(controller_->modeNumber()==1)controller_->setAxes(x,y);});
     connect(ui_->seatPanel,&SeatPanel::inputRequested,this,[this](double x,double y){if(controller_->modeNumber()==2)controller_->setAxes(x,y);});
     connect(ui_->takeControlButton,&QPushButton::clicked,controller_,[this]{
         if(controller_->remoteInputActive())controller_->endRemoteInput();else controller_->toggleDrivingControl();
     });
-    connect(ui_->profileButton,&QPushButton::clicked,controller_,&AttendantController::nextProfile);
-    connect(ui_->speedButton,&QPushButton::clicked,controller_,&AttendantController::nextSpeed);
+    connect(ui_->profileButton,&QPushButton::clicked,controller_,&BgmUiController::nextProfile);
+    connect(ui_->speedButton,&QPushButton::clicked,controller_,&BgmUiController::nextSpeed);
     connect(ui_->speedDownButton,&QPushButton::clicked,this,[this]{controller_->stepSpeed(-1);});
     connect(ui_->speedUpButton,&QPushButton::clicked,this,[this]{controller_->stepSpeed(1);});
     for(auto *key:{ui_->softkey1,ui_->softkey2,ui_->softkey3,ui_->softkey4})
@@ -128,7 +154,7 @@ void AttendantWindow::renderGuiScene() {
         seatRect=QRect(seat->mapTo(this,QPoint()),seat->size());
         painter.setCompositionMode(QPainter::CompositionMode_Clear);painter.fillRect(seatRect,Qt::transparent);
     }
-    painter.end();guiScene_->setDisplay(seat->displayMask(),seat->displayAxis());guiScene_->setGuiSurface(image,seatRect);
+    painter.end();guiScene_->setDisplay(seat->displayMask(),seat->displayAxis(),seat->legrestDownVisible());guiScene_->setGuiSurface(image,seatRect);
 }
 void AttendantWindow::captureScreenshot(const QString &path) {
     if(!guiScene_){emit screenshotSaved(grab().save(path));return;}
@@ -139,7 +165,9 @@ void AttendantWindow::captureScreenshot(const QString &path) {
 }
 AttendantWindow::~AttendantWindow(){saveWindowGeometry();qApp->removeEventFilter(this);}
 void AttendantWindow::loadPreferences() {
-    QSettings settings;settings.beginGroup("bgm/ui");
+    QSettings settings;
+    speedKmhPerCount_=settings.value("bgm/canSpeedKmhPerCount").toDouble();
+    settings.beginGroup("bgm/ui");
     compact_=settings.value("compact",true).toBool();showSoftkeys_=settings.value("softkeys",true).toBool();
     diagnostics_=settings.value("diagnostics",false).toBool();hotkeysEnabled_=settings.value("hotkeysEnabled",true).toBool();
     for(unsigned code=0x2c;code<=0x2f;++code) {
@@ -211,17 +239,49 @@ void AttendantWindow::triggerHotkey(int action) {
     case 15:if(ui_->speedButton->isEnabled())ui_->speedButton->click();break;
     }
 }
+void AttendantWindow::setBleEnabled(bool enabled) {
+    const QSignalBlocker blocker(ui_->enableBleCheck);
+    ui_->enableBleCheck->setChecked(enabled);
+    refresh();
+}
 void AttendantWindow::setBleStatus(const QString &status,bool error) {
-    ui_->bleStatusLabel->setText(status);
-    ui_->bleStatusLabel->setVisible(!status.isEmpty());
-    ui_->bleStatusLabel->setStyleSheet(error?"color: #a72c28; font-weight: bold;":"color: #526b87;");
+    bleStatus_=status;
+    bleError_=error;
     refresh();
 }
 void AttendantWindow::refresh() {
+    const auto restrictionText=text("Speed restriction indicated by CAN");
+    ui_->speedRestrictionLabel->setToolTip(restrictionText);
+    ui_->speedRestrictionLabel->setAccessibleName(restrictionText);
+    ui_->speedRestrictionLabel->setVisible(controller_->speedRestricted());
     if(refreshing_)return;
     const QScopedValueRollback guard(refreshing_,true);
     setWindowTitle(text("R-Net Control"));ui_->titleLabel->setText(windowTitle());
-    ui_->batteryGauge->setPercent(controller_->batteryPercent());
+    ui_->enableBleCheck->setText(text(controller_->isRemoteClient()?"BLE connection":"Enable BLE"));
+    const bool remoteActive=controller_->remoteInputActive();
+    const auto remoteStatus=remoteActive?text("Remote: active"):
+        bleStatus_.isEmpty()?text("Remote: off"):bleStatus_;
+    ui_->bleStatusLabel->setText(remoteStatus);
+    ui_->bleStatusLabel->setToolTip(remoteStatus);
+    const QString remoteStyle=remoteActive?"color: #13744b; font-weight: bold;":
+        bleError_?"color: #a72c28; font-weight: bold;":"color: #526b87;";
+    if(ui_->bleStatusLabel->styleSheet()!=remoteStyle)ui_->bleStatusLabel->setStyleSheet(remoteStyle);
+    ui_->batteryGauge->setReading(controller_->batteryPercent(),controller_->batteryFlashBars(),controller_->batteryAlarm());
+    const auto distance=controller_->drivingDistance();
+    const auto speed=controller_->drivingSpeed(speedKmhPerCount_);
+    ui_->joystickPad->setSpeedIndicator(speed);
+    QLocale locale;
+    locale.setNumberOptions(QLocale::OmitGroupSeparator);
+    const QString missing=QStringLiteral("—");
+    const auto kilometres=[&](quint32 metres,int decimals) {
+        return distance.valid?locale.toString(metres/1000.0,'f',decimals):missing;
+    };
+    ui_->tripTelemetryLabel->setText(text("Trip")+" · km\n"+kilometres(distance.tripMetres,2));
+    ui_->speedTelemetryLabel->setText(QStringLiteral("km/h\n")+
+        (speed?locale.toString(*speed,'f',1):missing));
+    ui_->speedTelemetryLabel->setToolTip(text(speed?"Calibrated CAN speed":
+        "No calibrated CAN speed signal available"));
+    ui_->totalTelemetryLabel->setText(text("Total")+" · km\n"+kilometres(distance.totalMetres,1));
     ui_->canLabel->setText(controller_->canInterface()+(diagnostics_?" · "+controller_->canCount():QString()));
     ui_->controlStatus->setText(controller_->statusText());
     const QString statusStyle=controller_->attendantControl()?"color: #13744b; font-weight: bold;":"color: #526b87; font-weight: bold;";
@@ -244,6 +304,7 @@ void AttendantWindow::refresh() {
     ui_->speedDownButton->setEnabled(functions&&controller_->inputLimit()>0);
     ui_->speedUpButton->setEnabled(functions&&controller_->inputLimit()<100);
     ui_->speedDownButton->setAccessibleName(text("Speed down"));ui_->speedUpButton->setAccessibleName(text("Speed up"));
+    ui_->speedDownButton->setToolTip(text("Speed down"));ui_->speedUpButton->setToolTip(text("Speed up"));
     const auto softkeys=controller_->softkeyConfiguration();
     const auto bindings=softkeys.value("modes").toObject().value(QString::number(controller_->modeNumber()-1)).toArray();
     const auto labels=softkeys.value("function_names").toObject();
@@ -255,7 +316,7 @@ void AttendantWindow::refresh() {
         const int first=binding.value("short").toInt(255),second=binding.value("long").toInt(255);
         const auto firstName=functionName(first,labels),secondName=functionName(second,labels);
         auto *key=buttons[i];key->configure(first,second,hold,firstName,secondName,i>=2);
-        const auto supported=[](int code){return code==64||AttendantController::supportsButtonFunction(code);};
+        const auto supported=[](int code){return code==64||BgmUiController::supportsButtonFunction(code);};
         key->setEnabled(functions&&!(disabled.size()==4&&disabled[i].toBool())&&(supported(first)||supported(second)));
         auto tooltip=text("Short press: %1\nHold %2 s: %3").arg(firstName,QString::number(hold/1000.0,'f',1),secondName);
         if((first!=255&&!supported(first))||(second!=255&&!supported(second)))tooltip+="\n"+text("This binding includes a function not supported by the BGM.");
@@ -278,6 +339,7 @@ void AttendantWindow::refresh() {
     if(axisName.isEmpty()&&controller_->usesIcsSeating()&&axisCode>=0x2c&&axisCode<=0x2f)axisName=text("Option %1").arg(axisCode-0x2b);
     ui_->seatPanel->setSelection(controller_->seatAxis(),controller_->seatSelectionRevision(),axisName,
                                 controller_->usesIcsSeating()?int(controller_->seatPictureMask()):-1);
+    ui_->seatPanel->findChild<SeatView *>()->setLegrestDownVisible(controller_->legrestDownVisible());
     ui_->seatPanel->setEnabled(canMove&&seating);
     ui_->joystickPad->setInputActive(inputActive_&&!seating);
     ui_->seatPanel->setInputActive(inputActive_&&seating);
@@ -308,6 +370,13 @@ void AttendantWindow::showSoftkeySettings() {
     form->buttons->button(QDialogButtonBox::Cancel)->setText(text("Cancel"));
     form->buttons->button(QDialogButtonBox::RestoreDefaults)->setText(text("Restore defaults"));
     form->description->setText(text("Local BGM preferences. Controller configuration remains the source of the softkey functions."));
+    auto *pause=new QPushButton(text(controller_->controlSuspended()?"Resume control":"Suspend control"),dialog);
+    pause->setObjectName("pauseButton");
+    pause->setEnabled(!controller_->controlSuspended()||controller_->canResumeControl());
+    form->dialogLayout->insertWidget(1,pause);
+    connect(pause,&QPushButton::clicked,dialog,[this,dialog]{
+        controller_->setControlSuspended(!controller_->controlSuspended());dialog->reject();
+    });
     form->tabs->setTabText(0,text("Display"));form->tabs->setTabText(1,text("Hotkeys"));form->tabs->setTabText(2,text("Softkeys"));
     form->tabs->setTabText(3,text("Seat labels"));
     form->seatLabelsHint->setText(text("Local display labels for options 1–4. Empty fields use the controller name or Option X. Labels do not change the selected function."));

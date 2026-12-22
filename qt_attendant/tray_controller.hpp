@@ -9,12 +9,12 @@
 class QWidget;
 class QSettings;
 namespace attendant {
-class AttendantController;
+class BgmUiController;
 class TrayController final : public QObject {
     Q_OBJECT
 public:
     struct Options { bool startHidden=false, minimizeToTray=false, disabled=false; };
-    TrayController(QWidget *window, AttendantController *controller,
+    TrayController(QWidget *window, BgmUiController *controller,
                    QSettings &settings, Options options,
                    std::function<bool()> available=QSystemTrayIcon::isSystemTrayAvailable);
     bool available() const { return available_; }
@@ -32,7 +32,7 @@ signals:
     void quitReady();
 private:
     QPointer<QWidget> window_;
-    AttendantController *controller_;
+    BgmUiController *controller_;
     QSettings &settings_;
     std::function<bool()> probe_;
     bool available_=false, startHidden_=false, minimizeToTray_=false;

@@ -3,6 +3,12 @@
 <TS version="2.1" language="de_DE" sourcelanguage="en_US">
     <context>
         <name>RNet</name>
+        <message><source>Low battery: %1%</source><translation>Akku niedrig: %1 %</translation></message>
+        <message><source>Trip</source><translation>Trip</translation></message>
+        <message><source>Total</source><translation>Gesamt</translation></message>
+        <message><source>Calibrated CAN speed</source><translation>Kalibrierte CAN-Geschwindigkeit</translation></message>
+        <message><source>Speed restriction indicated by CAN</source><translation>CAN-Hinweis auf Geschwindigkeitsbegrenzung</translation></message>
+        <message><source>No calibrated CAN speed signal available</source><translation>Kein kalibriertes CAN-Signal für die Geschwindigkeit verfügbar</translation></message>
 <message><source>Previous seat function</source><translation>Vorherige Sitzfunktion</translation></message>
 <message><source>Next seat function</source><translation>Nächste Sitzfunktion</translation></message>
 <message><source>Seat up (hold)</source><translation>Sitz hoch (halten)</translation></message>
@@ -48,6 +54,10 @@
     <message><source>BLE advertising failed. Check simultaneous Bluetooth connections or use a separate adapter. Retrying after a Bluetooth device disconnects.</source><translation>BLE-Werbung fehlgeschlagen. Gleichzeitige Bluetooth-Verbindungen prüfen oder separaten Adapter verwenden. Neuer Versuch nach dem Trennen eines Bluetooth-Geräts.</translation></message>
 
     <message><source>BLE remote control active; local return remains available</source><translation>BLE-Fernsteuerung aktiv; lokale Rückgabe bleibt verfügbar</translation></message>
+    <message><source>Enable BLE</source><translation>BLE aktivieren</translation></message>
+    <message><source>Remote: off</source><translation>Fernsteuerung: aus</translation></message>
+    <message><source>Remote: active</source><translation>Fernsteuerung: aktiv</translation></message>
+    <message><source>BLE starting</source><translation>BLE startet</translation></message>
     <message><source>Bluetooth adapter unavailable</source><translation>Bluetooth-Adapter nicht verfügbar</translation></message>
     <message><source>BLE service could not be created</source><translation>BLE-Dienst konnte nicht erstellt werden</translation></message>
     <message><source>BLE remote authenticated</source><translation>BLE-Fernsteuerung authentifiziert</translation></message>
@@ -3299,4 +3309,16 @@ Hold %2 s: %3</source><translation>Kurz drücken: %1
     <message><source>Battery: %1%</source><translation>Batterie: %1%</translation></message>
     <message><source>Waiting for battery data</source><translation>Warte auf Batteriedaten</translation></message>
 </context>
+<context>
+<name>RNet</name>
+<message><source>Find rnetbridge and enter its connection key</source><translation>rnetbridge suchen und den Verbindungsschlüssel eingeben</translation></message>
+<message><source>No rnetbridge found; check its power and BLE service</source><translation>Keine rnetbridge gefunden; Stromversorgung und BLE prüfen</translation></message>
+<message><source>Select rnetbridge and connect</source><translation>rnetbridge auswählen und verbinden</translation></message>
+<message><source>Enter the 32 hexadecimal characters configured on rnetbridge</source><translation>Die auf der rnetbridge eingestellten 32 Hex-Zeichen eingeben</translation></message>
+<message><source>Pair this device with rnetbridge in Bluetooth settings, then reconnect</source><translation>Dieses Gerät in den Bluetooth-Einstellungen mit rnetbridge koppeln und erneut verbinden</translation></message>
+<message><source>Enter the rnetbridge pairing passkey from its USB console</source><translation>Den Kopplungscode aus der USB-Konsole der rnetbridge eingeben</translation></message>
+<message><source>This BGM requires the rnetbridge BLE backend</source><translation>Diese BGM benötigt die rnetbridge als BLE-Gegenstelle</translation></message>
+<message><source>rnetbridge connection key (32 hex characters)</source><translation>rnetbridge-Verbindungsschlüssel (32 Hex-Zeichen)</translation></message>
+</context>
+<context><name>RNet</name><message><source>Default Bluetooth adapter</source><translation>Standard-Bluetooth-Adapter</translation></message><message><source>Bluetooth adapter</source><translation>Bluetooth-Adapter</translation></message></context>
 </TS>

@@ -1,0 +1,49 @@
+@startuml
+title dfreernet — BGM startup and configuration
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+participant "BGM controller" as BGM
+participant "R-net bus" as CAN
+participant "Enrollment / resume" as Startup
+participant "ConfigurationRead" as Config
+participant "rnet_config_read --stdio" as Helper
+participant "CanControl" as Control
+BGM -> CAN : observe incoming bus frames
+CAN --> BGM : heartbeat / registration feedback
+BGM -> Startup : boot or running-bus verification
+alt Initial enrollment
+  Startup <-> CAN : enrollment, startup config and peer readiness\nvia BGM transport
+else Registered module
+  Startup <-> CAN : verify assigned identity and configuration\nvia BGM transport
+end
+alt Module ready
+  BGM -> Config : start fresh configuration read
+  Config -> Helper : launch child with pipes
+  loop Repository read and release
+    Helper --> Config : TX ID#HEX
+    Config -> BGM : policy-checked read request
+    BGM -> CAN : send permitted request
+    CAN --> BGM : receive frame
+    BGM -> Config : forward reply
+    Config --> Helper : RX ID#HEX
+  end
+  Helper --> Config : completion / release / extracted names
+  alt Successful fresh read and confirmed release
+    Config --> BGM : configuration ready
+    BGM -> Control : enable eligible control requests
+    Control <-> CAN : takeover / profile 8 confirmation\nvia BGM transport
+  else Failed read
+    Config --> BGM : fail, controls unavailable
+  end
+else Verification fails
+  Startup --> BGM : controls unavailable
+end
+note over BGM, CAN
+CAN loss or power-down invalidates the session.
+Registered reconnect requires fresh verification.
+end note
+@enduml

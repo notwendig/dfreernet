@@ -7,7 +7,7 @@
 #include <cmath>
 namespace attendant {
 namespace {QString text(const char *s){return QCoreApplication::translate("RNet",s);}}
-AttendantController::AttendantController(QObject *parent):QObject(parent),simulatedSerial_("SIM-" + QUuid::createUuid().toString(QUuid::Id128).left(12)),observer_(this),transmitter_(this){
+AttendantController::AttendantController(QObject *parent):BgmUiController(parent),simulatedSerial_("SIM-" + QUuid::createUuid().toString(QUuid::Id128).left(12)),observer_(this),transmitter_(this){
     connect(&transmitter_,&CanTransmitter::changed,this,[this]{if(!transmitter_.error().isEmpty())detail_=transmitter_.error();emit changed();});
     clock_.start();
     connect(&observer_, &CanObserver::protocolFrame, this, [this](quint32 id, const QByteArray &data) {
@@ -21,6 +21,7 @@ AttendantController::AttendantController(QObject *parent):QObject(parent),simula
     connect(&observer_, &CanObserver::dataFrame, this, &AttendantController::receiveFrame);
     connect(&observer_,&CanObserver::dataFrame,this,[this](quint32 id,const QByteArray &data){
         battery_.receive(id,data,clock_.elapsed());updateBatteryDisplay();
+        if (!powerDown_ && drivingTelemetry_.receive(id,data,clock_.elapsed())) emit changed();
     });
     connect(&observer_, &CanObserver::firstDataFrame, this, &AttendantController::registerOnDataFrame);
     connect(&observer_, &CanObserver::closed, this, &AttendantController::resetCanSession);
@@ -62,6 +63,7 @@ void AttendantController::resetCanSession(bool connectionLost) {
     if (powerDown_) battery_.powerOff();
     else battery_.reset();
     batteryPercent_ = -1;
+    drivingTelemetry_.reset();
     if (transmitter_.connected()) transmitter_.close();
     if (!powerDown_) detail_.clear();
     emit changed();
@@ -143,6 +145,27 @@ void AttendantController::setRemoteSpeed(int percent){
     if(!remoteInputActive_||!controlsEnabled()||!attendantControl()||percent<0||percent>100)return;
     setRemoteAxes(0,0);setHold(false);setInputLimit(percent);enableWhenCentered();
     if(txAllowed_)sendFrames(canControl_.speed(inputLimit()));
+}
+bool AttendantController::invokeRemoteButtonFunction(int code) {
+    if(!remoteInputActive_||!controlsEnabled()||!attendantControl()||remoteReturnRequested_)return false;
+    const auto config=softkeyConfiguration();
+    const auto bindings=config.value("modes").toObject().value(QString::number(modeNumber()-1)).toArray();
+    const auto disabled=config.value("disabled").toArray();
+    bool assigned=false;
+    for(int i=0;i<bindings.size();++i) {
+        if(i<disabled.size()&&disabled[i].toBool())continue;
+        const auto binding=bindings[i].toObject();
+        if(binding.value("short").toInt(255)==code||binding.value("long").toInt(255)==code)assigned=true;
+    }
+    if(!assigned||!supportsButtonFunction(code))return false;
+    setRemoteAxes(0,0);
+    if(code>=11&&code<=14){if(code<=12||modeNumber()!=code-12)nextProfile();return true;}
+    if(code==21||code==22) {
+        const int step=std::clamp(config.value("speed_step").toInt(20),1,100);
+        setRemoteSpeed(std::clamp(inputLimit()+(code==21?step:-step),0,100));return true;
+    }
+    if(txAllowed_) {sendFrames(canControl_.accessory(code));return transmitter_.connected();}
+    return true;
 }
 QJsonObject AttendantController::seatDisplayMap() const {
     if(names_.loaded())return names_.axisDisplays();
@@ -330,6 +353,7 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
     if (!effective().linked && id != 0) registerOnDataFrame();
     if (id == 0x00c && data.isEmpty()) {
         remoteInputActive_=remoteReturnRequested_=false;
+        drivingTelemetry_.reset();
         resume_.reset();
         seating_.reset();
         configuration_.cancel(false);configurationReady_=configurationAttempted_=configurationFailed_=false;
@@ -347,11 +371,12 @@ void AttendantController::receiveFrame(quint32 id, const QByteArray &data){
         systemPowerOffRequested();
         return;
     }
+    const bool legrestDownWasVisible=legrestDownVisible();
     if(seating_.receive(id,data,clock_.elapsed())) {
         // Never carry a held movement into a newly selected or unknown axis.
         if(modeNumber()==2){desired_.y=0;inputDirty_=true;}
         emit changed();
-    }
+    } else if(legrestDownWasVisible!=legrestDownVisible())emit changed();
     configuration_.receive(id,data);
     // On a running bus, verify the existing assignment by reads. This path
     // never restarts discovery, initializes peer readiness or transfers tables.
@@ -569,6 +594,7 @@ bool AttendantController::requestClose(){
 }
 void AttendantController::systemPowerOffRequested(){
     battery_.powerOff();batteryPercent_=-1;
+    drivingTelemetry_.reset();
     remoteInputActive_=remoteReturnRequested_=false;
     powerDown_ = true;
     if (controlSuspended_) suspendReturnConfirmed_=true;

@@ -1,0 +1,63 @@
+menu "rnetbridge"
+config RNETBRIDGE_BLE_ENABLED
+    bool "Enable BGM BLE service and CAN telemetry"
+    depends on BT_NIMBLE_ENABLED
+    default y
+config RNETBRIDGE_BLE_KEY
+    string "Existing BGM key (32 hex digits)"
+    depends on RNETBRIDGE_BLE_ENABLED
+    default ""
+choice RNETBRIDGE_TRANSPORT
+    prompt "CAN transport"
+    default RNETBRIDGE_TRANSPORT_WLAN
+config RNETBRIDGE_TRANSPORT_WLAN
+    bool "Authenticated WLAN gateway (TLS/TCP)"
+    select ESP_TLS_PSK_VERIFICATION
+    select RNETBRIDGE_WIFI_ENABLED
+config RNETBRIDGE_TRANSPORT_DTLS
+    bool "Authenticated WLAN gateway (DTLS/UDP)"
+    select MBEDTLS_SSL_PROTO_DTLS
+    select MBEDTLS_PSK_MODES
+    select MBEDTLS_KEY_EXCHANGE_PSK
+    select RNETBRIDGE_WIFI_ENABLED
+config RNETBRIDGE_TRANSPORT_DIRECT
+    bool "Direct Waveshare CAN_1 (GPIO15/16)"
+endchoice
+config RNETBRIDGE_GATEWAY_HOST
+    string "Gateway host (DTLS requires IPv4)"
+    depends on RNETBRIDGE_TRANSPORT_WLAN || RNETBRIDGE_TRANSPORT_DTLS
+    default "192.168.77.3"
+config RNETBRIDGE_GATEWAY_PORT
+    int "Gateway TLS port"
+    depends on RNETBRIDGE_TRANSPORT_WLAN
+    range 1024 65535
+    default 39020
+config RNETBRIDGE_DTLS_PORT
+    int "Gateway DTLS port (both endpoints)"
+    depends on RNETBRIDGE_TRANSPORT_DTLS
+    range 1024 65535
+    default 39021
+config RNETBRIDGE_GATEWAY_KEY
+    string "Gateway PSK (64 hex digits)"
+    depends on RNETBRIDGE_TRANSPORT_WLAN || RNETBRIDGE_TRANSPORT_DTLS
+    default ""
+config RNETBRIDGE_REGISTRATION_ENABLED
+    bool "Run BGM registration on the ESP32"
+    default y
+config RNETBRIDGE_WIFI_ENABLED
+    bool "Enable Wi-Fi status and gateway connectivity"
+    default y if RNETBRIDGE_TRANSPORT_WLAN || RNETBRIDGE_TRANSPORT_DTLS
+    default n
+config RNETBRIDGE_WIFI_STATION
+    depends on RNETBRIDGE_WIFI_ENABLED
+    bool "Connect to an existing Wi-Fi access point"
+    default y
+config RNETBRIDGE_SSID
+    depends on RNETBRIDGE_WIFI_ENABLED
+    string "Wi-Fi SSID"
+    default "NadiBox"
+config RNETBRIDGE_PASSWORD
+    depends on RNETBRIDGE_WIFI_ENABLED
+    string "Wi-Fi password (client 8..63, access point 12..63 characters)"
+    default ""
+endmenu

@@ -1,0 +1,15 @@
+[Unit]
+Description=Bidirectional can0 to rnetbridge WLAN gateway
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/dfreernet
+ExecStart=/usr/bin/python3 %h/Projects/dfreernet/rnetbridge/host/wlan_can_gateway.py --interface can0 --bind 192.168.77.3 --port 39020 --key-file %h/Projects/dfreernet/rnetbridge/private/gateway.key
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

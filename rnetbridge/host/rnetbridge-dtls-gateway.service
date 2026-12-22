@@ -1,0 +1,14 @@
+[Unit]
+Description=Bidirectional can0 to rnetbridge DTLS/UDP gateway
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/dfreernet
+ExecStart=%h/Projects/dfreernet/build/rnetbridge-dtls/rnetbridge_dtls_gateway --interface can0 --bind 192.168.77.3 --peer 192.168.77.26 --port 39021 --key-file %h/Projects/dfreernet/rnetbridge/private/gateway.key
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=2
+
+[Install]
+WantedBy=default.target

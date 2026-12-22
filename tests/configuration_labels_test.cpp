@@ -5,6 +5,23 @@
 class LabelsTest : public QObject {
     Q_OBJECT
 private slots:
+    void exportsBatteryWarningFromGlobalParameters(){
+        rnet::ParameterCatalog catalog;
+        catalog.parameters[73].texts[1]=u"LOW_BATTERY_FLASH_LEVEL";
+        catalog.parameters[1055].texts[1]=u"LOW_BATTERY_ALARM";
+        rnet::DocumentValue flash;
+        flash.numeric=true;flash.parameter=73;flash.number=2;
+        auto alarm=flash;alarm.parameter=1055;alarm.number=1;
+        auto otherProfile=flash;otherProfile.group=1;otherProfile.number=8;
+        const auto warning=[&](const std::vector<rnet::DocumentValue> &values) {
+            return rnet::configuration_labels(values,catalog).value("battery_warning").toObject();
+        };
+        QCOMPARE(warning({flash,alarm,otherProfile}),QJsonObject({{"flash_bars",2},{"audible_alarm",true}}));
+        auto conflict=flash;conflict.number=3;
+        QCOMPARE(warning({flash,conflict,alarm}),QJsonObject({{"audible_alarm",true}}));
+        flash.number=11;
+        QVERIFY(warning({flash}).isEmpty());
+    }
     void cjsmSoftkeysKeepModeIndicesTimingAndDisableFlags(){
         rnet::ParameterCatalog catalog;std::vector<rnet::DocumentValue> values;
         auto add=[&](unsigned id,const char16_t *name,int number,unsigned mode=0){catalog.parameters[id].texts[1]=name;rnet::DocumentValue v;v.numeric=true;v.parameter=id;v.number=number;v.element=mode;values.push_back(v);};

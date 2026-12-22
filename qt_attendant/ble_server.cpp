@@ -8,9 +8,9 @@
 #include <QCoreApplication>
 namespace attendant {
 namespace {QString text(const char *s){return QCoreApplication::translate("RNet",s);}}
-BleServer::BleServer(AttendantController *controller,const QByteArray &key,QString name,QObject *parent)
-    :QObject(parent),bridge_(controller,key,this),name_(std::move(name)),key_(key) {
-    auto *adapter=new QBluetoothLocalDevice(this);
+BleServer::BleServer(AttendantController *controller,const QByteArray &key,QString name,const QBluetoothAddress &adapterAddress,QObject *parent)
+    :QObject(parent),bridge_(controller,key,this),name_(std::move(name)),adapterAddress_(adapterAddress),key_(key) {
+    auto *adapter=adapterAddress_.isNull()?new QBluetoothLocalDevice(this):new QBluetoothLocalDevice(adapterAddress_,this);
     // Some Bluetooth 4.0 adapters cannot advertise connectably while a BLE
     // mouse/other central-role connection exists. Retry once on disconnect,
     // without restarting the CAN participant or polling the radio in a loop.
@@ -33,8 +33,10 @@ void BleServer::stop(){
 }
 void BleServer::start(){
     stop();running_=true;
-    if(!QBluetoothLocalDevice().isValid()){advertisingFailed_=true;emit statusChanged(text("Bluetooth adapter unavailable"),true);return;}
-    controller_=QLowEnergyController::createPeripheral(this);
+    QBluetoothLocalDevice adapter(adapterAddress_);
+    if(!adapter.isValid()){advertisingFailed_=true;emit statusChanged(text("Bluetooth adapter unavailable"),true);return;}
+    controller_=QLowEnergyController::createPeripheral(adapter.address(),this);
+    if(!controller_){advertisingFailed_=true;emit statusChanged(text("Bluetooth adapter unavailable"),true);return;}
     QLowEnergyServiceData data;data.setType(QLowEnergyServiceData::ServiceTypePrimary);data.setUuid(QBluetoothUuid(QString::fromLatin1(ble::serviceUuid)));
     const auto encrypted=QBluetooth::AttAccessConstraint::AttEncryptionRequired|QBluetooth::AttAccessConstraint::AttAuthenticationRequired;
     auto add=[&](const char *uuid,QLowEnergyCharacteristic::PropertyTypes properties,int min,int max,const QByteArray &initial,bool secret){
@@ -67,8 +69,11 @@ void BleServer::start(){
     };
     connect(controller_,&QLowEnergyController::connected,this,established);
     // BlueZ DBus peripheral reports ConnectedState without emitting connected().
-    connect(controller_,&QLowEnergyController::stateChanged,this,[established](QLowEnergyController::ControllerState state){
+    connect(controller_,&QLowEnergyController::stateChanged,this,[this,current,established](QLowEnergyController::ControllerState state){
+        if(!current||controller_!=current)return;
         if(state==QLowEnergyController::ConnectedState)established();
+        else if(state==QLowEnergyController::AdvertisingState)
+            emit statusChanged(text("BLE advertising: %1").arg(name_.left(8)));
     });
     connect(controller_,&QLowEnergyController::disconnected,this,[this,current]{
         if(!current||controller_!=current)return;
@@ -87,6 +92,7 @@ void BleServer::start(){
     advertising.setServices({QBluetoothUuid(QString::fromLatin1(ble::serviceUuid))});
     // Flags + one 128-bit service + a short name fit the baseline advertisement.
     advertising.setLocalName(name_.left(8));
-    controller_->startAdvertising(QLowEnergyAdvertisingParameters(),advertising);metadataTimer_.start();emit statusChanged(text("BLE advertising requested: %1").arg(name_.left(8)));
+    emit statusChanged(text("BLE advertising requested: %1").arg(name_.left(8)));
+    controller_->startAdvertising(QLowEnergyAdvertisingParameters(),advertising);metadataTimer_.start();
 }
 }

@@ -85,6 +85,10 @@ public:
             for(auto it=labels.begin();it!=labels.end();++it) {bool ok=false;const int code=it.key().toInt(&ok);
                 if(!ok||code<0||code>254||it.key()!=QString::number(code)||!it.value().isString()||it.value().toString().size()>96)return false;}
         }
+        const auto batteryWarning=object.value("battery_warning").toObject();
+        const auto flashBars=batteryWarning.value("flash_bars").toInt(-1);
+        batteryFlashBars_=flashBars>=1&&flashBars<=10?flashBars:0;
+        batteryAlarm_=batteryWarning.value("audible_alarm").toBool();
         modes_=modes;profiles_=profiles;axes_=axes;displays_=displays;availability_=availability;order_=order;softkeys_=softkeys;ics_=ics;loaded_=true;return true;
     }
     QString mode(int oneBased) const {return modes_.value(oneBased-1);}
@@ -95,10 +99,14 @@ public:
     QJsonObject iconOrder() const {return order_;}
     bool ics() const {return ics_;}
     QJsonObject softkeys() const {return softkeys_;}
+    int batteryFlashBars() const {return batteryFlashBars_;}
+    bool batteryAlarm() const {return batteryAlarm_;}
     bool loaded() const {return loaded_;}
 private:
     QMap<int,QString> modes_,profiles_,axes_;
     QJsonObject displays_,availability_,order_,softkeys_;
     bool loaded_=false,ics_=false;
+    int batteryFlashBars_=0;
+    bool batteryAlarm_=false;
 };
 }

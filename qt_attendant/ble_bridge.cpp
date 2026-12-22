@@ -2,6 +2,8 @@
 #include "attendant_controller.hpp"
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSettings>
+#include <QJsonArray>
 namespace attendant {
 BleBridge::BleBridge(AttendantController *controller,const QByteArray &key,QObject *parent)
     :QObject(parent),controller_(controller),session_(key) {
@@ -42,7 +44,10 @@ bool BleBridge::command(const QByteArray &data){
     case Operation::Resume:
         if(!controller_->attendantControl())controller_->setControlSuspended(false);
         break;
-    case Operation::Metadata:emit metadataChanged(metadata());break;
+    case Operation::Metadata:emit metadataChanged(metadata());lastMetadataSent_=clock_.elapsed();break;
+    case Operation::ButtonFunction:
+        if(!returnRequested_)controller_->invokeRemoteButtonFunction(request->speed);
+        break;
     }
     tick();return true;
 }
@@ -52,11 +57,14 @@ void BleBridge::tick(){
         else if(returnRequested_&&controller_->releaseRemoteInput())returnRequested_=false;
     }
     if(connected_)emit statusChanged(status());
+    if(connected_&&session_.authenticated()&&clock_.elapsed()-lastMetadataSent_>=2000) {
+        lastMetadataSent_=clock_.elapsed();metadata_=metadata();emit metadataChanged(metadata_);
+    }
 }
 void BleBridge::update(){
     const auto signature=QByteArray::number(controller_->modeNumber())+':'+QByteArray::number(controller_->remoteInputActive())+':'+QByteArray::number(controller_->controlSuspended())+':'+QByteArray::number(controller_->powered());
     if(signature!=signature_){signature_=signature;++generation_;}
-    const auto names=metadata();if(names!=metadata_){metadata_=names;if(connected_&&session_.authenticated())emit metadataChanged(names);}
+    // Display metadata is sent on a bounded cadence so fragments can complete.
 }
 QByteArray BleBridge::status() const {
     ble::Status state;
@@ -73,7 +81,19 @@ QByteArray BleBridge::status() const {
     state.tick=quint32(clock_.elapsed());state.generation=generation_;state.ack=session_.acknowledged();return ble::encode(state);
 }
 QByteArray BleBridge::metadata() const {
-    return QJsonDocument(QJsonObject{{"profile",controller_->configuredProfileName().left(80)},{"mode",controller_->configuredModeName().left(80)},
+    const auto distance=controller_->drivingDistance();
+    const double scale=QSettings().value("bgm/canSpeedKmhPerCount").toDouble();
+    const auto speed=controller_->drivingSpeed(scale);
+    const QJsonObject telemetry{{"battery_percent",controller_->batteryPercent()},
+        {"battery_flash_bars",controller_->batteryFlashBars()},{"battery_alarm",controller_->batteryAlarm()},
+        {"speed_kmh",speed?QJsonValue(*speed):QJsonValue(QJsonValue::Null)},
+        {"speed_restricted",controller_->speedRestricted()},{"distance_valid",distance.valid},
+        {"trip_metres",double(distance.tripMetres)},{"total_metres",double(distance.totalMetres)}};
+    auto softkeys=controller_->softkeyConfiguration();
+    const auto mode=QString::number(controller_->modeNumber()-1);
+    const auto current=softkeys.value("modes").toObject().value(mode);
+    softkeys.insert("modes",QJsonObject{{mode,current}});
+    return QJsonDocument(QJsonObject{{"remote_functions",true},{"softkeys",softkeys},{"telemetry",telemetry},{"legrest_down_visible",controller_->legrestDownVisible()},{"profile",controller_->configuredProfileName().left(80)},{"mode",controller_->configuredModeName().left(80)},
         {"axis",controller_->configuredAxisName().left(80)},{"axis_displays",controller_->seatDisplayMap()},
         {"seating_family",controller_->usesIcsSeating()?"ics":"other"},{"axis_enabled",controller_->seatAvailabilityMap()},
         {"axis_picture",int(controller_->seatPictureMask())},{"axis_picture_code",int(seatAxisCode(controller_->seatAxis()))},

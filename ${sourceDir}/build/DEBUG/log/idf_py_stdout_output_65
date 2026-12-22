@@ -1,0 +1,9 @@
+Command: cmake -G Ninja -B /home/juergen/Projects/dfreernet/${sourceDir}/build/DEBUG -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/juergen/.espressif/tools/python/v6.1.1/venv/bin/python -DESP_PLATFORM=1 -DCCACHE_ENABLE=False /home/juergen/Projects/dfreernet --preset DEBUG
+-- The CXX compiler identification is GNU 16.2.1
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Configuring incomplete, errors occurred!

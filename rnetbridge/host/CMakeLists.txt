@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(rnetbridge_dtls_gateway LANGUAGES CXX)
+find_package(OpenSSL 3.0 REQUIRED)
+add_executable(rnetbridge_dtls_gateway dtls_can_gateway.cpp)
+target_compile_features(rnetbridge_dtls_gateway PRIVATE cxx_std_17)
+target_compile_options(rnetbridge_dtls_gateway PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(rnetbridge_dtls_gateway PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+install(TARGETS rnetbridge_dtls_gateway RUNTIME DESTINATION bin)

@@ -1,5 +1,12 @@
 # R-Net Control for Linux
 
+The active Linux BGM is now a BLE-only rnetbridge client built from the same source as Android. [Current architecture and usage](../docs/BGM-ARCHITECTURE.md).
+
+## Previous CAN implementation: diagnostics and regression tests only
+
+The technical reference below applies to `qt_attendant_can_legacy`, not the active BGM.
+
+
 [English](README.md) | [Deutsch](README.de.md)
 
 Part of dfreernet 2.0.2. The window, tray and launcher use **R-Net Control** (German: **R-Net Steuerung**) with a shared blue joystick icon.
@@ -13,7 +20,7 @@ The interface uses **Qt Widgets and Qt Designer**. Open [attendant_window.ui](at
 
 The Linux BGM uses a dark central display with four blue side softkeys: **1/2 on the left**, **3/4 on the right**. The upper symbol is the short function, the smaller lower symbol the hold function. Release before the configured threshold to request the short function; holding requests the second function once and suppresses the short function. Repeated status updates do not restart a hold. Focus loss, hiding, disabled controls, mode changes and changed bindings cancel the gesture.
 
-The fresh startup read supplies the current mode's four short/hold bindings, hold threshold, disabled-key flags and speed step. The shipped local configuration uses 1.5 seconds; this is read from the document, not fixed in the UI. Missing bindings stay unassigned. Demo bindings are used only by the explicit offline simulator. **MODE** retains the confirmed Drive/Seating exchange, with profile 8 unchanged. **−/+** adjust the speed limit separately and clamp at 0/100%; the center speed button retains its existing cycle. The joystick range remains ±100 and is not scaled by that limit. Seating retains the actual configured selection, yellow primitives, arrow buttons and cursor keys.
+The fresh startup read supplies the current mode's four short/hold bindings, hold threshold, disabled-key flags and speed step. The shipped local configuration uses 1.5 seconds; this is read from the document, not fixed in the UI. Missing bindings stay unassigned. Demo bindings are used only by the explicit offline simulator. **MODE** retains the confirmed Drive/Seating exchange, with profile 8 unchanged. The **orange-red turtle** lowers the speed limit and the **green hare** raises it, within 0–100%; the center speed button retains its existing cycle. The joystick range remains ±100 and is not scaled by that limit. Seating retains the actual configured selection, yellow primitives, arrow buttons and cursor keys.
 
 Supported softkey functions are lighting/left indicator/right indicator/hazards, mode up/down or direct mode 1/2, and speed up/down. Lighting buttons send toggle requests only under confirmed BGM ownership; the UI does not claim a confirmed lamp state. Settings opens the tabbed local preferences menu; the Softkeys tab shows controller assignments read-only. Other configured functions, including additional modes, direct/latched actuator commands, horn, IR and Bluetooth actions, retain their names/symbols but are unavailable; holding an unsupported second function never executes the first instead. Softkeys do not introduce a generic raw-function sender; automatic takeover at normal app startup is described below. Global CJSM2 physical-button assignments are not emulated by the dedicated BGM MODE/speed controls.
 
@@ -38,6 +45,10 @@ Defaults: **F1–F4** for the four softkeys (short/hold), **M** next mode, **F8*
 
 Mouse and touch input must start inside the visible joystick circle. Pressing outside stays neutral even when the held pointer is dragged into the circle. Release and start a fresh press inside to operate the joystick. A gesture started inside retains the radial 100% limit while dragging.
 
+The speedometer has a logarithmic 0–13 km/h scale, with more room for low speeds. Trip and Total display fresh distance broadcasts (`0x1C300204` or `0x1C300304`) in kilometres. The speed scale and km/h field use CAN frame `0x140C0301` when the local BGM setting `bgm/canSpeedKmhPerCount` contains a confirmed factor in km/h per raw count. The signed, little-endian 16-bit value is displayed as a magnitude. Without calibration or after one second without a valid speed message, the speed field shows a dash. Missing or stale distance readings appear as a dash.
+
+An orange turtle in the BGM header indicates the suspected speed restriction observed in the legrest captures. The indicator requires the captured pair `0C140400#82` and `14300301#29`. It clears when the status changes, on `14300301#64`, or after three seconds without the matching periodic status.
+
 ### Driving with cursor keys
 
 In driving mode, ↑/↓ move forward/backward and ←/→ steer left/right. Each direction starts at 10% joystick travel and ramps evenly to 100% over five seconds while held. Steering and forward/backward input can be combined, with total travel bounded radially at 100%. The configured driving speed remains unchanged. Releasing a key immediately stops that direction; a fresh press starts slowly again. Opposite keys neutralize input until all direction keys are released. Escape, focus loss, hiding and mode changes also neutralize input. The configured seat direction hotkeys control the corresponding driving directions in driving mode; disabled hotkeys, dialogs and editable fields remain excluded.
@@ -51,6 +62,8 @@ The chair now uses the 15 actual solids from the [editable FreeCAD model](../cad
 [Driving view](../docs/screens/attendant-gui3d-drive.png) · [Seating view](../docs/screens/attendant-gui3d-seat.png)
 
 A slim ten-segment battery bar sits at the top between the side keys in both driving and seating modes. The scale has three red, four yellow and three green segments; segments above the charge level are gray. The percentage remains available in the tooltip and to screen readers. It only reads the periodic PM frame `1C0C0300` (one byte, 0–100%) from the locally verified power module in slot 3. It sends no battery queries and does not infer a charge level from other measurements. After five seconds without valid data, system power-off or link loss, all segments turn gray instead of displaying an old charge level. Offline mode has no battery value unless test feedback is injected.
+
+BGM uses the controller configuration to warn at **Low Battery Flash Level** (parameter 73, counted in lit bars). If **Low Battery Alarm** (1055) is enabled, BGM plays one system beep when the warning starts. The frame and lit segments flash slowly until the charge rises above the threshold or the reading expires.
 
 On the desktop, one Qt 3D scene renders the complete main interface: status displays, softkeys, joystick, seating controls and buttons. The existing widgets supply a transparent GUI texture; the chair renders as a spatial model inside the display cutout. Mouse, keyboard, focus and hold gestures continue through the original controls. Changes and window sizes update automatically; `--screenshot` captures both rendering passes.
 
@@ -88,7 +101,7 @@ qt_attendant/run.sh
 Or, after building:
 
 ```sh
-build/RELEASE/qt_attendant
+build/RELEASE/qt_attendant_can_legacy
 ```
 
 Open the application **before powering on the wheelchair**. Control on `can0` is the default. `run.sh` configures **can0 and can1 at 125,000 bit/s** and brings both UP before launching the app. Adapters already UP at this bitrate are left unchanged. Direct binary launches require interfaces to be configured beforehand. Follow the [connection and galvanic-isolation guide](../README.md).
@@ -276,7 +289,9 @@ Logs stay in ignored `build/attendant-captures/`. This command starts no transmi
 
 ## Optional BLE remote control
 
-Start with `qt_attendant/run.sh --ble` to advertise the authenticated BLE service. Without this option no BLE service is opened. `qt_attendant/run.sh --ble-print-key` displays the private connection key and exits before CAN/Bluetooth access. The tray also offers **Show BLE connection key**. `--ble-key-file FILE` selects a private key file; use the same file for startup and display. Optional autostart installation accepts `--ble`.
+Use **Enable BLE** in the main BGM window to start or stop the authenticated BLE service during the current session. The adjacent status reports advertising, authentication, active remote input or errors. Switching BLE off disconnects the remote and requests return if remote input was active. Start with `qt_attendant/run.sh --ble` to enable it automatically at launch. `qt_attendant/run.sh --ble-print-key` displays the private connection key and exits before CAN/Bluetooth access. The tray also offers **Show BLE connection key**. `--ble-key-file FILE` selects a private key file; use the same file for startup and display. Optional autostart installation accepts `--ble`.
+
+Use `--ble-adapter ADDRESS` to select a specific local Bluetooth adapter. The saved Qt setting `ble/adapter` accepts the same MAC address. Without a configured address, Qt selects its default adapter.
 
 The **native Android Studio app is a separate Kotlin/Gradle project** in [`android_bgm_remote/`](../android_bgm_remote/README.md), with no Qt/NDK dependency. A Linux Qt development client is in [`qt_bgm_remote/`](../qt_bgm_remote/README.md). The Linux server needs Qt Bluetooth, BlueZ, a peripheral-capable adapter and authenticated numeric/passkey pairing through a desktop agent.
 

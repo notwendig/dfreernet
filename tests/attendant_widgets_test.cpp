@@ -25,6 +25,7 @@
 #include <QAbstractGraphicsShapeItem>
 #include <QApplication>
 #include <QLabel>
+#include <QLocale>
 #include <QPushButton>
 #include <QSlider>
 #include <QTouchEvent>
@@ -82,6 +83,139 @@ private slots:
         control->systemPowerOffRequested();QCOMPARE(gauge->percent(),-1);
         QCOMPARE(control->canTxCount(),QString("0"));
     }
+    void batteryGaugeUsesConfiguredBarsAndAlarm(){
+        const QJsonObject labels{{"schema",1},{"modes",QJsonObject()},{"profiles",QJsonObject()},
+            {"axes",QJsonObject()},{"battery_warning",QJsonObject{{"flash_bars",2},{"audible_alarm",false}}}};
+        QVERIFY(control->setConfiguredNames(labels));
+        auto *gauge=window->findChild<BatteryGauge *>("batteryGauge");
+        auto *observer=control->findChild<CanObserver *>();
+        QVERIFY(gauge&&observer);
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("15")); // 21%, three bars.
+        QVERIFY(!gauge->warningActive());
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("14"));
+        QVERIFY(gauge->warningActive());
+        QCOMPARE(gauge->accessibleDescription(),QString("Low battery: 20%"));
+        const QImage bright=gauge->grab().toImage();
+        QTRY_VERIFY_WITH_TIMEOUT(gauge->grab().toImage()!=bright,1200);
+        QVERIFY(gauge->warningActive());
+        control->systemPowerOffRequested();
+        QVERIFY(!gauge->warningActive());
+
+        BatteryGauge standalone;
+        QSignalSpy alarm(&standalone,&BatteryGauge::alarmRequested);
+        standalone.setReading(20,2,false);
+        QCOMPARE(alarm.count(),0);
+        standalone.setReading(20,2,true);
+        standalone.setReading(18,2,true);
+        QCOMPARE(alarm.count(),1);
+        standalone.setReading(21,2,true);
+        standalone.setReading(20,2,true);
+        QCOMPARE(alarm.count(),2);
+        standalone.setReading(-1,2,true);
+        QVERIFY(!standalone.warningActive());
+    }
+    void drivingTelemetryUsesFreshDistanceBroadcasts(){
+        const auto frame=QByteArray::fromHex("004b0000fa000000"); // 19,200 m total, 250 m trip.
+        auto *trip=window->findChild<QLabel *>("tripTelemetryLabel");
+        auto *total=window->findChild<QLabel *>("totalTelemetryLabel");
+        auto *speed=window->findChild<QLabel *>("speedTelemetryLabel");
+        QVERIFY(trip&&total&&speed);
+        QVERIFY(trip->text().endsWith("—"));
+        QVERIFY(speed->text().endsWith("—"));
+        auto *observer=control->findChild<CanObserver *>();
+        observer->dataFrame(0x1c300304,frame);
+        QVERIFY(trip->text().endsWith(QLocale().toString(.25,'f',2)));
+        QVERIFY(total->text().endsWith(QLocale().toString(19.2,'f',1)));
+        QVERIFY(speed->text().endsWith("—"));
+        QVERIFY(trip->mapTo(window.get(),QPoint()).y()>=pad->mapTo(window.get(),QPoint(0,pad->height())).y());
+        QTest::keyClick(window.get(),Qt::Key_M);
+        QVERIFY(!trip->isVisible());
+        control->systemPowerOffRequested();
+        QVERIFY(total->text().endsWith("—"));
+        QCOMPARE(control->canTxCount(),QString("0"));
+
+        DrivingTelemetry samples;
+        const auto id=rnet::qt::rnetDistanceBroadcastId;
+        const auto plusThreeMetres=QByteArray::fromHex("034b0000fd000000");
+        QVERIFY(samples.receive(id,frame,0));
+        QVERIFY(samples.receive(0x1c300304,plusThreeMetres,2000));
+        QCOMPARE(samples.current(2000).totalMetres,19200u);
+        QCOMPARE(samples.current(3000).totalMetres,19203u);
+        QVERIFY(samples.receive(id,frame.left(7),3200));
+        QCOMPARE(samples.current(3200).totalMetres,19203u);
+        QVERIFY(!samples.receive(0x1c300305,frame,3500));
+        QVERIFY(!samples.current(5000).valid);
+    }
+    void drivingSpeedUsesLocalCalibration(){
+        const double factor=2.0/42;
+        QSettings().setValue("bgm/canSpeedKmhPerCount",factor);
+        window.reset();
+        window=std::make_unique<AttendantWindow>(control.get());
+        window->show();
+        auto *speed=window->findChild<QLabel *>("speedTelemetryLabel");
+        auto *observer=control->findChild<CanObserver *>();
+        QVERIFY(speed&&observer);
+        QVERIFY(speed->text().endsWith("—"));
+        observer->dataFrame(0x140c0301,QByteArray::fromHex("2a00"));
+        QVERIFY(speed->text().endsWith(QLocale().toString(2.0,'f',1)));
+        observer->dataFrame(0x140c0301,QByteArray::fromHex("0000"));
+        QVERIFY(speed->text().endsWith(QLocale().toString(0.0,'f',1)));
+        control->systemPowerOffRequested();
+        QVERIFY(speed->text().endsWith("—"));
+        QCOMPARE(control->canTxCount(),QString("0"));
+
+        DrivingTelemetry samples;
+        QVERIFY(samples.receive(0x140c0301,QByteArray::fromHex("d6ff"),100));
+        QCOMPARE(samples.speedKmh(100,factor).value_or(-1),2.0);
+        QVERIFY(!samples.speedKmh(100,0));
+        QVERIFY(!samples.speedKmh(1100,factor));
+        QVERIFY(samples.receive(0x140c0301,QByteArray::fromHex("2a"),1200));
+        QVERIFY(!samples.speedKmh(1200,factor));
+    }
+    void speedRestrictionIndicatorFollowsCapturedCanPair(){
+        auto *indicator=window->findChild<QLabel *>("speedRestrictionLabel");
+        auto *observer=control->findChild<CanObserver *>();
+        QVERIFY(indicator&&observer);
+        const auto status=QByteArray::fromHex("82");
+        const auto restricted=QByteArray::fromHex("29");
+        const auto released=QByteArray::fromHex("64");
+        const auto clear=QByteArray::fromHex("c2");
+
+        control->setInputLimit(41);
+        observer->dataFrame(0x14300301,restricted);
+        QVERIFY(!indicator->isVisible());
+        observer->dataFrame(0x0c140400,status);
+        QVERIFY(!indicator->isVisible());
+        observer->dataFrame(0x14300301,restricted);
+        QVERIFY(indicator->isVisible());
+        QVERIFY(!indicator->pixmap().isNull());
+        QTest::keyClick(window.get(),Qt::Key_M);
+        QCOMPARE(control->modeNumber(),2);
+        QVERIFY(indicator->isVisible());
+        observer->dataFrame(0x0c140400,clear);
+        observer->dataFrame(0x14300301,released);
+        QVERIFY(!indicator->isVisible());
+        observer->dataFrame(0x0c140400,status);
+        observer->dataFrame(0x14300301,restricted);
+        QVERIFY(indicator->isVisible());
+        control->systemPowerOffRequested();
+        QVERIFY(!indicator->isVisible());
+        QCOMPARE(control->canTxCount(),QString("0"));
+
+        DrivingTelemetry samples;
+        samples.receive(0x0c140400,status,0);
+        QVERIFY(!samples.receive(0x14300301,restricted,101));
+        samples.receive(0x0c140400,status,1000);
+        QVERIFY(samples.receive(0x14300301,restricted,1001));
+        samples.receive(0x0c140400,status,2000);
+        QVERIFY(samples.speedRestricted(4999));
+        QVERIFY(!samples.speedRestricted(5000));
+        samples.receive(0x0c140400,status,5001);
+        QVERIFY(!samples.speedRestricted(5001));
+        QVERIFY(samples.receive(0x14300301,restricted,5002));
+        QVERIFY(samples.receive(0x14300301,released,5003));
+        QVERIFY(!samples.speedRestricted(5003));
+    }
     void seatingCursorSelectionSurvivesDisablingTheFocusedButton(){
         SeatPanel panel;panel.setAxisDisplays({{"32",36},{"33",1}});panel.setSelection(SeatAxis::Lift,1);
         panel.setInputActive(true);panel.show();panel.activateWindow();QVERIFY(QTest::qWaitForWindowActive(&panel));
@@ -98,6 +232,14 @@ private slots:
     void completeGuiSceneRendersAndRetainsControls(){
         auto *scene=window->findChild<SeatScene3D *>("completeGuiScene3D");
         if(!scene)QSKIP("Run with RNET_GUI3D=1 on a graphics-capable platform");
+        QSettings().setValue("bgm/canSpeedKmhPerCount",2.0/42);
+        window.reset();
+        window=std::make_unique<AttendantWindow>(control.get());
+        window->show();window->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(window.get()));
+        window->syncApplicationActive();
+        scene=window->findChild<SeatScene3D *>("completeGuiScene3D");
+        QVERIFY(scene);
         QTranslator previewTranslation;
         if(qEnvironmentVariable("ATTENDANT_GUI3D_LANGUAGE")=="de_DE") {
             QVERIFY(previewTranslation.load(QString::fromUtf8(WIDGET_TEST_TRANSLATIONS)));
@@ -106,8 +248,13 @@ private slots:
         QVERIFY(scene->testAttribute(Qt::WA_TransparentForMouseEvents));
         QTemporaryDir images;QSignalSpy saved(window.get(),&AttendantWindow::screenshotSaved);
         QTest::qWait(1200);
-        control->findChild<CanObserver *>()->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("32"));
-        take();QVERIFY(control->attendantControl());control->setAxes(0,0);QTest::qWait(350);
+        auto *observer=control->findChild<CanObserver *>();
+        observer->dataFrame(BatteryStatus::frameId,QByteArray::fromHex("32"));
+        take();QVERIFY(control->attendantControl());control->setAxes(0,0);
+        observer->dataFrame(rnet::qt::rnetDistanceBroadcastId,QByteArray::fromHex("034b0000fd000000"));
+        QCOMPARE(control->drivingDistance().totalMetres,19203u);
+        observer->dataFrame(0x140c0301,QByteArray::fromHex("2a00"));
+        QTest::qWait(350);
         window->captureScreenshot(images.filePath("drive.png"));
         QTRY_COMPARE_WITH_TIMEOUT(saved.size(),1,5000);QVERIFY(saved.takeFirst().first().toBool());
         const QImage drive(images.filePath("drive.png"));QVERIFY(!drive.isNull());
@@ -411,14 +558,42 @@ private slots:
         take();QVERIFY(control->attendantControl());
         const auto can=window->findChild<QLabel *>("controlStatus")->text();
         const auto detail=window->findChild<QLabel *>("detailLabel")->text();
-        auto *ble=window->findChild<QLabel *>("bleStatusLabel");QVERIFY(ble);QVERIFY(!ble->isVisible());
+        auto *ble=window->findChild<QLabel *>("bleStatusLabel");QVERIFY(ble);QVERIFY(ble->isVisible());
+        QCOMPARE(ble->text(),QString("Remote: off"));
         window->setBleStatus("BLE advertising failed: adapter cannot combine roles",true);
         QVERIFY(ble->isVisible());QCOMPARE(window->findChild<QLabel *>("controlStatus")->text(),can);
         QCOMPARE(window->findChild<QLabel *>("detailLabel")->text(),detail);QVERIFY(control->attendantControl());
         control->setAxes(0,0);QCOMPARE(ble->text(),QString("BLE advertising failed: adapter cannot combine roles"));
         const auto screenshot=qEnvironmentVariable("ATTENDANT_BLE_SCREENSHOT");
         if(!screenshot.isEmpty())QVERIFY(window->grab().save(screenshot));
-        window->setBleStatus({});QVERIFY(!ble->isVisible());QVERIFY(control->attendantControl());
+        window->setBleStatus({});QCOMPARE(ble->text(),QString("Remote: off"));QVERIFY(control->attendantControl());
+        QCOMPARE(control->canTxCount(),QString("0"));
+    }
+    void bleCheckboxRequestsToggleAndShowsRemoteStateInBothModes(){
+        auto *enable=window->findChild<QCheckBox *>("enableBleCheck");
+        auto *status=window->findChild<QLabel *>("bleStatusLabel");
+        QVERIFY(enable&&status&&enable->isVisible()&&status->isVisible());
+        QVERIFY(!enable->isChecked());
+        QSignalSpy requests(window.get(),&AttendantWindow::bleEnabledRequested);
+        enable->click();
+        QCOMPARE(requests.size(),1);
+        QCOMPARE(requests.takeFirst().first().toBool(),true);
+        window->setBleEnabled(true);
+        QVERIFY(requests.isEmpty());
+        window->setBleStatus("BLE remote authenticated");
+        QCOMPARE(status->text(),QString("BLE remote authenticated"));
+        QTest::keyClick(window.get(),Qt::Key_M);
+        QCOMPARE(control->modeNumber(),2);
+        QVERIFY(enable->isVisible()&&status->isVisible());
+        QVERIFY(control->beginRemoteInput());
+        QCOMPARE(status->text(),QString("Remote: active"));
+        enable->click();
+        QCOMPARE(requests.size(),1);
+        QCOMPARE(requests.takeFirst().first().toBool(),false);
+        control->endRemoteInput();
+        window->setBleStatus({});
+        QCOMPARE(status->text(),QString("Remote: off"));
+        QVERIFY(!enable->isChecked());
         QCOMPARE(control->canTxCount(),QString("0"));
     }
     void takeoverAndReturn(){

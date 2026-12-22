@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "rnetbridge – ESP32-S3 USB-JTAG",
+            "type": "gdbtarget",
+            "request": "attach",
+            "cwd": "${workspaceFolder}",
+            "program": "${workspaceFolder}/build/rnetbridge.elf",
+            "gdb": "${command:espIdf.getToolchainGdb}",
+            "runOpenOCD": true,
+            "buildFlashMonitor": false,
+            "verifyAppBinBeforeDebug": false,
+            "initialBreakpoint": "app_main",
+            "preLaunchTask": "rnetbridge: externe Target-Konsole"
+        }
+    ]
+}

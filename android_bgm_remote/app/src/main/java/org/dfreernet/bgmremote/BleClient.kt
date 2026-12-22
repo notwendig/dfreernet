@@ -50,7 +50,9 @@ class BleClient(private val context: Context, private val changed: () -> Unit) {
     private var stage=0
     private val assembly=Protocol.Reassembly()
     val ready get()=demo || (verified && state?.has(Protocol.AUTHENTICATED)==true && now()-lastStatus<=250)
-    val savedKey get()=context.getSharedPreferences("ble",Context.MODE_PRIVATE).getString("key","").orEmpty()
+    val savedKey get()=BuildConfig.BGM_CONNECTION_KEY.ifEmpty {
+        context.getSharedPreferences("ble",Context.MODE_PRIVATE).getString("key","").orEmpty()
+    }
     private fun now()=SystemClock.elapsedRealtime()
     private fun msg(id: Int) { message=context.getString(id); changed() }
     private val ticker=object:Runnable { override fun run() { if (destroyed) return; tick(); handler.postDelayed(this,50) } }

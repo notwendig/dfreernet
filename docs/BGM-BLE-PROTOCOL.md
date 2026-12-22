@@ -1,6 +1,9 @@
 # BGM BLE protocol, version 1
 
-The Linux peripheral is `qt_attendant`; the independent Android central is `android_bgm_remote`. `qt_bgm_remote` is an optional Qt Linux development central. This protocol transports typed controls, not arbitrary CAN frames or configuration files. Both sides implement fixed cross-language vectors in their offline tests.
+The peripheral is **rnetbridge** (ESP32/FreeRTOS). Android and Linux build the
+same Qt central/client from `qt_bgm_remote/`; `qt_attendant` is the canonical
+Linux launcher. This protocol carries typed controls and confirmed display
+state, never arbitrary CAN transmit frames or configuration files.
 
 All multibyte integers are little-endian. Every GATT value is at most 20 bytes, so no enlarged ATT MTU is required. Service UUID: `32189cc0-67e2-4e1b-b743-13f88ba83000`. Characteristic UUIDs share its prefix, with the following final four digits:
 
@@ -12,16 +15,16 @@ All multibyte integers are little-endian. Every GATT value is at most 20 bytes, 
 | `3004` | Status | Read, Notify | 20 |
 | `3005` | Fragmented display metadata | Read, Notify | 0–20 |
 
-All except the public challenge require **encrypted, authenticated Bluetooth pairing**; notification CCC subscription writes require the same security. A Linux pairing agent capable of numeric comparison/passkey must be available. The Android client requests OS bonding before GATT setup, then serializes descriptor writes and characteristic operations. BLE pairing and the application secret are separate checks. Advertising uses the short name `RNet-BGM` and the service UUID.
+All except the public challenge require **encrypted, authenticated Bluetooth pairing**; notification CCC subscription writes require the same security. A Linux pairing agent capable of numeric comparison/passkey must be available. The Android client requests OS bonding before GATT setup, then serializes descriptor writes and characteristic operations. BLE pairing and the application secret are separate checks. Advertising uses the name `rnetbridge` and the service UUID.
 
 ## Authentication
 
-The application key is 16 random bytes, represented locally as exactly 32 hexadecimal characters. Linux creates a private mode-0600 key file on explicit BLE startup or `--ble-print-key`; Android stores the entered key in private preferences with backup disabled. Keys are neither logged nor bundled. Each BLE connection gets a fresh random 16-byte challenge. Proofs use HMAC-SHA256, truncated to the first 16 bytes:
+The application key is 16 random bytes, represented locally as exactly 32 hexadecimal characters. rnetbridge uses a configured private key or generates one in NVS on first boot. The client stores its entered key in private settings; Android backup is disabled. Keys are not committed. Private firmware builds can contain their configured key. Each BLE connection gets a fresh random 16-byte challenge. Proofs use HMAC-SHA256, truncated to the first 16 bytes:
 
 - Client proof: `HMAC(key, ASCII("dfreernet.bgmble.v1") || challenge)`.
 - Server proof: `HMAC(key, ASCII("dfreernet.bgmble.server.v1") || challenge)`.
 
-Authentication must complete within 60 seconds. Android allows up to 60 seconds for GATT setup and encrypted subscription/pairing operations so a human can enter the OS passkey; the short 250-ms operation/input checks apply after verification. Three bad proofs/MACs lock the session and disconnect it. The Linux bridge handles both the Qt `connected()` signal and `ConnectedState` because the BlueZ DBus peripheral backend may report only the state transition; duplicate notifications preserve the same challenge/session. The central verifies the server proof before enabling controls; it retries a not-yet-published proof a bounded number of times. Reconnection always creates a new challenge, sequence and authentication state. It never resumes movement or automatically takes control.
+Authentication must complete within 60 seconds. Android allows up to 60 seconds for GATT setup and encrypted subscription/pairing operations so a human can enter the OS passkey; the short 250-ms operation/input checks apply after verification. Three bad proofs/MACs lock the session and disconnect it. The central verifies the server proof before enabling controls; it retries a not-yet-published proof a bounded number of times. Reconnection always creates a new challenge, sequence and authentication state. It never resumes movement or automatically takes control.
 
 ## Commands
 
@@ -34,7 +37,7 @@ Authentication must complete within 60 seconds. Android allows up to 60 seconds 
 | 10 | Optional operation argument(s) |
 | end − 8 | Command HMAC, 8 bytes |
 
-The HMAC is the first 8 bytes of `HMAC-SHA256(key, ASCII("dfreernet.bgmble.command.v1") || challenge || preceding payload)`. Linux rejects unsigned, malformed, repeated/out-of-order, future-dated or more than 200-ms-old commands, and commands from a different generation. Tick age uses modulo-24-bit arithmetic. Sequence cannot wrap within a session. Unknown operations and extra bytes are rejected.
+The HMAC is the first 8 bytes of `HMAC-SHA256(key, ASCII("dfreernet.bgmble.command.v1") || challenge || preceding payload)`. rnetbridge rejects unsigned, malformed, repeated/out-of-order, future-dated or more than 200-ms-old commands, and commands from a different generation. Tick age uses modulo-24-bit arithmetic. Sequence cannot wrap within a session. Unknown operations and extra bytes are rejected.
 
 | Operation | Number | Arguments |
 | --- | --- | --- |
@@ -47,8 +50,9 @@ The HMAC is the first 8 bytes of `HMAC-SHA256(key, ASCII("dfreernet.bgmble.comma
 | Resume | 7 | None |
 | Axes / remote input heartbeat | 8 | signed int8 X, signed int8 Y |
 | Request display metadata | 9 | None |
+| Assigned button function | 10 | uint8 function code, checked against mode bindings |
 
-Axes each range from −100 to +100, with squared vector length at most 10201 to allow integer rounding of the circular joystick. Speed uses the existing BGM speed setting and does not scale joystick range. Mode/speed actions neutralize input first. Take/return and configuration readiness still pass through the existing Linux state machines and CAN confirmation gates. Receiving a valid command acknowledges protocol acceptance, not controller completion.
+Axes each range from −100 to +100, with squared vector length at most 10201 to allow integer rounding of the circular joystick. Speed uses the existing BGM speed setting and does not scale joystick range. Mode/speed actions neutralize input first. Take/return and configuration readiness still pass through the rnetbridge state machines and CAN confirmation gates. Receiving a valid command acknowledges protocol acceptance, not controller completion.
 
 ## Status
 
@@ -104,3 +108,23 @@ Key `00112233445566778899aabbccddeeff`, challenge `000102030405060708090a0b0c0d0
 - Signed Axes command, sequence `12345678` hex, tick `abcdef` hex, generation `12345` hex, X −71 / Y +71: `0878563412efcdab4523b947f622656fe4a7d815`.
 
 Source references: [Android BLE transfer](https://developer.android.com/develop/connectivity/bluetooth/ble/transfer-ble-data), [Android Bluetooth permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions), [Qt peripheral controller](https://doc.qt.io/qt-6/qlowenergycontroller.html), [Qt service signals](https://doc.qt.io/qt-6/qlowenergyservice.html), [Qt ATT security constraints](https://doc.qt.io/qt-6/qbluetooth.html#AttAccessConstraint-enum).
+
+## Backend and transport ownership
+
+Clients require metadata `backend: "rnetbridge"` before enabling interaction.
+ESP32 owns registration, control handshakes, a fresh-neutral barrier, the
+250-ms input watchdog and cyclic CAN output. Commands queued by the BLE task
+carry a receive timestamp and connection epoch into the single CAN task;
+expired commands and commands from previous connections are discarded.
+A lost BLE session requests return, including after a delayed takeover confirmation.
+Only one BLE connection is admitted. No automatic takeover occurs on reconnect.
+
+Display metadata is fragmented from a stable snapshot; status runs every 50 ms.
+The current firmware sends metadata fragments every 10 ms and refreshes the
+snapshot when the previous message has completed. It includes CAN telemetry,
+confirmed seat selection/picture revision and stored, enrollment-matched button
+and axis assignments. A full automatic configuration reread on ESP32 is pending.
+
+The temporary WLAN transport uses the authenticated SocketCAN gateway on nadhh.
+The permanent CAN_1 implementation is selected in firmware configuration and
+can operate with Wi-Fi disabled. The BLE interface and client source do not change.

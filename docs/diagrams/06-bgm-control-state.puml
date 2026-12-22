@@ -1,0 +1,39 @@
+@startuml
+title dfreernet — BGM control lifecycle (conceptual)
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+state "Unavailable" as Unavailable
+state "Passenger control" as Passenger
+state "Takeover pending" as Takeover
+state "BGM owner" as Owner {
+  state "Neutral / awaiting centered input" as Neutral
+  state "Movement permitted" as Moving
+  [*] --> Neutral
+  Neutral --> Moving : fresh valid input / hold gate
+  Moving --> Neutral : release / focus loss / mode change
+}
+state "Returning control" as Returning
+state "Suspended" as Suspended
+[*] --> Unavailable
+Unavailable --> Passenger : module and configuration ready
+Passenger --> Takeover : eligible takeover request
+Takeover --> Owner : confirmed ownership and profile 8
+Takeover --> Unavailable : failed confirmation / connection loss
+Owner --> Returning : return / pause / stale remote input
+Returning --> Passenger : confirmed ordinary return
+Returning --> Suspended : confirmed return after suspension
+Returning --> Unavailable : timeout / loss
+Suspended --> Passenger : explicit resume, return gate satisfied
+Passenger --> Unavailable : power off / connection loss
+Owner --> Unavailable : session reset / power off
+Suspended --> Unavailable : power off / connection loss
+note right of Owner
+Display modes: drive or seating.
+Movement still depends on the active input
+and confirmed controller state.
+end note
+@enduml

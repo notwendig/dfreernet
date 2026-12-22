@@ -80,6 +80,7 @@ int main(int argc,char **argv){
     parser.addOption({"portrait","Use a phone-sized window for layout checks."});
     parser.addOption({"play-capture","Play a saved candump log offline.","file"});
     parser.addOption({"ble","Enable the authenticated BLE remote-control server."});
+    parser.addOption({"ble-adapter","Local Bluetooth adapter address for BLE advertising.","address"});
     parser.addOption({"ble-key-file","Private 32-hex-digit BLE key file.","file"});
     parser.addOption({"ble-print-key","Create/read the BLE key and print it; do not open CAN or Bluetooth."});
     parser.process(app);
@@ -194,6 +195,7 @@ int main(int argc,char **argv){
     QSettings traySettings;
     std::unique_ptr<attendant::TrayController> tray;
     std::unique_ptr<attendant::BleServer> ble;
+    QAction *bleKeyAction=nullptr;
     QObject::connect(&controller,&attendant::AttendantController::languageRequested,&window,[&](const QString &code){if(code!="en_US"&&code!="de_DE")return;setLanguage(code);QSettings().setValue("language",code);if(tray)tray->retranslate();});
     QObject::connect(&app,&QCoreApplication::aboutToQuit,&controller,&attendant::AttendantController::shutdown);
     QObject::connect(&controller,&attendant::AttendantController::closeReady,&app,&QCoreApplication::quit,Qt::QueuedConnection);
@@ -205,15 +207,45 @@ int main(int argc,char **argv){
             attendant::TrayController::Options{parser.isSet("start-in-tray"),parser.isSet("minimize-to-tray"),parser.isSet("no-tray") || parser.isSet("screenshot")});
         QObject::connect(tray.get(),&attendant::TrayController::quitReady,&app,&QCoreApplication::quit);
     }
-    if(parser.isSet("ble")) {
-        ble=std::make_unique<attendant::BleServer>(&controller,bleKey,QStringLiteral("RNet-BGM"));
-        QObject::connect(ble.get(),&attendant::BleServer::statusChanged,&window,[&window](const QString &text,bool error){window.setBleStatus(text,error);qInfo().noquote()<<"BLE"<<text;});
-        if(tray) {
-            auto *action=tray->menu()->addAction(QCoreApplication::translate("RNet","Show BLE connection key"));
-            QObject::connect(action,&QAction::triggered,&window,[&]{QMessageBox::information(&window,QCoreApplication::translate("RNet","BLE connection key"),QString::fromLatin1(bleKey.toHex()));});
+    if(tray) {
+        bleKeyAction=tray->menu()->addAction(QCoreApplication::translate("RNet","Show BLE connection key"));
+        bleKeyAction->setEnabled(false);
+        QObject::connect(bleKeyAction,&QAction::triggered,&window,[&]{
+            if(ble)QMessageBox::information(&window,QCoreApplication::translate("RNet","BLE connection key"),QString::fromLatin1(bleKey.toHex()));
+        });
+    }
+    const auto setBle=[&](bool enabled) {
+        if(!enabled) {
+            ble.reset(); // Stops advertising, disconnects and returns any remote input.
+            if(bleKeyAction)bleKeyAction->setEnabled(false);
+            window.setBleStatus({});
+            return;
         }
-        QObject::connect(&app,&QCoreApplication::aboutToQuit,ble.get(),&attendant::BleServer::stop);
+        if(ble)return;
+        try {
+            if(bleKey.isEmpty())bleKey=attendant::ble::loadOrCreateKey(keyPath);
+            const auto adapterText=parser.isSet("ble-adapter")?parser.value("ble-adapter"):
+                QSettings().value("ble/adapter").toString();
+            const QBluetoothAddress adapterAddress(adapterText);
+            if(!adapterText.isEmpty()&&adapterAddress.isNull())throw std::runtime_error("Invalid BLE adapter address");
+            ble=std::make_unique<attendant::BleServer>(&controller,bleKey,QStringLiteral("RNet-BGM"),adapterAddress);
+        } catch(const std::exception &error) {
+            window.setBleEnabled(false);
+            window.setBleStatus(QString::fromUtf8(error.what()),true);
+            return;
+        }
+        if(bleKeyAction)bleKeyAction->setEnabled(true);
+        window.setBleStatus(QCoreApplication::translate("RNet","BLE starting"));
+        QObject::connect(ble.get(),&attendant::BleServer::statusChanged,&window,[&window](const QString &status,bool error){
+            window.setBleStatus(status,error);qInfo().noquote()<<"BLE"<<status;
+        });
         QTimer::singleShot(0,ble.get(),&attendant::BleServer::start);
+    };
+    QObject::connect(&window,&attendant::AttendantWindow::bleEnabledRequested,&window,setBle);
+    QObject::connect(&app,&QCoreApplication::aboutToQuit,&window,[&]{if(ble)ble->stop();});
+    if(parser.isSet("ble")) {
+        window.setBleEnabled(true);
+        setBle(true);
     }
     attendant::ShutdownSignals shutdownSignals;
     const QPointer<QWidget> guardedWindow(&window);

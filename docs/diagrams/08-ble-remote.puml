@@ -1,0 +1,45 @@
+@startuml
+title dfreernet — Authenticated BLE remote control
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #18304D
+skinparam shadowing false
+skinparam ArrowColor #39769C
+skinparam roundcorner 8
+participant "Android or Qt remote" as Remote
+participant "BleServer" as Server
+participant "BleBridge / ble_protocol" as Bridge
+participant "AttendantController" as BGM
+participant "R-net controller" as CAN
+Remote <-> Server : BLE connection and authenticated pairing
+Remote -> Server : read fresh 16-byte challenge
+Server -> Bridge : challenge
+Bridge --> Remote : challenge
+Remote -> Server : write client HMAC proof
+Server -> Bridge : verify proof
+alt Authentication succeeds
+  Bridge --> Remote : server HMAC proof
+  Remote -> Remote : verify server proof
+  loop Typed commands and status
+    Remote -> Server : signed command (sequence, tick, generation)
+    Server -> Bridge : validate MAC, age and ordering
+    alt Valid command
+      Bridge -> BGM : typed request
+      BGM <-> CAN : confirmed control exchange
+      BGM --> Bridge : controller state
+      Bridge --> Remote : status / metadata notification
+    else Invalid command
+      Bridge --> Remote : reject
+    end
+  end
+  ... Disconnect or remote input expires ...
+  Bridge -> BGM : neutralize, suspend, request return
+  BGM -> CAN : return control
+else Authentication rejected
+  Bridge --> Remote : reject / lock on repeated failures
+end
+note over Remote,Bridge
+A valid BLE command acknowledges protocol acceptance.
+Control completion depends on CAN confirmation.
+end note
+@enduml

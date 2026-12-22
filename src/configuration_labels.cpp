@@ -2,11 +2,14 @@
 #include <QString>
 #include <QJsonArray>
 #include <QMap>
+#include <QSet>
 namespace rnet {
 QJsonObject configuration_labels(const std::vector<DocumentValue> &values,const ParameterCatalog &catalog) {
     QJsonObject modes,profiles,axes,displays[3],enabled[3],icsOrder,icsEnabled,icsTypes,softkeyModes,functionNames;
     QJsonArray disabled{false,false,false,false};int holdMs=1000,speedStep=20;
     QMap<QString,int> seenSoftkeys;
+    QJsonObject batteryWarning;
+    QSet<QString> invalidBatteryFields;
     struct IcsAxis {const char16_t *name;unsigned code;};
     // Protocol identifiers only: availability and order come from the document.
     const IcsAxis icsAxes[]={
@@ -23,6 +26,20 @@ QJsonObject configuration_labels(const std::vector<DocumentValue> &values,const 
         if(definition==catalog.parameters.end())continue;
         const auto &name=definition->second.texts[1];
         if(value.numeric) {
+            if(value.group==0&&value.element==0&&(name==u"LOW_BATTERY_FLASH_LEVEL"||name==u"LOW_BATTERY_ALARM")) {
+                const bool alarm=name==u"LOW_BATTERY_ALARM";
+                const QString key=alarm?"audible_alarm":"flash_bars";
+                if(invalidBatteryFields.contains(key))continue;
+                const auto setting=alarm?QJsonValue(value.number==1):QJsonValue(double(value.number));
+                if(value.number<0||value.number>(alarm?1:10)||
+                   (batteryWarning.contains(key)&&batteryWarning.value(key)!=setting)) {
+                    batteryWarning.remove(key);
+                    invalidBatteryFields.insert(key);
+                } else {
+                    batteryWarning.insert(key,setting);
+                }
+                continue;
+            }
             if(value.group==0&&name==u"SHORTCUT_KEY_TIMED_FUNCTION_TIME") {
                 if(value.number<3||value.number>50)throw std::runtime_error("Invalid softkey hold time");
                 holdMs=int(value.number)*100;continue;
@@ -108,13 +125,13 @@ QJsonObject configuration_labels(const std::vector<DocumentValue> &values,const 
         // A display-order position alone does not enable a missing/manual axis.
         for(auto it=icsTypes.begin();it!=icsTypes.end();++it)if(it.value().toInt()<2)icsEnabled.insert(it.key(),false);
         return {{"schema",2},{"modes",modes},{"profiles",profiles},{"axes",axes},
-            {"softkeys",softkeys},{"seating_family","ics"},{"axis_displays",QJsonObject()},{"axis_enabled",icsEnabled},
+            {"softkeys",softkeys},{"battery_warning",batteryWarning},{"seating_family","ics"},{"axis_displays",QJsonObject()},{"axis_enabled",icsEnabled},
             {"ics_icon_order",icsOrder},{"ics_function_types",icsTypes}};
     }
     // Use one module family, never combine unrelated masks for an axis.
     const int family=!displays[0].isEmpty()?0:!displays[1].isEmpty()?1:2;
     return {{"schema",2},{"modes",modes},{"profiles",profiles},{"axes",axes},{"seating_family",family==0?"ism":family==1?"sm":"cxsm"},
-        {"axis_displays",displays[family]},{"axis_enabled",enabled[family]},{"softkeys",softkeys}};
+        {"axis_displays",displays[family]},{"axis_enabled",enabled[family]},{"softkeys",softkeys},{"battery_warning",batteryWarning}};
 }
 QJsonObject configuration_labels(const RnetDocument &document,const ParameterCatalog &catalog) {
     std::vector<std::string> warnings;

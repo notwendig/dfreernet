@@ -1,0 +1,20 @@
+Command: cmake -G Ninja -B /home/juergen/Projects/dfreernet/${sourceDir}/build/DEBUG -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/juergen/.espressif/tools/python/v6.1.1/venv/bin/python -DESP_PLATFORM=1 -DCCACHE_ENABLE=False /home/juergen/Projects/dfreernet --preset DEBUG
+CMake Error at /home/juergen/Projects/dfreernet/${sourceDir}/build/DEBUG/CMakeFiles/CMakeScratch/TryCompile-pSlhom/CMakeLists.txt:21 (target_sources):
+  Cannot find source file:
+
+    /home/juergen/Projects/dfreernet/build/DEBUG/CMakeFiles/CMakeScratch/TryCompile-pSlhom/src.cxx
+
+
+CMake Error at /home/juergen/Projects/dfreernet/${sourceDir}/build/DEBUG/CMakeFiles/CMakeScratch/TryCompile-pSlhom/CMakeLists.txt:20 (add_executable):
+  No SOURCES given to target: cmTC_cf08e
+
+
+CMake Error at /home/juergen/.espressif/tools/cmake/4.0.3/share/cmake-4.0/Modules/Internal/CheckSourceCompiles.cmake:104 (try_compile):
+  Failed to generate test project build system.
+Call Stack (most recent call first):
+  /home/juergen/.espressif/tools/cmake/4.0.3/share/cmake-4.0/Modules/CheckCXXSourceCompiles.cmake:58 (cmake_check_source_compiles)
+  /home/juergen/.espressif/tools/cmake/4.0.3/share/cmake-4.0/Modules/FindThreads.cmake:99 (check_cxx_source_compiles)
+  /home/juergen/.espressif/tools/cmake/4.0.3/share/cmake-4.0/Modules/FindThreads.cmake:163 (_threads_check_libc)
+  CMakeLists.txt:12 (find_package)
+
+

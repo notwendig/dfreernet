@@ -9,7 +9,7 @@ inline constexpr auto authenticateUuid="32189cc0-67e2-4e1b-b743-13f88ba83002";
 inline constexpr auto commandUuid="32189cc0-67e2-4e1b-b743-13f88ba83003";
 inline constexpr auto statusUuid="32189cc0-67e2-4e1b-b743-13f88ba83004";
 inline constexpr auto namesUuid="32189cc0-67e2-4e1b-b743-13f88ba83005";
-enum class Operation:quint8 { Take=1,Return,Mode,Speed,SetSpeed,Pause,Resume,Axes,Metadata };
+enum class Operation:quint8 { Take=1,Return,Mode,Speed,SetSpeed,Pause,Resume,Axes,Metadata,ButtonFunction };
 enum Flag:quint8 { Powered=1,Enabled=2,Owned=4,Held=8,Suspended=16,Remote=32,Authenticated=64,CanResume=128 };
 struct Command {Operation operation;quint32 sequence=0,tick=0,generation=0;int x=0,y=0,speed=0;};
 struct Status {quint8 flags=0,mode=1,speed=20,axis=0,revision=0;int x=0,y=0;quint32 tick=0,generation=0,ack=0;};

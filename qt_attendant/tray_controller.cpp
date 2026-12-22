@@ -1,5 +1,5 @@
 #include "tray_controller.hpp"
-#include "attendant_controller.hpp"
+#include "bgm_ui_controller.hpp"
 #include "app_icon.hpp"
 #include <QAction>
 #include <QCoreApplication>
@@ -11,7 +11,7 @@ namespace attendant {
 namespace {
 QString text(const char *s) { return QCoreApplication::translate("RNet",s); }
 }
-TrayController::TrayController(QWidget *window, AttendantController *controller,
+TrayController::TrayController(QWidget *window, BgmUiController *controller,
                                QSettings &settings, Options options,
                                std::function<bool()> available)
     :window_(window),controller_(controller),settings_(settings),probe_(std::move(available)) {
@@ -47,7 +47,7 @@ TrayController::TrayController(QWidget *window, AttendantController *controller,
     connect(start_,&QAction::toggled,this,[this](bool checked){startHidden_=checked;settings_.setValue("tray/startHidden",checked);});
     connect(minimize_,&QAction::toggled,this,[this](bool checked){minimizeToTray_=checked;settings_.setValue("tray/minimize",checked);});
     connect(quit_,&QAction::triggered,this,&TrayController::requestQuit);
-    connect(controller_,&AttendantController::changed,this,&TrayController::refresh);
+    connect(controller_,&BgmUiController::changed,this,&TrayController::refresh);
     icon_.setIcon(applicationIcon());icon_.setContextMenu(&menu_);
     connect(&icon_,&QSystemTrayIcon::activated,this,[this](QSystemTrayIcon::ActivationReason reason){
         if(reason==QSystemTrayIcon::Trigger || reason==QSystemTrayIcon::DoubleClick)showWindow();

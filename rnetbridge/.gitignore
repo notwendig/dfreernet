@@ -1,0 +1,7 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/private/
+/main/enrollment_profile.generated.hpp
+/managed_components/
+/build-dtls/

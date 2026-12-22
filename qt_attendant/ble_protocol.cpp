@@ -18,21 +18,22 @@ QByteArray encode(const Command &command) {
     for(int i=0;i<3;++i)data[5+i]=char(command.tick>>(8*i));
     qToLittleEndian(quint16(command.generation),data.data()+8);
     if(command.operation==Operation::Axes){data+=char(command.x);data+=char(command.y);}
-    if(command.operation==Operation::SetSpeed)data+=char(command.speed);
+    if(command.operation==Operation::SetSpeed||command.operation==Operation::ButtonFunction)data+=char(command.speed);
     return data;
 }
 std::optional<Command> decodeCommand(const QByteArray &data) {
     if(data.size()<10||data.size()>12)return {};
-    const auto op=quint8(data[0]);if(op<1||op>quint8(Operation::Metadata))return {};
+    const auto op=quint8(data[0]);if(op<1||op>quint8(Operation::ButtonFunction))return {};
     quint32 tick=0;for(int i=0;i<3;++i)tick|=quint32(quint8(data[5+i]))<<(8*i);
     Command command{Operation(op),get(data,1),tick,qFromLittleEndian<quint16>(data.constData()+8)};
-    const auto expected=command.operation==Operation::Axes?12:command.operation==Operation::SetSpeed?11:10;
+    const auto expected=command.operation==Operation::Axes?12:(command.operation==Operation::SetSpeed||command.operation==Operation::ButtonFunction)?11:10;
     if(data.size()!=expected||!command.sequence)return {};
     if(command.operation==Operation::Axes){
         command.x=qint8(data[10]);command.y=qint8(data[11]);
         if(qAbs(command.x)>100||qAbs(command.y)>100||command.x*command.x+command.y*command.y>10201)return {};
     }
     if(command.operation==Operation::SetSpeed){command.speed=quint8(data[10]);if(command.speed>100)return {};}
+    if(command.operation==Operation::ButtonFunction)command.speed=quint8(data[10]);
     return command;
 }
 QByteArray signCommand(const Command &command,const QByteArray &key,const QByteArray &challenge) {

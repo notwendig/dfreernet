@@ -20,6 +20,8 @@ Native runtime resources are embedded from checked project files in `resources/`
 
 ## Source map
 
+[PlantUML diagrams](diagrams/README.md) (editable sources and SVGs for the architecture, repository controller, BGM and BLE).
+
 | Location | Responsibility |
 | --- | --- |
 | `src/qt/` | Widgets, translations, settings, typed editors, icons, startup notice, passive heartbeat |
@@ -130,7 +132,13 @@ Seating mode (confirmed mode 2) replaces the joystick with `seat_panel.ui`, a pr
 
 ## BGM BLE and standalone Android
 
-`qt_attendant/ble_protocol.*` and `ble_bridge.*` implement the radio-independent protocol and input-lease handling; `ble_server.*` supplies the optional Qt Bluetooth peripheral. `qt_bgm_remote/` is a Linux Qt development client. The native Android client is a standalone Gradle root, `android_bgm_remote/`, excluded from CMake. Open that directory directly in Android Studio and run `./gradlew testDebugUnitTest lintDebug assembleDebug` there. The Linux build additionally requires Qt Bluetooth (`qt6-qtconnectivity-devel` on Fedora). See [Android setup](../android_bgm_remote/README.md) and [protocol](BGM-BLE-PROTOCOL.md). CTest covers protocol/bridge and desktop demo controls without opening a radio or live CAN interface.
+`qt_bgm_remote/` contains the shared Qt BLE client and BGM view for Linux and
+Android. `qt_attendant` launches this client; `android_bgm_remote/build-qt.sh`
+builds the same source for Android. rnetbridge is the sole BLE peer and owns
+registration, CAN handshakes, input watchdog and CAN decoding. Direct CAN replaces
+the entire Wi-Fi/can0 gateway in the final installation. See [architecture](BGM-ARCHITECTURE.md)
+and [protocol](BGM-BLE-PROTOCOL.md). The previous Qt CAN application remains as
+non-installed `qt_attendant_can_legacy` for diagnostics and regression tests.
 
 ## CJSM2 EEPROM analysis
 

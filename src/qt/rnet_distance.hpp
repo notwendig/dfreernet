@@ -11,4 +11,5 @@ struct RnetDistanceValue {
   bool valid=false;
 };
 RnetDistanceValue decodeRnetDistanceFrame(quint32 canId,const QByteArray &payload);
+RnetDistanceValue decodeRnetDistancePayload(const QByteArray &payload);
 }
