@@ -7,12 +7,28 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   include(CTest)
   find_package(Qt6 6.10 REQUIRED COMPONENTS Core Widgets LinguistTools)
 endif()
-add_library(iredit_core STATIC ir_document.cpp)
+add_library(iredit_core STATIC
+    ir_document.cpp
+    internal/ir_document/Node.cpp
+    internal/ir_document/TypeInfo.cpp
+    internal/ir_document/Meta.cpp
+    internal/ir_document/Reader.cpp
+    internal/ir_document/Writer.cpp
+    Pronto.cpp
+    Item.cpp
+    Document.cpp
+)
 target_include_directories(iredit_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(iredit_core PUBLIC Qt6::Core)
 target_compile_options(iredit_core PRIVATE -Wall -Wextra -Wpedantic)
-add_library(iredit_ui STATIC editor_window.cpp)
-target_link_libraries(iredit_ui PUBLIC iredit_core Qt6::Widgets)
+add_library(iredit_ui STATIC
+    EditorWindow.cpp
+    internal/EditorWindow/Edit.cpp
+)
+target_link_libraries(iredit_ui PUBLIC
+    iredit_core
+    Qt6::Widgets
+)
 target_compile_options(iredit_ui PRIVATE -Wall -Wextra -Wpedantic)
 qt_add_translation(IREdit_QM "${CMAKE_CURRENT_SOURCE_DIR}/../translations/rnet_de_DE.ts")
 add_executable(qt_iredit main.cpp)
@@ -28,9 +44,15 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/ir-editor-0.1.0-en.pn
   DESTINATION share/doc/dfreernet/docs/screens)
 if(BUILD_TESTING)
   find_package(Qt6 REQUIRED COMPONENTS Test)
-  add_executable(qt_iredit_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/ir_editor_test.cpp")
+  add_executable(qt_iredit_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/ir_editor_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/ir_editor_test/IrEditorTest.cpp"
+  )
   set_target_properties(qt_iredit_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(qt_iredit_test PRIVATE iredit_ui Qt6::Test)
+  target_link_libraries(qt_iredit_test PRIVATE
+      iredit_ui
+      Qt6::Test
+  )
   add_test(NAME qt_ir_editor COMMAND qt_iredit_test)
   set_tests_properties(qt_ir_editor PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 endif()

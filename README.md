@@ -1,5 +1,8 @@
 # dfreernet
 
+
+[C++ structure and API checks](docs/CPP-STRUCTURE.md).
+
 [English](README.md) | [Deutsch](README.de.md)
 
 **Dongle free R-Net Programmer** · Native Linux application · C++17 / Qt 6 / SocketCAN

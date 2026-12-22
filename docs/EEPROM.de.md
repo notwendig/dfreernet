@@ -11,7 +11,7 @@ Diese Befunde beschreiben ein am 29.11.2026 untersuchtes lokales System. Offsets
 | Daten | Zugriff oder Darstellung | Bedeutung |
 | --- | --- | --- |
 | CJSM2-EEPROM | POP-Speicherobjekte, siehe unten | Rohbytes aus dem adressierten JSM |
-| Controller-Konfigurationsrepository | [`CanRepositoryReader`](../src/can_reader.cpp), `.R-net`-Dateien | Versionierte Dateien mit eigenen Layout-Headern, Abschnitten und Prüfsummen |
+| Controller-Konfigurationsrepository | [`CanRepositoryReader`](../src/can/CanRepositoryReader.cpp), `.R-net`-Dateien | Versionierte Dateien mit eigenen Layout-Headern, Abschnitten und Prüfsummen |
 | CJSM2-ROM | Gesonderte POP-Speicherklasse am CJSM2 | Versuchter Firmware-/Ressourcenzugriff; der CJSM2 lieferte keine ROM-Bytes |
 
 Ein Repository-Offset ist weder eine EEPROM-Adresse noch eine MCU-Flash-Adresse. Beispielsweise liegt die Bluetooth-Auswahl `Screen Graphic` laut Katalog als Ein-Byte-Aufzählung in Repository-Datei `0x00010006`, Version 22. Der Mouse-1-Wert liegt im untersuchten Repository-Layout am Payload-Offset `0x3D`. Daraus folgt **kein** Bildspeicherort und auch keine Zuordnung desselben Parameters zur rohen EEPROM-Adresse `0x003D`.
@@ -131,7 +131,7 @@ Der Benutzer ordnete den zweiten erfolgreichen Lesezugriff dem Zustand mit angem
 
 Vor der Anmeldung enthielt der zugehörige `F060`-Block Slots `0–3`, mit BGM Slots `0–4`, darunter BGM auf Slot 0 und JSM auf Slot 1. Die BGM-Kennung stammt aus diesem Mitschnitt und dem privaten Anmeldeprofil. Ihre vollständige Acht-Byte-Kennung wurde **nicht** wortgleich in einem der beiden EEPROM-Abbilder gefunden; ihr wird kein erfundener EEPROM-Seriennummer-Offset zugewiesen.
 
-Die acht Bytes bei `0x01B6` stimmten innerhalb jedes zugehörigen Startblocks mit den `1ECsF062`-Nutzdaten **aller** teilnehmenden Module überein; `s` bezeichnet den Slot. Der zweite Wert entsprach außerdem `announcement_keys` im privaten BGM-Profil. Es handelt sich um gemeinsame Netzwerk-Anmeldebytes, nicht um die BGM-Seriennummer oder eine vollständig dekodierte BGM-Konfiguration. Die zugehörige Verwendung steht in [`module_enrollment.cpp`](../qt_attendant/module_enrollment.cpp).
+Die acht Bytes bei `0x01B6` stimmten innerhalb jedes zugehörigen Startblocks mit den `1ECsF062`-Nutzdaten **aller** teilnehmenden Module überein; `s` bezeichnet den Slot. Der zweite Wert entsprach außerdem `announcement_keys` im privaten BGM-Profil. Es handelt sich um gemeinsame Netzwerk-Anmeldebytes, nicht um die BGM-Seriennummer oder eine vollständig dekodierte BGM-Konfiguration. Die zugehörige Verwendung steht in [`module_enrollment.cpp`](../qt_attendant/ModuleEnrollment.cpp).
 
 Das Wort bei `0x01C0` entsprach in beiden Blöcken den Bytes `4–5` des JSM-Frames `1ECsF061`. Die Bezeichnung als CRC, Versionszähler oder Prüfsumme würde einen Beleg für den Algorithmus voraussetzen. Das erste Wort bei `0x01A8`, die Änderungen bei `0x00D5`/`0x00DD–0x00DE` und weitere Rohfelder bleiben unbestimmt.
 
@@ -158,7 +158,7 @@ Der geprüfte Katalog beschreibt eine Grafik**auswahl**, unabhängig vom Pixelsp
 - `Screen Graphic`: Ein-Byte-Auswahl `0 = Computer`, `1 = Phone`, `2 = Tablet`. PIDs `2561/2562/2563/3035` haben Abschnittsoffsets `51/52/53/65` in Repository `0x00010006`, Version 22. Mit dem untersuchten Zehn-Byte-Header ergeben sich Payload-Offsets `61/62/63/75`.
 - `FN_ICON_*`: 171 Funktionssymbolparameter, je ein Byte mit Zahlenbereich `0–255`. Der Symbolsuffix bezeichnet die zuweisbare Funktion, keinen belegten Bitmapindex. Der aktuelle Katalog enthält für diese Parameter keine bestätigte Storage-Item-Zuordnung.
 - ICS Seat Icon Display Order: Editor-Auswahl Off (`0`) und Positionen `1–16`. Sie bestimmt Reihenfolge/Sichtbarkeit, keine Pixeladressen. Beispielsweise liegen PIDs `2020/2021` bei Abschnittsoffsets `6/7` in Repository `0x01025003`, Version 2; untersuchte Payload-Offsets `14/15`.
-- Der [Sitzauswahl-Decoder](../qt_attendant/seating_selection.cpp) verarbeitet logische Funktionsselektoren `0x20–0x2F` in vollständigen `0x0C180400/401`-Blöcken. Diese Selektoren sind keine belegten Bitmap-Offsets. Andere Mitschnitte enthalten andere Quell-/Slot-IDs.
+- Der [Sitzauswahl-Decoder](../qt_attendant/SeatingSelection.cpp) verarbeitet logische Funktionsselektoren `0x20–0x2F` in vollständigen `0x0C180400/401`-Blöcken. Diese Selektoren sind keine belegten Bitmap-Offsets. Andere Mitschnitte enthalten andere Quell-/Slot-IDs.
 
 Das [CJSM2-Handbuch SK81302-04](https://amylior.com/wp-content/uploads/bsk-pdf-manager/SK81302-04-R-net_CJSM2-manual-1.pdf), Seiten 58, 76 und 80, beschreibt konfigurierbare Bildschirmsymbole. Es belegt weder deren binäres Speicherformat noch Flash-Adressen.
 

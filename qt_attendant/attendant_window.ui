@@ -467,28 +467,28 @@ QPushButton#takeControlButton:disabled { background: #dce4ec; color: #738396; }<
   <customwidget>
    <class>attendant::BatteryGauge</class>
    <extends>QWidget</extends>
-   <header>battery_gauge.hpp</header>
+   <header>BatteryGauge.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::JoystickView</class>
    <extends>QGraphicsView</extends>
-   <header>joystick_view.hpp</header>
+   <header>JoystickView.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::SeatPanel</class>
    <extends>QWidget</extends>
-   <header>seat_panel.hpp</header>
+   <header>SeatPanel.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>attendant::CjsmSoftkey</class>
    <extends>QPushButton</extends>
-   <header>cjsm_softkey.hpp</header>
+   <header>CjsmSoftkey.h</header>
   </customwidget>
   <customwidget>
    <class>attendant::HotkeyButton</class>
    <extends>QPushButton</extends>
-   <header>hotkey_button.hpp</header>
+   <header>HotkeyButton.h</header>
   </customwidget>
  </customwidgets>
  <tabstops>

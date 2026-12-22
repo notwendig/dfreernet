@@ -7,7 +7,7 @@ Part of dfreernet 2.0.2. The window, tray and launcher use **R-Net Control** (Ge
 Qt 6 / C++17 application for the captured and tested R-net configuration: attendant slot 0, passenger slot 1, PM slot 3 and attendant profile 8. Mode 1 is driving; mode 2 is seating. A private profile supplies device identities, expected peers and startup tables.
 
 
-The interface uses **Qt Widgets and Qt Designer**. Open [attendant_window.ui](attendant_window.ui) in Designer to edit the window layout and [playback_window.ui](playback_window.ui) for offline playback. The promoted `attendant::JoystickView` is implemented with `QGraphicsView`/`QGraphicsScene` in `joystick_view.cpp`. Mouse/touch input, UI heartbeat, focus-neutral behavior and tray lifecycle retain the existing controller. Qt Quick/QML is no longer required.
+The interface uses **Qt Widgets and Qt Designer**. Open [attendant_window.ui](attendant_window.ui) in Designer to edit the window layout and [playback_window.ui](playback_window.ui) for offline playback. The promoted `attendant::JoystickView` is implemented with `QGraphicsView`/`QGraphicsScene` in `JoystickView.cpp`. Mouse/touch input, UI heartbeat, focus-neutral behavior and tray lifecycle retain the existing controller. Qt Quick/QML is no longer required.
 
 ## CJSM2-style controls
 

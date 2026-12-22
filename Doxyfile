@@ -1,0 +1,44 @@
+PROJECT_NAME           = dfreernet
+PROJECT_NUMBER         = 2.0.2
+PROJECT_BRIEF          = "R-net document tools and bounded CAN/BGM controllers"
+OUTPUT_DIRECTORY       = build/doxygen
+INPUT                  = src qt_attendant qt_bgm_remote qt_iredit wine scripts tests docs/API.md docs/CPP-STRUCTURE.md docs/CPP-STRUCTURE.de.md
+FILE_PATTERNS          = *.h *.hpp *.cpp
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */assets/* */android/* */tools/png-to-svg/*
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_AS_ERROR          = YES
+WARN_LOGFILE           = build/doxygen/warnings.log
+QUIET                  = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+HAVE_DOT               = NO
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = Q_OBJECT= Q_GADGET= Q_NAMESPACE= Q_INVOKABLE= Q_SIGNAL= Q_SLOT= \
+                         "signals=public" "slots=" "Q_SIGNALS=public" Q_SLOTS= \
+                         "Q_CLASSINFO(x,y)=" "Q_PROPERTY(...)=" "Q_ENUM(x)=" \
+                         "Q_DECLARE_METATYPE(x)=" "WINAPI=" "WSAAPI=" "FTD2XX_API=" \
+                         "__declspec(x)=" "__attribute__(x)="
+JAVADOC_AUTOBRIEF       = YES
+MULTILINE_CPP_IS_BRIEF  = NO
+DISTRIBUTE_GROUP_DOC    = YES
+USE_MDFILE_AS_MAINPAGE  = docs/API.md
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = .
+
+PREDEFINED += "HMODULE=void*"

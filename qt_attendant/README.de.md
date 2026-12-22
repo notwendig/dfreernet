@@ -7,7 +7,7 @@ Teil von dfreernet 2.0.2. Fenster, Tray und Starter verwenden den Namen **R-Net 
 Qt-6-/C++17-Anwendung für die hier aufgezeichnete und getestete R-net-Konfiguration: Begleitgerät in Slot 0, Fahrergerät in Slot 1, PM in Slot 3 und Begleitprofil 8. Modus 1 ist Fahren, Modus 2 Sitzverstellung. Gerätebestand, Identitäten und Starttabellen kommen aus einem privaten Profil.
 
 
-Die Oberfläche verwendet **Qt Widgets und Qt Designer**. Das Fensterlayout lässt sich in [attendant_window.ui](attendant_window.ui), die Offline-Wiedergabe in [playback_window.ui](playback_window.ui) mit Designer bearbeiten. Das hochgestufte Widget `attendant::JoystickView` verwendet `QGraphicsView`/`QGraphicsScene` aus `joystick_view.cpp`. Maus-/Touch-Eingabe, Oberflächen-Heartbeat, Neutralstellung bei Fokusverlust und Tray-Abläufe arbeiten weiter mit dem vorhandenen Controller. Qt Quick/QML wird nicht mehr benötigt.
+Die Oberfläche verwendet **Qt Widgets und Qt Designer**. Das Fensterlayout lässt sich in [attendant_window.ui](attendant_window.ui), die Offline-Wiedergabe in [playback_window.ui](playback_window.ui) mit Designer bearbeiten. Das hochgestufte Widget `attendant::JoystickView` verwendet `QGraphicsView`/`QGraphicsScene` aus `JoystickView.cpp`. Maus-/Touch-Eingabe, Oberflächen-Heartbeat, Neutralstellung bei Fokusverlust und Tray-Abläufe arbeiten weiter mit dem vorhandenen Controller. Qt Quick/QML wird nicht mehr benötigt.
 
 ## Bedienung im CJSM2-Stil
 

@@ -11,32 +11,91 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Bluetooth LinguistTools)
 include("${CMAKE_CURRENT_SOURCE_DIR}/seat_scene_3d.cmake")
-add_library(attendant_core STATIC startup_ready.cpp startup_tables.cpp module_enrollment.cpp startup_config.cpp registered_resume.cpp seating_selection.cpp seating_navigation.cpp can_control.cpp capture_playback.cpp attendant_state.cpp)
+add_library(attendant_core STATIC
+    BatteryStatus.cpp
+    ConfiguredNames.cpp
+    StartupReady.cpp
+    StartupTables.cpp
+    ModuleEnrollment.cpp
+    StartupConfig.cpp
+    internal/StartupConfig/Exchange.cpp
+    RegisteredResume.cpp
+    SeatingSelection.cpp
+    SeatingNavigation.cpp
+    CanControl.cpp
+    CapturePlayback.cpp
+    Input.cpp
+    State.cpp
+    AttendantState.cpp
+)
 target_include_directories(attendant_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(attendant_core PUBLIC Qt6::Core)
 target_compile_options(attendant_core PRIVATE -Wall -Wextra -Wpedantic)
-add_library(attendant_runtime STATIC can_observer.cpp can_transmitter.cpp configuration_read.cpp attendant_controller.cpp ble_protocol.cpp ble_bridge.cpp)
+add_library(attendant_runtime STATIC
+    CanObserver.cpp
+    TransmitFrame.cpp
+    CanTransmitter.cpp
+    ConfigurationRead.cpp
+    AttendantController.cpp
+    ble_protocol.cpp
+    ble/Command.cpp
+    ble/Status.cpp
+    ble/Session.cpp
+    ble/Reassembly.cpp
+    BleBridge.cpp
+)
 set_target_properties(attendant_runtime PROPERTIES AUTOMOC ON)
-target_link_libraries(attendant_runtime PUBLIC attendant_core Qt6::Gui)
+target_link_libraries(attendant_runtime PUBLIC
+    attendant_core
+    Qt6::Gui
+)
 target_compile_options(attendant_runtime PRIVATE -Wall -Wextra -Wpedantic)
-add_library(attendant_ble STATIC ble_server.cpp)
+add_library(attendant_ble STATIC BleServer.cpp)
 set_target_properties(attendant_ble PROPERTIES AUTOMOC ON)
-target_link_libraries(attendant_ble PUBLIC attendant_runtime Qt6::Bluetooth)
+target_link_libraries(attendant_ble PUBLIC
+    attendant_runtime
+    Qt6::Bluetooth
+)
 target_compile_options(attendant_ble PRIVATE -Wall -Wextra -Wpedantic)
 qt6_wrap_ui(ATTENDANT_UI_HEADERS attendant_window.ui preferences_dialog.ui playback_window.ui seat_panel.ui)
-add_library(attendant_widgets STATIC joystick_view.cpp seat_view.cpp seat_panel.cpp hotkey_button.cpp cjsm_softkey.cpp battery_gauge.cpp attendant_window.cpp playback_window.cpp ${ATTENDANT_UI_HEADERS})
+add_library(attendant_widgets STATIC
+    HotkeyLabel.cpp
+    hotkey_hint.cpp
+    JoystickView.cpp
+    SeatView.cpp
+    SeatPanel.cpp
+    HotkeyButton.cpp
+    CjsmSoftkey.cpp
+    BatteryGauge.cpp
+    AttendantWindow.cpp
+    PlaybackWindow.cpp
+    ${ATTENDANT_UI_HEADERS}
+)
 set_target_properties(attendant_widgets PROPERTIES AUTOMOC ON)
-target_link_libraries(attendant_widgets PUBLIC attendant_runtime attendant_seat3d Qt6::Widgets)
+target_link_libraries(attendant_widgets PUBLIC
+    attendant_runtime
+    attendant_seat3d
+    Qt6::Widgets
+)
 target_include_directories(attendant_widgets PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_options(attendant_widgets PRIVATE -Wall -Wextra -Wpedantic)
-add_library(attendant_tray STATIC tray_controller.cpp app_icon.cpp)
+add_library(attendant_tray STATIC
+    TrayController.cpp
+    app_icon.cpp
+)
 set_target_properties(attendant_tray PROPERTIES AUTOMOC ON)
-target_link_libraries(attendant_tray PUBLIC attendant_widgets Qt6::Widgets)
+target_link_libraries(attendant_tray PUBLIC
+    attendant_widgets
+    Qt6::Widgets
+)
 target_compile_options(attendant_tray PRIVATE -Wall -Wextra -Wpedantic)
-qt_add_executable(qt_attendant main.cpp shutdown_signals.cpp)
+qt_add_executable(qt_attendant main.cpp ShutdownSignals.cpp)
 target_compile_definitions(qt_attendant PRIVATE ATTENDANT_VERSION="${PROJECT_VERSION}")
 set_target_properties(qt_attendant PROPERTIES AUTOMOC ON)
-target_link_libraries(qt_attendant PRIVATE attendant_tray attendant_ble)
+target_link_libraries(qt_attendant PRIVATE
+    attendant_tray
+    attendant_ble
+)
 target_compile_options(qt_attendant PRIVATE -Wall -Wextra -Wpedantic)
 qt_add_translation(ATTENDANT_QM "${CMAKE_CURRENT_SOURCE_DIR}/../translations/rnet_de_DE.ts")
 qt_add_resources(qt_attendant attendant_translations PREFIX /i18n BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${ATTENDANT_QM})
@@ -83,9 +142,15 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../docs/screens/attendant-safe-de.png
         DESTINATION share/doc/dfreernet/docs/screens OPTIONAL)
 if(BUILD_TESTING)
   find_package(Qt6 REQUIRED COMPONENTS Test)
-  add_executable(attendant_seat3d_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_seat3d_test.cpp")
+  add_executable(attendant_seat3d_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_seat3d_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_seat3d_test/Seat3DTest.cpp"
+  )
   set_target_properties(attendant_seat3d_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_seat3d_test PRIVATE attendant_seat3d Qt6::Test)
+  target_link_libraries(attendant_seat3d_test PRIVATE
+      attendant_seat3d
+      Qt6::Test
+  )
   add_test(NAME attendant_seat3d_model COMMAND attendant_seat3d_test)
   set_tests_properties(attendant_seat3d_model PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 20)
   add_executable(attendant_seat3d_preview EXCLUDE_FROM_ALL tools/seat3d_preview.cpp)
@@ -93,29 +158,60 @@ if(BUILD_TESTING)
   add_executable(attendant_seat3d_layers EXCLUDE_FROM_ALL tools/seat3d_layers.cpp)
   target_link_libraries(attendant_seat3d_layers PRIVATE attendant_seat3d)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
-  add_executable(attendant_ble_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_ble_test.cpp")
+  add_executable(attendant_ble_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_ble_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_ble_test/BleTest.cpp"
+  )
   set_target_properties(attendant_ble_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_ble_test PRIVATE attendant_runtime Qt6::Test)
+  target_link_libraries(attendant_ble_test PRIVATE
+      attendant_runtime
+      Qt6::Test
+  )
   add_test(NAME attendant_ble_protocol COMMAND attendant_ble_test)
   set_tests_properties(attendant_ble_protocol PROPERTIES TIMEOUT 20)
-  add_executable(attendant_configuration_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_configuration_test.cpp")
+  add_executable(attendant_configuration_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_configuration_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_configuration_test/ConfigurationTest.cpp"
+  )
   set_target_properties(attendant_configuration_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_configuration_test PRIVATE attendant_runtime Qt6::Test)
+  target_link_libraries(attendant_configuration_test PRIVATE
+      attendant_runtime
+      Qt6::Test
+  )
   add_test(NAME attendant_configuration_names COMMAND attendant_configuration_test)
   set_tests_properties(attendant_configuration_names PROPERTIES TIMEOUT 25)
-  add_executable(attendant_seating_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_seating_test.cpp")
+  add_executable(attendant_seating_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_seating_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_seating_test/SeatingTest.cpp"
+  )
   set_target_properties(attendant_seating_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_seating_test PRIVATE attendant_core Qt6::Test)
+  target_link_libraries(attendant_seating_test PRIVATE
+      attendant_core
+      Qt6::Test
+  )
   add_test(NAME attendant_seating_selection COMMAND attendant_seating_test)
   set_tests_properties(attendant_seating_selection PROPERTIES TIMEOUT 20)
-  add_executable(attendant_resume_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_resume_test.cpp")
+  add_executable(attendant_resume_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_resume_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_resume_test/ResumeTest.cpp"
+  )
   set_target_properties(attendant_resume_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_resume_test PRIVATE attendant_core Qt6::Test)
+  target_link_libraries(attendant_resume_test PRIVATE
+      attendant_core
+      Qt6::Test
+  )
   add_test(NAME attendant_registered_resume COMMAND attendant_resume_test)
   set_tests_properties(attendant_registered_resume PROPERTIES TIMEOUT 20)
-  add_executable(attendant_tray_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_tray_test.cpp")
+  add_executable(attendant_tray_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_tray_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_tray_test/ReturnPendingWindow.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_tray_test/TrayTest.cpp"
+  )
   set_target_properties(attendant_tray_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_tray_test PRIVATE attendant_tray Qt6::Test)
+  target_link_libraries(attendant_tray_test PRIVATE
+      attendant_tray
+      Qt6::Test
+  )
   target_compile_definitions(attendant_tray_test PRIVATE TRAY_TEST_TRANSLATIONS="${CMAKE_CURRENT_BINARY_DIR}/rnet_de_DE.qm")
   add_dependencies(attendant_tray_test qt_attendant)
   add_test(NAME attendant_system_tray COMMAND attendant_tray_test)
@@ -126,16 +222,35 @@ if(BUILD_TESTING)
   set_tests_properties(attendant_startup PROPERTIES TIMEOUT 25)
   add_test(NAME attendant_capture_decoder COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_capture_test.py")
   set_tests_properties(attendant_capture_decoder PROPERTIES TIMEOUT 20)
-  add_executable(attendant_state_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_state_test.cpp")
+  add_executable(attendant_state_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_state_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_state_test/AttendantTest.cpp"
+  )
   set_target_properties(attendant_state_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_state_test PRIVATE attendant_runtime Qt6::Test)
+  target_link_libraries(attendant_state_test PRIVATE
+      attendant_runtime
+      Qt6::Test
+  )
   add_test(NAME attendant_state COMMAND attendant_state_test)
   set_tests_properties(attendant_state PROPERTIES TIMEOUT 20)
-  add_executable(attendant_widgets_test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_widgets_test.cpp")
+  add_executable(attendant_widgets_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/attendant_widgets_test.cpp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/internal/attendant_widgets_test/WidgetsTest.cpp"
+  )
   set_target_properties(attendant_widgets_test PROPERTIES AUTOMOC ON)
-  target_link_libraries(attendant_widgets_test PRIVATE attendant_widgets Qt6::Test)
+  target_link_libraries(attendant_widgets_test PRIVATE
+      attendant_widgets
+      Qt6::Test
+  )
   target_compile_definitions(attendant_widgets_test PRIVATE WIDGET_TEST_TRANSLATIONS="${CMAKE_CURRENT_BINARY_DIR}/rnet_de_DE.qm")
   add_dependencies(attendant_widgets_test qt_attendant)
   add_test(NAME attendant_widgets_ui COMMAND attendant_widgets_test)
   set_tests_properties(attendant_widgets_ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 40)
 endif()
+
+if(NOT TARGET rnet_repository_policy)
+  add_library(rnet_repository_policy STATIC ../src/repository_read_policy.cpp)
+  target_compile_features(rnet_repository_policy PUBLIC cxx_std_17)
+  target_include_directories(rnet_repository_policy PUBLIC ../src)
+endif()
+target_link_libraries(attendant_runtime PRIVATE rnet_repository_policy)

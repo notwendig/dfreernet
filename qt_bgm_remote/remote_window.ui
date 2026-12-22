@@ -28,8 +28,8 @@
   </layout>
  </widget>
  <customwidgets>
-  <customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>joystick_view.hpp</header></customwidget>
-  <customwidget><class>attendant::SeatPanel</class><extends>QWidget</extends><header>seat_panel.hpp</header><container>1</container></customwidget>
+  <customwidget><class>attendant::JoystickView</class><extends>QGraphicsView</extends><header>JoystickView.h</header></customwidget>
+  <customwidget><class>attendant::SeatPanel</class><extends>QWidget</extends><header>SeatPanel.h</header><container>1</container></customwidget>
  </customwidgets>
  <resources/><connections/>
 </ui>

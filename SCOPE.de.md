@@ -14,7 +14,7 @@ für Inhalte, für die der Rechteinhaber die entsprechenden Rechte besitzt.
 Die Freigabe **umfasst keine** von Dritten abgeleiteten Katalog- und
 Referenzdaten. Insbesondere sind `resources/dfreernet.sqlite3`, die darin
 enthaltenen Parameter-, Menü-, Text-, Vorlagen- und Referenzdaten,
-`src/qt/translation_keys.hpp`, der Übersetzungskatalog in `translations/`,
+`src/qt/translation_keys.h`, der Übersetzungskatalog in `translations/`,
 Originalsoftware, Original-RND-Dateien, ausgelesene Controllerkonfigurationen
 und sonstige Inhalte Dritter ausgenommen. Dokumentation und projektspezifische
 Daten werden durch diese Codelizenz nicht erfasst, sofern nichts anderes
