@@ -1,7 +1,0 @@
-output/*.FCBak
-output/*.FCStd1
-output/gui-error.txt
-output/view-start.txt
-output/view-check.txt
-output/arrows-gui-*.txt
-output/*.svg

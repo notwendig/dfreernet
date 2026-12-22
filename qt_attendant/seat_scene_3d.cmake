@@ -1,8 +1,8 @@
 find_package(Qt6 6.10 REQUIRED COMPONENTS Widgets 3DCore 3DRender 3DExtras)
 if(NOT TARGET attendant_seat3d)
   add_library(attendant_seat3d STATIC
-      "${CMAKE_CURRENT_LIST_DIR}/seat_scene_3d.cpp"
       "${CMAKE_CURRENT_LIST_DIR}/internal/seat_scene_3d/GuiTexture.cpp"
+      "${CMAKE_CURRENT_LIST_DIR}/internal/seat_scene_3d/functions.cpp"
       "${CMAKE_CURRENT_LIST_DIR}/SeatModel3D.cpp"
       "${CMAKE_CURRENT_LIST_DIR}/SeatScene3D.cpp"
   )

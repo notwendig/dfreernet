@@ -1,5 +1,5 @@
 /**
- * @file seat_scene_3d.cpp
+ * @file functions.cpp
  * @brief Seat scene 3d operations.
  */
 #include "SeatModel3D.h"
